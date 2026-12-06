@@ -1,0 +1,11 @@
+.DS_Store
+*.wgt
+*.p12
+*.pem
+prefill.json
+chiaki-ng/
+core-source/wasm/build/
+tools/toolchain-local/
+dualsense-bridge/bin/
+dualsense-bridge/obj/
+*.orig

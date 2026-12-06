@@ -1,0 +1,238 @@
+/* Chiaki for Samsung TV - UI language (English or Spanish).
+ * Default: the saved choice, otherwise the TV/browser language
+ * (Spanish if it starts with "es", English for everything else).
+ * The UI strings in the source are Spanish; in EN mode the DOM text
+ * (text nodes and attributes) is translated with a dictionary and rules.
+ * Changing the language stores the preference and reloads the app. */
+(function() {
+  'use strict';
+
+  var KEY = 'uiLang';
+  var lang = /^es/i.test(navigator.language || '') ? 'es' : 'en';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved === 'en' || saved === 'es') lang = saved;
+  } catch (e) {}
+  document.documentElement.setAttribute('lang', lang);
+
+  // español -> inglés (textos exactos)
+  var ES2EN = {
+    'Ajustes': 'Settings', 'Añadir consola': 'Add console', 'Añadir cuenta': 'Add account',
+    'Mando detectado en la tele': 'Controller detected on the TV', 'Red local': 'Local network',
+    'Sesión PSN iniciada': 'PSN signed in', 'Sesión PSN': 'PSN session',
+    'Sesión PSN activa': 'PSN session active',
+    'código de la cuenta, no el nombre': 'account code, not the name',
+    'p. ej. TV': 'e.g. TV',
+    'pega la URL o el código de Sony': 'paste the Sony URL or code',
+    'Account ID de PSN (base64)': 'PSN Account ID (base64)',
+    'Amarillo abre y cierra este panel · Cruceta para moverte · OK para elegir':
+      'Yellow opens/closes this panel · D-pad to move · OK to select',
+    'Bitrate': 'Bitrate', 'Bitrate en casa': 'Bitrate at home', 'Bitrate por internet': 'Bitrate over internet',
+    'Borrar todos los datos': 'Delete all data', 'Cancelar': 'Cancel', 'Cerrar': 'Close',
+    'Cerrar sesión': 'Sign out', 'Conectando…': 'Connecting…', 'Conectar': 'Connect',
+    'Códec': 'Codec', 'Código de vinculación': 'Pairing code', 'Datos de la conexión': 'Connection details',
+    'Despertar consola': 'Wake console',
+    'En tu PlayStation, con la cuenta que quieras vincular: Ajustes › Sistema › Uso a distancia › Vincular dispositivo. Escribe abajo el código de 8 cifras.':
+      'On your PlayStation, with the account you want to link: Settings › System › Remote Play › Link Device. Enter the 8-digit code below.',
+    'Enviar': 'Send', 'Enviar informe': 'Send report',
+    'Escanea el QR con otro dispositivo. El teclado de SmartThings facilita copiar y pegar la URL de redirección.':
+      'Scan the QR with another device. The SmartThings keyboard makes it easy to copy and paste the redirect URL.',
+    'Presentados': 'Displayed', 'Descartados': 'Dropped', 'Fotogramas': 'Frames', 'Fotogramas por segundo': 'Frames per second', 'Guardar': 'Save',
+    'Guardar sesión': 'Save session', 'IP de la consola': 'Console IP',
+    'No hay sesiones guardadas': 'No saved sessions',
+    'Nombre para mostrar (opcional)': 'Display name (optional)',
+    'PIN de acceso de la consola': 'Console access PIN',
+    'Resolución': 'Resolution', 'Salir': 'Exit', 'Tipo de consola': 'Console type',
+    'Táctil DualSense': 'DualSense touchpad', 'URL de redirección de PSN': 'PSN redirect URL',
+    'Ver QR de inicio de sesión': 'Show sign-in QR', 'Ver enlace': 'Show link', 'Ocultar enlace': 'Hide link',
+    'Vincular': 'Pair', 'Vincular automáticamente': 'Pair automatically',
+    'Vincular con la consola': 'Pair with console', 'Vídeo': 'Video', '◉ Botón PS': '◉ PS button',
+    'Encendida': 'On', 'En reposo': 'Rest mode', 'Sin conexión': 'Offline',
+    'Vinculada': 'Paired', 'Sin vincular': 'Not paired', 'Despertar': 'Wake', 'Quitar': 'Remove', 'Usuario sin nombre': 'Unnamed user', 'Conectado': 'Connected',
+    'Recibiendo toque': 'Receiving touch', 'Guardado.': 'Saved.', 'Datos borrados.': 'Data deleted.',
+    '¿Borrar?': 'Delete?', 'Cargando Chiaki': 'Loading Chiaki',
+    'NAT: comprobando': 'NAT: checking', 'NAT: buena': 'NAT: good', 'NAT: moderada': 'NAT: moderate',
+    'NAT: bloqueada': 'NAT: blocked', 'NAT: desconocida': 'NAT: unknown',
+    'Buscando consolas en tu red…': 'Looking for consoles on your network…',
+    'Ninguna todavía: puedes añadirla por IP abajo.': 'None yet: you can add one by IP below.',
+    'Conectando por internet…': 'Connecting over the internet…',
+    'Despertando la consola…': 'Waking the console…',
+    'La consola no responde. Inténtalo otra vez.': 'The console is not responding. Try again.',
+    'Esa cuenta ya está guardada. Escribe el Account ID de la otra cuenta.':
+      'That account is already saved. Enter the Account ID of the other account.',
+    'Account ID no válido': 'Invalid Account ID',
+    'Rellena la IP de la consola, el Account ID de PSN y el código de 8 cifras.':
+      'Fill in the console IP, the PSN Account ID and the 8-digit code.',
+    'Vinculando…': 'Pairing…',
+    'La vinculación automática necesita la consola en tu red y el Account ID.':
+      'Automatic pairing needs the console on your network and the Account ID.',
+    'Inicia sesión en PSN y vuelve a probar la vinculación automática.':
+      'Sign in to PSN and try automatic pairing again.',
+    'Vinculando automáticamente por PSN...': 'Pairing automatically via PSN...',
+    'No se pudo vincular. Revisa el código y que el uso a distancia esté activado.':
+      'Could not pair. Check the code and that Remote Play is enabled.',
+    'Pulsa otra vez para borrar consolas, vinculaciones, sesión de PSN y ajustes.':
+      'Press again to delete consoles, pairings, PSN session and settings.',
+    'Quedaba abierta una sesión anterior. Ya se ha cerrado: vuelve a conectar.':
+      'A previous session was still open. It has been closed: connect again.',
+    'La consola ya tiene otra sesión de uso a distancia. Ciérrala o reinicia la PS5.':
+      'The console already has another Remote Play session. Close it or restart the PS5.',
+    'El uso a distancia de la consola ha fallado. Reinicia la PS5.':
+      'Remote Play on the console failed. Restart the PS5.',
+    'La consola ha cerrado la sesión. Si has entrado con el mando, usa una cuenta distinta a la de la tele.':
+      'The console closed the session. If you signed in with the controller, use a different account from the TV.',
+    'No se pudo conectar. Comprueba que la PS5 está encendida y con el uso a distancia activado.':
+      'Could not connect. Check that the PS5 is on and Remote Play is enabled.',
+    'Vuelve a conectar. Si se repite, cierra la app y reinicia la PS5.':
+      'Connect again. If it keeps happening, close the app and restart the PS5.',
+    'Conexión inestable. Prueba el preajuste Equilibrado en Ajustes.':
+      'Unstable connection. Try the Balanced preset in Settings.',
+    'PIN incorrecto: prueba otra vez': 'Wrong PIN: try again',
+    // ps5-ui
+    'Rápido': 'Fast', 'Equilibrado': 'Balanced', 'Máxima calidad': 'Max quality',
+    'Calidad de vídeo': 'Video quality', 'Batería del mando baja': 'Controller battery low', 'El giro del mando no responde: apágalo y vuelve a encenderlo': 'Controller motion is not responding: turn it off and on again', 'Ajustes para': 'Settings for', 'Cada consola puede tener su propia calidad. Pulsa Guardar para aplicarla.': 'Each console can have its own quality. Press Save to apply it.', 'Todas': 'All', 'Usar los generales': 'Use the general ones', 'Preajuste': 'Preset',
+    'Elige uno y ajusta después los detalles si quieres.': 'Pick one and fine-tune the details afterwards if you like.',
+    'Más resolución = imagen más nítida, pero necesita más ancho de banda.':
+      'More resolution = sharper image, but needs more bandwidth.',
+    'Vibración del mando': 'Controller vibration', 'Más bajo = menos vibración, en el juego y en los menús.': 'Lower = less vibration, in games and menus.', 'Apagada': 'Off', 'Suave': 'Soft', 'Fuerte': 'Strong',
+    'Reconectar': 'Reconnect', 'Salir de la partida': 'Leave game', 'Recuperando la partida…': 'Recovering your game…', 'Personalizado: has cambiado algún detalle.': 'Custom: you changed a detail.', 'Vibración: Apagada': 'Vibration: Off', 'Vibración: Suave': 'Vibration: Soft', 'Vibración: Normal': 'Vibration: Normal', 'Vibración: Fuerte': 'Vibration: Strong',
+    'Fluidez': 'Smoothness', '60 fps se ve más suave en juegos de acción.': '60 fps looks smoother in action games.',
+    'Calidad en casa (Wi-Fi / cable)': 'Quality at home (Wi-Fi / cable)',
+    'Calidad por internet': 'Quality over the internet',
+    'Más bajo = menos cortes fuera de casa.': 'Lower = fewer dropouts away from home.',
+    'Códec de vídeo': 'Video codec',
+    'H.265 comprime mejor; HDR10 añade rango dinámico si tu tele lo soporta.':
+      'H.265 compresses better; HDR10 adds dynamic range if your TV supports it.',
+    'Mando detectado en la tele. Pulsa para conectar un mando': 'Controller detected on the TV. Press to connect a controller',
+    'Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).': 'To connect a controller: Settings › General › External Device Manager › Bluetooth Device List. Put the controller in pairing mode (PS + Share).',
+    'Auto deja que la consola decida.': 'Auto lets the console decide.',
+    'Automático': 'Auto'
+  };
+
+  // textos con parte variable: [regex ES, reemplazo EN]
+  var RULES = [
+    [/^Batería del mando baja \((\d+)%\)$/, 'Controller battery low ($1%)'],
+    [/^Batería del mando: (\d+)%$/, 'Controller battery: $1%'],
+    [/^Vinculada con (.*)$/, 'Paired with $1'],
+    [/^Vinculada automáticamente con (.*)$/, 'Paired automatically with $1'],
+    [/^No se pudo vincular: (.*)$/, 'Could not pair: $1'],
+    [/^Falló la vinculación automática: (.*)$/, 'Automatic pairing failed: $1'],
+    [/^Sesión PSN: (.*)$/, 'PSN session: $1'],
+    [/^Se cortó la conexión\. Reconectando con menos carga \((.*)\)…$/, 'Connection lost. Reconnecting with a lighter load ($1)…'],
+    [/^Desconectado\. (.*)$/, 'Disconnected. $1']
+  ];
+
+  // restos en inglés -> español (solo se aplican en modo ES)
+  var EN2ES = {
+    'No saved PSN logins': 'No hay sesiones PSN guardadas',
+    'Saved PSN login': 'Sesión PSN guardada',
+    'Remove this user': 'Quitar este usuario',
+    'PSN login QR code': 'Código QR de inicio de sesión PSN',
+    'Stream stats': 'Estadísticas de la conexión',
+    'Send debug': 'Enviar informe',
+    'paste PSN OAuth token': 'pega el token OAuth de PSN',
+    'PSN token (for remote play over the internet · experimental)': 'Token de PSN (para jugar por internet · experimental)',
+    'PSN login is not available in this build.': 'El inicio de sesión PSN no está disponible en esta versión.',
+    'Saving PSN login...': 'Guardando sesión PSN…',
+    'PSN login failed.': 'No se pudo iniciar sesión en PSN.',
+    'PSN login cleared.': 'Sesión PSN borrada.',
+    'Collecting debug report...': 'Recopilando informe…',
+    'Debug report shared.': 'Informe enviado.',
+    'Debug report shown below.': 'Informe mostrado abajo.',
+    'Opening issue page; report also shown below.': 'Abriendo la página de incidencias; el informe también aparece abajo.',
+    'Active (HEVC HDR10)': 'Activo (HEVC HDR10)',
+    'On — HEVC HDR10': 'Sí — HEVC HDR10',
+    'Requested': 'Solicitado',
+    'Off': 'No',
+    'Auto': 'Automático',
+    'PlayStation 4 (≥ 8.0)': 'PlayStation 4 (≥ 8.0)'
+  };
+
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+  var table = lang === 'en' ? ES2EN : EN2ES;
+  var rules = lang === 'en' ? RULES : [];
+  var rules2 = [
+    [/^Active PSN login: (.*)$/, 'Sesión PSN activa: $1'],
+    [/^PSN login saved: (.*)$/, 'Sesión PSN guardada: $1']
+  ];
+  if (lang === 'es') rules = rules2;
+
+  function tr(s) {
+    if (!s) return s;
+    var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    var core = m[2].replace(/\.\.\./g, '…').replace(/\s+/g, ' ');
+    if (!core) return s;
+    var out;
+    if (Object.prototype.hasOwnProperty.call(table, core)) out = table[core];
+    else {
+      for (var i = 0; i < rules.length; i++) {
+        if (rules[i][0].test(core)) { out = core.replace(rules[i][0], rules[i][1]); break; }
+      }
+    }
+    if (out == null || out === core) {
+      if (lang === 'en' && /[áéíóúñ¿¡]/i.test(core)) {
+        (window.__i18nMissing = window.__i18nMissing || {})[core] = 1;
+      }
+      return s;
+    }
+    return m[1] + out + m[3];
+  }
+
+  function doNode(n) {
+    if (n.nodeType === 3) {
+      var p = n.parentNode;
+      if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA')) return;
+      var t = tr(n.nodeValue);
+      if (t !== n.nodeValue) n.nodeValue = t;
+      return;
+    }
+    if (n.nodeType !== 1 || n.nodeName === 'SCRIPT' || n.nodeName === 'STYLE') return;
+    ATTRS.forEach(function(a) {
+      if (n.hasAttribute(a) && !(a === 'placeholder' && /^[\d.]+$/.test(n.getAttribute(a)))) {
+        var v = n.getAttribute(a), t = tr(v);
+        if (t !== v) n.setAttribute(a, t);
+      }
+    });
+    for (var c = n.firstChild; c; c = c.nextSibling) doNode(c);
+  }
+
+  var busy = false;
+  function run(node) {
+    if (busy) return;
+    busy = true;
+    try { doNode(node); } finally { busy = false; }
+  }
+
+  function start() {
+    run(document.body);
+    new MutationObserver(function(list) {
+      if (busy) return;
+      list.forEach(function(r) {
+        if (r.type === 'childList') {
+          Array.prototype.forEach.call(r.addedNodes, run);
+        } else if (r.type === 'characterData') {
+          run(r.target);
+        } else if (r.type === 'attributes') {
+          run(r.target);
+        }
+      });
+    }).observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ATTRS
+    });
+  }
+
+  window.I18N = {
+    lang: lang,
+    t: tr,
+    set: function(l) {
+      l = l === 'en' ? 'en' : 'es';
+      try { localStorage.setItem(KEY, l); } catch (e) {}
+      if (window.schedulePersistentBackup) { try { window.schedulePersistentBackup(); } catch (e) {} }
+      setTimeout(function() { location.reload(); }, 150);
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

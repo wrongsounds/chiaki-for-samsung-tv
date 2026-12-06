@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Chiaki for Samsung TV</title>
+<script>window.__ctSplashShownAt=Date.now();</script>
+<script>(function(){var d=document.createElement('div');d.style.cssText='display:flex;gap:1px;position:absolute;visibility:hidden';d.innerHTML='<i style="width:0;height:0"></i><i style="width:0;height:0"></i>';document.documentElement.appendChild(d);var ok=d.offsetWidth===1;document.documentElement.removeChild(d);if(!ok||window.__ctFlexGapForce)document.documentElement.className+=' no-flex-gap';})();</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/ps5.css">
+</head>
+<body class="perf-ui">
+<div id="app-splash" class="app-splash" aria-hidden="true"></div>
+
+<!-- TEMPORARY: persistent, always-visible debug trail. Unlike the
+     module-status paragraph (which shows only the single latest message,
+     overwritten on every update) or the 12-second-timeout snapshot (which
+     never renders if the crash happens before then), this shows the FULL
+     accumulated log continuously, so nothing is missed to a fast crash or a
+     flickering single-line status. Remove once diagnosed. -->
+<!-- Was max-height:60vh across the full width, which sat directly on top of
+     #regist-status and the Pair/Cancel actions (the "Pair with console"
+     screen stacks form -> actions -> status vertically and easily runs into
+     the bottom 60% of a 1080p TV viewport) — any pairing status text was
+     rendering underneath this panel, invisible. Kept narrow/short so it
+     stays out of the way of interactive UI. -->
+<!-- Hidden by default now — toggle with the Blue remote key (see
+     KEY.BLUE handling in app.js), so it's fully out of the way during normal
+     use and only covers the screen when actually checking it. -->
+<div id="ct-debug-panel" style="display:none;position:fixed;left:0;width:52vw;bottom:0;max-height:58vh;
+  margin:0;background:rgba(0,0,0,0.88);color:#7fffa0;font-family:monospace;
+  font-size:13px;line-height:1.35;z-index:99999;border-top-right-radius:8px;overflow:hidden;">
+  <pre id="ct-debug-log" style="display:block;margin:0;padding:6px 8px;max-height:24vh;overflow-y:auto;
+    white-space:pre-wrap;"></pre>
+  <div style="display:flex;gap:8px;align-items:center;padding:6px 8px;border-top:1px solid rgba(127,255,160,0.28);">
+    <button id="ct-debug-send" style="font:inherit;font-size:14px;color:#07100a;background:#7fffa0;
+      border:0;border-radius:4px;padding:5px 10px;">Send debug</button>
+    <span id="ct-debug-send-status" style="color:#d3ffdd;"></span>
+  </div>
+  <textarea id="ct-debug-report-text" readonly style="display:none;width:100%;height:26vh;box-sizing:border-box;
+    border:0;border-top:1px solid rgba(127,255,160,0.28);margin:0;padding:8px;background:rgba(0,0,0,0.36);
+    color:#d3ffdd;font:12px/1.35 monospace;white-space:pre;"></textarea>
+</div>
+<script>
+  window.__ctToggleDebugLog = function() {
+    var el = document.getElementById('ct-debug-panel');
+    if (!el) return;
+    var showing = el.style.display === 'none';
+    el.style.display = showing ? 'block' : 'none';
+    if (showing) {
+      var lg = document.getElementById('ct-debug-log');
+      if (lg) { lg.textContent = (window.__ctDiagnostics || []).join('\n'); lg.scrollTop = lg.scrollHeight; }
+      var btn = document.getElementById('ct-debug-send');
+      if (btn) btn.focus();
+    }
+  };
+  window.__ctRedactDebugText = function(text) {
+    return String(text == null ? '' : text)
+      .replace(/\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b/g, '$1.x')
+      .replace(/\b[A-Za-z0-9+/]{28,}={0,2}\b/g, '<redacted-token>');
+  };
+  window.__ctSimpleDebugObject = function(obj) {
+    if (!obj) return 'unavailable';
+    var out = {};
+    var keys = [];
+    try { keys = Object.keys(obj); } catch (e) {}
+    [
+      'model', 'manufacturer', 'buildVersion', 'name', 'version',
+      'resolutionWidth', 'resolutionHeight', 'dotsPerInchWidth', 'dotsPerInchHeight',
+      'physicalWidth', 'physicalHeight', 'networkType', 'ipAddress', 'ipv6Address',
+      'macAddress', 'ssid', 'status', 'cable'
+    ].forEach(function(k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    keys.forEach(function(k) {
+      var v;
+      try { v = obj[k]; } catch (e) { return; }
+      if (v == null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
+        out[k] = v;
+    });
+    try { return window.__ctRedactDebugText(JSON.stringify(out)); }
+    catch (e) { return 'unavailable'; }
+  };
+  window.__ctBuildDebugReport = function(done) {
+    var lines = [
+      'Chiaki for Samsung TV debug report',
+      'generated=' + new Date().toISOString(),
+      'location=' + window.__ctRedactDebugText(location.href),
+      'userAgent=' + window.__ctRedactDebugText(navigator.userAgent || ''),
+      'screen=' + screen.width + 'x' + screen.height +
+        ' devicePixelRatio=' + (window.devicePixelRatio || 1),
+      'webAssembly=' + (typeof WebAssembly !== 'undefined') +
+        ' worker=' + (typeof Worker !== 'undefined') +
+        ' sharedArrayBuffer=' + (typeof SharedArrayBuffer !== 'undefined') +
+        ' atomics=' + (typeof Atomics !== 'undefined')
+    ];
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      keys.sort();
+      lines.push('localStorageKeys=' + keys.join(','));
+      var consoles = JSON.parse(localStorage.getItem('consoles') || '[]');
+      lines.push('savedConsoles=' + consoles.length);
+    } catch (e) {
+      lines.push('localStorage=unavailable');
+    }
+    try {
+      if (window.tizen && tizen.application) {
+        var app = tizen.application.getCurrentApplication();
+        if (app && app.appInfo)
+          lines.push('appInfo=' + window.__ctSimpleDebugObject(app.appInfo));
+      }
+    } catch (e) {}
+    if (window.tizen && tizen.systeminfo) {
+      [
+        'http://tizen.org/system/model_name',
+        'http://tizen.org/system/manufacturer',
+        'http://tizen.org/system/platform.name',
+        'http://tizen.org/system/platform.version',
+        'http://tizen.org/system/build.string',
+        'http://tizen.org/feature/platform.version',
+        'http://tizen.org/feature/network.wifi',
+        'http://tizen.org/feature/network.ethernet'
+      ].forEach(function(key) {
+        try {
+          var val = tizen.systeminfo.getCapability(key);
+          if (val != null) lines.push('capability ' + key + '=' + window.__ctRedactDebugText(val));
+        } catch (e) {}
+      });
+      var pending = 0;
+      ['BUILD', 'DISPLAY', 'NETWORK', 'WIFI_NETWORK', 'ETHERNET_NETWORK'].forEach(function(prop) {
+        try {
+          pending++;
+          tizen.systeminfo.getPropertyValue(prop, function(info) {
+            lines.push('systeminfo ' + prop + '=' + window.__ctSimpleDebugObject(info));
+            if (--pending === 0) finish();
+          }, function(err) {
+            lines.push('systeminfo ' + prop + '=unavailable' +
+              (err && err.name ? ' (' + err.name + ')' : ''));
+            if (--pending === 0) finish();
+          });
+        } catch (e) {}
+      });
+      setTimeout(finish, 1200);
+      if (pending) return;
+    }
+    finish();
+    function finish() {
+      if (finish.done) return;
+      finish.done = true;
+      lines.push('diagnosticsTail:');
+      if (window.__ctDiagnostics && window.__ctDiagnostics.length) {
+        window.__ctDiagnostics.slice(-140).forEach(function(line) {
+          lines.push(window.__ctRedactDebugText(line));
+        });
+      } else {
+        lines.push('(none)');
+      }
+      done(lines.join('\n'));
+    }
+  };
+  window.__ctSendDebugReport = function() {
+    var status = document.getElementById('ct-debug-send-status');
+    var reportEl = document.getElementById('ct-debug-report-text');
+    if (status) status.textContent = 'Collecting report...';
+    window.__ctBuildDebugReport(function(report) {
+      if (reportEl) {
+        reportEl.value = report;
+        reportEl.style.display = 'block';
+        reportEl.focus();
+      }
+      if (navigator.share) {
+        navigator.share({ title: 'Chiaki for Samsung TV debug report', text: report }).then(function() {
+          if (status) status.textContent = 'Shared.';
+        }, function() {
+          if (status) status.textContent = 'Report shown below.';
+        });
+        return;
+      }
+      var body = encodeURIComponent(report.slice(0, 6000));
+      var url = 'https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new?title=' +
+        encodeURIComponent('TV debug report') + '&body=' + body;
+      try {
+        if (status) status.textContent = 'Opening issue page; report also shown below.';
+        var w = window.open(url, '_blank');
+        if (!w) location.href = url;
+      } catch (e) {
+        if (status) status.textContent = 'Report shown below.';
+      }
+    });
+  };
+  window.addEventListener('load', function() {
+    var btn = document.getElementById('ct-debug-send');
+    if (btn) btn.onclick = window.__ctSendDebugReport;
+  });
+  (function() {
+    var btn = document.getElementById('ct-debug-send');
+    if (btn) btn.onclick = window.__ctSendDebugReport;
+  })();
+  window.addEventListener('keydown', function(e) {
+    if (window.ChiakiTizen) return; // app.js owns these once it has loaded
+    var code = e.keyCode;
+    if (code === 406) {
+      e.preventDefault();
+      window.__ctToggleDebugLog();
+    } else if (code === 427 || code === 428) {
+      var panel = document.getElementById('ct-debug-panel');
+      var logEl = document.getElementById('ct-debug-log');
+      if (panel && panel.style.display !== 'none' && logEl) {
+        e.preventDefault();
+        logEl.scrollTop += (code === 427 ? -1 : 1) * (logEl.clientHeight * 0.8);
+      }
+    }
+  }, true);
+</script>
+
+<!-- ======================= Console list ======================= -->
+<section id="screen-consoles" class="screen active">
+  <header class="masthead">
+    <img class="app-mark" src="icon_small.png" alt="">
+    <h1 class="wordmark">Chiaki <em>for Samsung TV</em></h1>
+  </header>
+
+  <div id="console-list" class="console-list">
+    <!-- populated by app.js -->
+  </div>
+
+  <div class="actions">
+    <div class="status-stack">
+      <div class="status-col">
+        <button type="button" id="pad-chip" class="status-badge" data-nav tabindex="0" aria-label="Mando detectado en la tele. Pulsa para conectar un mando" title="Mando detectado en la tele. Pulsa para conectar un mando"><i class="qi qi-pad"></i></button>
+        <span id="local-network-chip" class="status-badge" role="img" aria-label="Red local" title="Red local"><i class="qi qi-wifi"></i></span>
+      </div>
+      <div class="status-col">
+        <span id="psn-status-chip" class="status-badge hidden" role="img" aria-label="Sesión PSN iniciada" title="Sesión PSN iniciada"><i class="qi qi-user"></i></span>
+        <span id="nat-status-chip" class="status-badge hidden" role="img" aria-label="NAT" title="NAT"><i class="qi qi-globe"></i></span>
+      </div>
+    </div>
+    <button id="btn-add-account" aria-label="Añadir cuenta" title="Añadir cuenta" class="tv-btn hidden" data-nav><i class="qi qi-user"></i><span class="lbl">Añadir cuenta</span></button>
+    <button id="btn-add-manual" aria-label="Añadir consola" title="Añadir consola" class="tv-btn" data-nav><i class="qi qi-plus"></i><span class="lbl">Añadir consola</span></button>
+    <button id="btn-settings" aria-label="Ajustes" title="Ajustes" class="tv-btn" data-nav><i class="qi qi-gear"></i><span class="lbl">Ajustes</span></button>
+  </div>
+
+  <footer class="hints">
+    <div class="hint-set hint-tv">
+      <span><i class="remote-key ok">OK</i> Conectar</span>
+      <span><i class="remote-key green"></i> Despertar consola</span>
+      <span><i class="remote-key yellow"></i> Vincular</span>
+      <span><i class="remote-key back">&#8592;</i> Salir</span>
+    </div>
+    <div class="hint-set hint-pad">
+      <span><i class="glyph cross small"></i> Conectar</span>
+      <span><i class="glyph pyramid small"></i> Despertar consola</span>
+      <span><i class="glyph box small"></i> Vincular</span>
+      <span><i class="glyph moon small"></i> Salir</span>
+    </div>
+  </footer>
+  <span class="app-version">v0.2.55</span>
+</section>
+
+<!-- ======================= Pairing ======================= -->
+<section id="screen-regist" class="screen">
+  <h2>Vincular con la consola</h2>
+  <p class="explain">
+    En tu PlayStation, con la cuenta que quieras vincular: Ajustes &rsaquo; Sistema &rsaquo;
+    Uso a distancia &rsaquo; Vincular dispositivo. Escribe abajo el código de 8 cifras.
+  </p>
+  <form id="regist-form" onsubmit="return false;">
+    <label>IP de la consola <input id="regist-host" class="tv-input" data-nav inputmode="numeric" placeholder="192.168.1.20"></label>
+    <label>Tipo de consola
+      <div class="tv-select-wrap">
+        <select id="regist-target" class="native-select-source" tabindex="-1" aria-hidden="true">
+          <option value="ps5">PlayStation 5</option>
+          <option value="ps4">PlayStation 4 (&ge; 8.0)</option>
+        </select>
+        <button id="regist-target-button" type="button" class="tv-input tv-select" data-nav data-select-for="regist-target"></button>
+        <div id="regist-target-menu" class="tv-select-menu hidden"></div>
+      </div>
+    </label>
+    <label>Account ID de PSN (base64) <input id="regist-account" class="tv-input" data-nav placeholder="código de la cuenta, no el nombre"></label>
+    <p id="regist-account-hint" class="field-hint"></p>
+    <label>Nombre para mostrar (opcional) <input id="regist-label" class="tv-input" data-nav placeholder="p. ej. TV"></label>
+    <label>Código de vinculación <input id="regist-pin" class="tv-input" data-nav inputmode="numeric" maxlength="8" placeholder="00000000"></label>
+    <button id="btn-regist-auto" class="tv-btn secondary hidden" type="button" data-nav>Vincular automáticamente</button>
+    <div class="actions">
+      <button id="btn-regist-go" class="tv-btn primary" data-nav>Vincular</button>
+      <button id="btn-regist-cancel" class="tv-btn" data-nav>Cancelar</button>
+    </div>
+  </form>
+  <p id="regist-status" class="status" role="status"></p>
+</section>
+
+<!-- ======================= Settings ======================= -->
+<section id="screen-settings" class="screen">
+  <div class="settings-topbar">
+    <h2>Ajustes</h2>
+    <div class="settings-tabs">
+      <button id="btn-settings-video-tab" class="tv-btn settings-tab active" data-nav>Vídeo</button>
+      <button id="btn-settings-psn-tab" class="tv-btn settings-tab" data-nav>Sesión PSN</button>
+    </div>
+  </div>
+  <div class="settings-panel">
+    <div id="settings-page-video" class="settings-page active">
+      <label>Resolución
+        <div class="tv-select-wrap">
+          <select id="setting-resolution" class="native-select-source" tabindex="-1" aria-hidden="true">
+            <option value="3">720p</option>
+            <option value="4">1080p</option>
+          </select>
+          <button id="setting-resolution-button" type="button" class="tv-input tv-select" data-nav data-select-for="setting-resolution"></button>
+          <div id="setting-resolution-menu" class="tv-select-menu hidden"></div>
+        </div>
+      </label>
+      <label>Fotogramas por segundo
+        <div class="tv-select-wrap">
+          <select id="setting-fps" class="native-select-source" tabindex="-1" aria-hidden="true">
+            <option value="30">30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+          <button id="setting-fps-button" type="button" class="tv-input tv-select" data-nav data-select-for="setting-fps"></button>
+          <div id="setting-fps-menu" class="tv-select-menu hidden"></div>
+        </div>
+      </label>
+      <div class="video-settings-grid">
+        <label>Bitrate en casa
+          <div class="tv-select-wrap">
+            <select id="setting-bitrate-local" class="native-select-source bitrate-select" tabindex="-1" aria-hidden="true"></select>
+            <button id="setting-bitrate-local-button" type="button" class="tv-input tv-select" data-nav data-select-for="setting-bitrate-local"></button>
+            <div id="setting-bitrate-local-menu" class="tv-select-menu hidden"></div>
+          </div>
+        </label>
+        <label>Bitrate por internet
+          <div class="tv-select-wrap">
+            <select id="setting-bitrate-remote" class="native-select-source bitrate-select" tabindex="-1" aria-hidden="true"></select>
+            <button id="setting-bitrate-remote-button" type="button" class="tv-input tv-select" data-nav data-select-for="setting-bitrate-remote"></button>
+            <div id="setting-bitrate-remote-menu" class="tv-select-menu hidden"></div>
+          </div>
+        </label>
+        <label>Códec
+          <div class="tv-select-wrap">
+            <select id="setting-codec" class="native-select-source" tabindex="-1" aria-hidden="true">
+              <option value="h264">H.264</option>
+              <option value="h265">H.265 HEVC</option>
+              <option value="h265_hdr">HDR10</option>
+            </select>
+            <button id="setting-codec-button" type="button" class="tv-input tv-select" data-nav data-select-for="setting-codec"></button>
+            <div id="setting-codec-menu" class="tv-select-menu hidden"></div>
+          </div>
+        </label>
+      </div>
+      <label class="legacy-hdr-row hidden">HDR (legacy)
+        <div class="tv-select-wrap">
+          <select id="setting-hdr" class="native-select-source" tabindex="-1" aria-hidden="true">
+            <option value="0">Off</option>
+            <option value="1">On — HEVC HDR10</option>
+          </select>
+          <button id="setting-hdr-button" type="button" class="tv-input tv-select" data-nav data-select-for="setting-hdr"></button>
+          <div id="setting-hdr-menu" class="tv-select-menu hidden"></div>
+        </div>
+      </label>
+    </div>
+
+    <div id="settings-page-psn" class="settings-page">
+      <div class="psn-page-grid">
+        <div class="psn-login-column">
+          <div id="setting-psn-auth-row" class="psn-auth">
+            <label>Sesión PSN activa
+              <div class="tv-select-wrap">
+                <select id="setting-psn-profile" class="native-select-source" tabindex="-1" aria-hidden="true">
+                  <option value="">No hay sesiones guardadas</option>
+                </select>
+                <button id="setting-psn-profile-button" type="button" class="tv-input tv-select" data-nav data-select-for="setting-psn-profile"></button>
+                <div id="setting-psn-profile-menu" class="tv-select-menu hidden"></div>
+              </div>
+            </label>
+            <label>URL de redirección de PSN
+              <input id="setting-psn-redirect" class="tv-input" data-nav placeholder="pega la URL o el código de Sony">
+            </label>
+            <div class="actions compact psn-login-actions">
+              <button id="btn-psn-login" class="tv-btn" data-nav>Ver QR de inicio de sesión</button>
+              <button id="btn-psn-save" class="tv-btn" data-nav>Guardar sesión</button>
+              <button id="btn-psn-clear" class="tv-btn danger" data-nav>Cerrar sesión</button>
+            </div>
+            <div id="psn-login-helper" class="psn-login-helper hidden">
+              <img id="psn-login-qr" class="psn-login-qr" alt="PSN login QR code">
+              <div class="psn-login-details">
+                <p class="psn-login-tip">
+                  Escanea el QR con otro dispositivo. El teclado de SmartThings facilita copiar y pegar la URL de redirección.
+                </p>
+                <button id="btn-psn-show-link" type="button" class="tv-btn compact-btn" data-nav>Ver enlace</button>
+                <textarea id="psn-login-url" class="psn-login-url hidden" readonly data-nav></textarea>
+              </div>
+            </div>
+          </div>
+          <label id="setting-psn-token-row" class="hidden">PSN token (for remote play over the internet &middot; experimental)
+            <input id="setting-psn-token" class="tv-input" data-nav placeholder="paste PSN OAuth token">
+          </label>
+        </div>
+
+        <div class="psn-side-column">
+          <div class="psn-side-actions">
+            <button id="btn-psn-debug-report" class="tv-btn" data-nav>Enviar informe</button>
+            <button id="btn-psn-reset-data" class="tv-btn danger" data-nav>Borrar todos los datos</button>
+            <button id="btn-psn-cancel-settings" class="tv-btn" data-nav>Cancelar</button>
+          </div>
+          <div class="psn-side-space"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions settings-actions">
+      <button id="btn-settings-save" class="tv-btn primary video-settings-only" data-nav>Guardar</button>
+      <button id="btn-settings-cancel" class="tv-btn" data-nav>Cancelar</button>
+      <button id="btn-debug-report" class="tv-btn subtle" data-nav>Enviar informe</button>
+      <button id="btn-reset-data" class="tv-btn danger subtle" data-nav>Borrar todos los datos</button>
+    </div>
+    <textarea id="debug-report" class="debug-report hidden" readonly data-nav></textarea>
+  </div>
+  <p id="settings-status" class="status" role="status"></p>
+</section>
+
+<!-- ======================= Stream ======================= -->
+<section id="screen-stream" class="screen">
+  <!-- EMSS renders onto this element in kMediaElement mode -->
+  <video id="stream-video" autoplay></video>
+  <div id="stream-overlay" class="stream-overlay">
+    <img class="overlay-logo" src="icon_small.png" alt="">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="stream-status">Conectando&hellip;</p>
+  </div>
+  <div id="login-pin-dialog" class="dialog hidden">
+    <h3>PIN de acceso de la consola</h3>
+    <input id="login-pin" class="tv-input" data-nav inputmode="numeric" maxlength="4">
+    <button id="btn-login-pin" class="tv-btn primary" data-nav>Enviar</button>
+  </div>
+
+  <!-- Stream HUD: toggled by the yellow (C) remote key during streaming -->
+  <div id="stream-hud" class="hud hidden" role="dialog" aria-label="Stream stats">
+    <div class="hud-panel">
+      <h3>Datos de la conexión</h3>
+      <dl class="hud-stats">
+        <dt>Resolución</dt><dd id="hud-res">&mdash;</dd>
+        <dt>Fotogramas</dt><dd id="hud-fps">&mdash;</dd>
+        <dt>Presentados</dt><dd id="hud-presented">&mdash;</dd>
+        <dt>Descartados</dt><dd id="hud-dropped">&mdash;</dd>
+        <dt>Bitrate</dt><dd id="hud-bitrate">&mdash;</dd>
+        <dt>Códec</dt><dd id="hud-codec">&mdash;</dd>
+        <dt>HDR</dt><dd id="hud-hdr">&mdash;</dd>
+        <dt>Táctil DualSense</dt><dd id="hud-touch" class="off">&mdash;</dd>
+        <dt>IP de la consola</dt><dd id="hud-ip">&mdash;</dd>
+      </dl>
+      <div class="hud-actions">
+        <button id="hud-home" class="tv-btn primary" data-hud-nav>&#9673; Botón PS</button>
+        <button id="hud-rumble" class="tv-btn" data-hud-nav>Vibración</button>
+        <button id="hud-reconnect" class="tv-btn" data-hud-nav>Reconectar</button>
+        <button id="hud-exit" class="tv-btn danger" data-hud-nav>Salir de la partida</button>
+        <button id="hud-close" class="tv-btn" data-hud-nav>Cerrar</button>
+      </div>
+      <p class="hud-hint">Amarillo abre y cierra este panel &middot; Cruceta para moverte &middot; OK para elegir</p>
+    </div>
+  </div>
+</section>
+
+<!-- WASM module (Samsung Emscripten output), placed here by build.sh -->
+<script>
+  window.__ctModuleStatusQueue = [];
+  window.__ctDiagnostics = [];
+  // TEMPORARY: records a line into the persistent on-screen log exactly
+  // once per call site (see #ct-debug-log above). Previously __ctReport and
+  // __ctModuleStatus each pushed/rendered independently AND __ctReport also
+  // called __ctModuleStatus, so anything reported via __ctReport rendered
+  // as a single flickering status line while the full history was only
+  // ever shown once, in a 12-second-timeout snapshot that a fast crash
+  // could pre-empt entirely. Remove once diagnosed.
+  function __ctRecord(text) {
+    window.__ctDiagnostics.push(text);
+    // Was capped at 16, which a single pthread pool warm-up
+    // (PTHREAD_POOL_SIZE=16, each worker posting 2-3 messages) could exceed
+    // on its own, silently evicting every checkpoint from later in boot
+    // before anyone got to read them.
+    if (window.__ctDiagnostics.length > 500)
+      window.__ctDiagnostics.shift();
+    if (window.console && console.log)
+      console.log(text);
+    var panelEl = document.getElementById('ct-debug-panel');
+    if (!panelEl || panelEl.style.display === 'none') return;
+    var logEl = document.getElementById('ct-debug-log');
+    if (logEl) {
+      // Only stick to the bottom if already there — otherwise this fights
+      // Channel Up/Down (see KEY.CHANNEL_UP/DOWN in app.js) every time a
+      // new line arrives while reading back through history.
+      var wasAtBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 20;
+      logEl.textContent = window.__ctDiagnostics.join('\n');
+      if (wasAtBottom)
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+  }
+  function __ctNotifyStatus(t) {
+    if (window.ChiakiTizen && window.ChiakiTizen._onModuleStatus)
+      window.ChiakiTizen._onModuleStatus(t);
+    else
+      window.__ctModuleStatusQueue.push(t);
+  }
+  window.__ctReport = function(kind, detail) {
+    var text = '[' + kind + '] ' + detail;
+    __ctRecord(text);
+    __ctNotifyStatus(text);
+  };
+  window.__ctModuleStatus = function(t) {
+    __ctRecord(t);
+    __ctNotifyStatus(t);
+  };
+  window.onerror = function(message, source, lineno, colno, error) {
+    if (!source && !lineno && !colno && message === 'Script error.')
+      return false;
+    var file = source ? source.split('/').pop() : 'script';
+    var where = file + ':' + (lineno || 0) + ':' + (colno || 0);
+    window.__ctReport('error', where + ' ' + message);
+    if (error && error.stack)
+      window.__ctReport('stack', String(error.stack).split('\n')[0]);
+    return false;
+  };
+  window.addEventListener('error', function(ev) {
+    if (!ev || ev.message)
+      return;
+    var target = ev.target || ev.srcElement;
+    var src = target && (target.src || target.href);
+    if (src)
+      window.__ctReport('resource', src.split('/').pop() + ' failed');
+  }, true);
+  window.onunhandledrejection = function(ev) {
+    var reason = ev && ev.reason;
+    window.__ctReport('promise', reason && reason.message ? reason.message : String(reason));
+  };
+  (function() {
+    var checks = [
+      'WebAssembly:' + (typeof WebAssembly !== 'undefined' ? 'yes' : 'no'),
+      'Worker:' + (typeof Worker !== 'undefined' ? 'yes' : 'no'),
+      'SharedArrayBuffer:' + (typeof SharedArrayBuffer !== 'undefined' ? 'yes' : 'no'),
+      'Atomics:' + (typeof Atomics !== 'undefined' ? 'yes' : 'no')
+    ];
+    window.__ctReport('preflight', checks.join(' '));
+  })();
+  var Module = {
+    print: function(t) {
+      console.log('[wasm]', t);
+      window.__ctModuleStatus(t);
+    },
+    printErr: function(t) {
+      console.log('[wasm!]', t);
+      window.__ctModuleStatus(t);
+    },
+    setStatus: window.__ctModuleStatus,
+    monitorRunDependencies: function(left) {
+      window.__ctModuleStatus(left ? ('Loading Chiaki core (' + left + ')') : 'Starting Chiaki core');
+    },
+    onAbort: function(t) {
+      window.__ctModuleStatus('Chiaki core failed: ' + t);
+    },
+    instantiateWasm: function(imports, receiveInstance) {
+      var wasmPath = Module.locateFile ? Module.locateFile('chiaki-tizen.wasm', 'wasm_modules/') : 'wasm_modules/chiaki-tizen.wasm';
+      window.__ctReport('wasm', 'xhr open ' + wasmPath);
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', wasmPath, true);
+      xhr.responseType = 'arraybuffer';
+      xhr.onload = function() {
+        window.__ctReport('wasm', 'xhr load status ' + xhr.status + ' bytes ' +
+          (xhr.response ? xhr.response.byteLength : 0));
+        if (!(xhr.status === 200 || (xhr.status === 0 && xhr.response))) {
+          window.__ctReport('wasm', 'xhr failed status ' + xhr.status);
+          return;
+        }
+        window.__ctReport('wasm', 'instantiate begin');
+        WebAssembly.instantiate(xhr.response, imports).then(function(output) {
+          window.__ctReport('wasm', 'instantiate complete');
+          receiveInstance(output.instance, output.module);
+        }, function(err) {
+          window.__ctReport('wasm', 'instantiate failed ' +
+            (err && err.message ? err.message : String(err)));
+        });
+      };
+      xhr.onerror = function() {
+        window.__ctReport('wasm', 'xhr error');
+      };
+      xhr.ontimeout = function() {
+        window.__ctReport('wasm', 'xhr timeout');
+      };
+      xhr.timeout = 15000;
+      xhr.send(null);
+      return {};
+    },
+    locateFile: function(path, prefix) {
+      return prefix + path;
+    },
+    onRuntimeInitialized: function() {
+      Module.runtimeReady = true;
+      window.__ctModuleStatus('Chiaki core ready');
+      if (window.ChiakiTizen && window.ChiakiTizen._onModuleReady)
+        window.ChiakiTizen._onModuleReady();
+    }
+  };
+</script>
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<script src="js/tizen-socket-host-shim.js"
+  onload="window.__ctReport && window.__ctReport('loader', 'socket shim loaded')"
+  onerror="window.__ctReport && window.__ctReport('loader', 'socket shim failed to load')"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"
+  onload="window.__ctReport && window.__ctReport('loader', 'app ui loaded')"
+  onerror="window.__ctReport && window.__ctReport('loader', 'app ui failed to load')"></script>
+<script src="js/metrics.js"></script>
+<script src="js/ps5-ui.js"></script>
+<script src="js/psn-signaling.js"
+  onload="window.__ctReport && window.__ctReport('loader', 'psn signaling loaded')"
+  onerror="window.__ctReport && window.__ctReport('loader', 'psn signaling failed to load')"></script>
+<script src="wasm_modules/chiaki-tizen.js"
+  onload="window.__ctReport && window.__ctReport('loader', 'wasm loader script loaded')"
+  onerror="window.__ctReport && window.__ctReport('loader', 'wasm loader script failed to load'); window.ChiakiTizen && window.ChiakiTizen._onModuleLoadFailed && window.ChiakiTizen._onModuleLoadFailed()"></script>
+</body>
+</html>

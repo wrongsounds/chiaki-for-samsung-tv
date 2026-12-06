@@ -1,0 +1,42 @@
+# Installing Chiaki for Samsung TV on a Samsung TV
+
+> This guide summarises Samsung's usual procedure for installing your own apps. **It has not yet been tested from
+> scratch on another TV or another computer**: if a step fails, open an issue with the exact message.
+
+## What you need
+- A Samsung TV with Tizen 5.5 or newer, on the same network as your computer and your console.
+- A computer with [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) and the **TV Extensions** package.
+- A (free) Samsung account to create the developer certificate.
+
+## 1. Turn on Developer Mode on the TV
+1. Open **Apps** in the TV menu.
+2. With the remote, type **12345** (a "Developer mode" window appears).
+3. Switch it on and enter the **IP address of your computer**. Restart the TV.
+
+## 2. Create the certificate
+1. In Tizen Studio open **Certificate Manager** and create a **Samsung** certificate for TV with your Samsung account.
+2. Add your **TV's DUID** (Tizen Studio shows it in Device Manager once the TV is connected).
+3. Note the **profile name** you created.
+
+## 3. Install
+With the TV on and in Developer Mode:
+
+```bash
+install/install.sh <TV_IP> <PROFILE_NAME>
+```
+
+The script connects to the TV, packages and signs the app, installs it and launches it.
+The script needs a Bash shell (macOS, Linux, or Git Bash / WSL on Windows). On Windows you can also skip it and do it by hand.
+To do it by hand instead: open the `chiaki/mod/` folder as a project in Tizen Studio, "Build Signed Package" and "Run on TV".
+
+## 4. Pair the console
+On the PS5: **Settings → System → Remote Play → Link Device**. It shows an 8-digit PIN that you enter in the app.
+The console must be on or in rest mode, with Remote Play enabled.
+
+## Common problems
+- **The TV doesn't show up:** check that Developer Mode is on and that the saved IP is this computer's.
+- **Signature error:** the certificate does not include the TV's DUID, or differs from the one used for an already
+  installed version; uninstall the app from the TV and install again.
+- **`sdb devices` shows the TV as `offline` or `unauthorized`:** restart the TV after setting Developer Mode, and make sure the IP
+  in the Developer Mode window is this computer's current IP.
+- **Video doesn't start:** open Settings → "Send report" and describe it in an issue, with your TV model.

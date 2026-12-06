@@ -1,0 +1,39 @@
+--- a/tools/system_libs.py
++++ b/tools/system_libs.py
+@@ -1310,7 +1310,7 @@
+     return shared.Settings.WASM_BACKEND
+ 
+ 
+-class lib_tizen_emss(CXXLibrary):
++class lib_tizen_emss(CXXLibrary, MTLibrary):
+   name = 'lib_tizen_emss'
+   cflags = [
+     '-std=c++14',
+@@ -1335,7 +1335,7 @@
+     ]
+ 
+ 
+-class lib_tizen_tv_wasm(CXXLibrary):
++class lib_tizen_tv_wasm(CXXLibrary, MTLibrary):
+   name = 'lib_tizen_tv_wasm'
+   cflags = ['-std=c++14']
+   depends = ['libc++abi']
+--- a/system/lib/samsung/bindings/common.h
++++ b/system/lib/samsung/bindings/common.h
+@@ -70,14 +70,14 @@
+ }
+ 
+ template <class Ret>
+-constexpr auto CAPICall = [](auto fn, auto... args) {
++auto CAPICall = [](auto fn, auto... args) {
+   Ret ret{};
+   const auto error = fn(std::forward<decltype(args)>(args)..., &ret);
+   return samsung::wasm::Result<Ret>{ret, OperationResultFromCAPI(error)};
+ };
+ 
+ template <>
+-constexpr auto CAPICall<void> = [](auto fn, auto... args) {
++auto CAPICall<void> = [](auto fn, auto... args) {
+   return samsung::wasm::Result<void>{
+       OperationResultFromCAPI(fn(std::forward<decltype(args)>(args)...))};
+ };

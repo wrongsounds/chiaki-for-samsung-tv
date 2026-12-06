@@ -1,0 +1,396 @@
+/* Chiaki for Samsung TV — PS5-style controls for the video settings.
+  * They sit on top of the hidden native <select> elements (which remain the source of
+  * truth that saveSettings in app.js reads) and add spatial navigation
+  * for the TV remote/gamepad. */
+(function() {
+  'use strict';
+
+  var UP = 38, DOWN = 40, LEFT = 37, RIGHT = 39;
+
+  var PRESETS = [
+    { id: 'fast', label: 'Rápido', v: { res: '3', fps: '30', local: '8000', remote: '5000', codec: 'h264' } },
+    { id: 'balanced', label: 'Equilibrado', v: { res: '4', fps: '60', local: '15000', remote: '10000', codec: 'h265' } },
+    { id: 'max', label: 'Máxima calidad', v: { res: '4', fps: '60', local: '35000', remote: '20000', codec: 'h265' } }
+  ];
+
+  var SELECTS = {
+    res: 'setting-resolution',
+    fps: 'setting-fps',
+    local: 'setting-bitrate-local',
+    remote: 'setting-bitrate-remote',
+    codec: 'setting-codec'
+  };
+
+  var built = false;
+  var presetDesc = null;
+  var PRESET_HELP = 'Elige uno y ajusta después los detalles si quieres.';
+  var PRESET_CUSTOM = 'Personalizado: has cambiado algún detalle.';
+  var root = null;
+  var profRow = null, profSeg = null, profClear = null, profSig = '';
+  function profTarget() { return window.ChiakiProfiles ? window.ChiakiProfiles.target() : ''; }
+  function renderProfiles() {
+    var P = window.ChiakiProfiles;
+    if (!P || !profSeg) return;
+    var list = P.consoles();
+    profRow.style.display = list.length ? '' : 'none';
+    var sig = profTarget() + '|' + list.map(function(c) { return c.host + (c.has ? '*' : ''); }).join(',');
+    if (sig === profSig) return;
+    profSig = sig;
+    while (profSeg.firstChild) profSeg.removeChild(profSeg.firstChild);
+    var items = [{ host: '', name: 'Todas', has: false }].concat(list);
+    items.forEach(function(c) {
+      var b = el('button', c.host === profTarget() ? 'on' : null, c.name + (c.has ? ' ●' : ''));
+      b.type = 'button';
+      b.setAttribute('data-nav', '');
+      b.addEventListener('click', function() { P.setTarget(c.host); profSig = ''; refresh(); });
+      profSeg.appendChild(b);
+    });
+    var cur = list.filter(function(c) { return c.host === profTarget(); })[0];
+    if (cur && cur.has) profSeg.appendChild(profClear);
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function sel(key) { return document.getElementById(SELECTS[key]); }
+
+  function row(title, desc) {
+    var r = el('div', 'ps5-row');
+    var t = el('div', 'ps5-row-text');
+    t.appendChild(el('h4', null, title));
+    if (desc) t.appendChild(el('p', null, desc));
+    r.appendChild(t);
+    return r;
+  }
+
+  function setValue(key, value) {
+    var s = sel(key);
+    if (!s) return;
+    s.value = value;
+    refresh();
+  }
+
+  function buildSegment(key) {
+    var s = sel(key);
+    var seg = el('div', 'ps5-seg');
+    seg.dataset.key = key;
+    Array.prototype.forEach.call(s.options, function(opt) {
+      var b = el('button', null, opt.text);
+      b.type = 'button';
+      b.setAttribute('data-nav', '');
+      b.dataset.value = opt.value;
+      b.addEventListener('click', function() { setValue(key, opt.value); });
+      seg.appendChild(b);
+    });
+    return seg;
+  }
+
+  function buildSlider(key) {
+    var box = el('div', 'ps5-slider');
+    box.tabIndex = 0;
+    box.setAttribute('data-nav', '');
+    box.setAttribute('role', 'slider');
+    box.dataset.key = key;
+    var track = el('div', 'ps5-slider-track');
+    track.appendChild(el('div', 'ps5-slider-fill'));
+    track.appendChild(el('div', 'ps5-slider-thumb'));
+    box.appendChild(track);
+    box.appendChild(el('span', 'ps5-slider-val', ''));
+    return box;
+  }
+
+  function build() {
+    var page = document.getElementById('settings-page-video');
+    if (!page || !sel('res') || !sel('local').options.length) return false;
+    root = el('div', 'ps5-video');
+    root.id = 'ps5-video-ui';
+
+    var lr = row('Idioma / Language', null);
+    var lseg = el('div', 'ps5-seg');
+    [['es', 'Español'], ['en', 'English']].forEach(function(l) {
+      var b = el('button', l[0] === (window.I18N ? window.I18N.lang : 'es') ? 'on' : null, l[1]);
+      b.type = 'button';
+      b.setAttribute('data-nav', '');
+      b.addEventListener('click', function() {
+        if (window.I18N && window.I18N.lang !== l[0]) window.I18N.set(l[0]);
+      });
+      lseg.appendChild(b);
+    });
+    lr.appendChild(lseg);
+    root.appendChild(lr);
+
+    var hr = row('Vibración del mando', 'Más bajo = menos vibración, en el juego y en los menús.');
+    var hseg = el('div', 'ps5-seg');
+    var hcur = 'soft';
+    try { hcur = localStorage.getItem('hapticsLevel') || 'soft'; } catch (e) {}
+    [['off', 'Apagada'], ['soft', 'Suave'], ['normal', 'Normal'], ['strong', 'Fuerte']].forEach(function(h) {
+      var hb = el('button', h[0] === hcur ? 'on' : null, h[1]);
+      hb.type = 'button';
+      hb.setAttribute('data-nav', '');
+      hb.addEventListener('click', function() {
+        try { localStorage.setItem('hapticsLevel', h[0]); } catch (e) {}
+        Array.prototype.forEach.call(hseg.children, function(x) { x.classList.toggle('on', x === hb); });
+        if (window.schedulePersistentBackup) { try { window.schedulePersistentBackup(); } catch (e) {} }
+      });
+      hseg.appendChild(hb);
+    });
+    hr.appendChild(hseg);
+    root.appendChild(hr);
+
+    profRow = row('Ajustes para', 'Cada consola puede tener su propia calidad. Pulsa Guardar para aplicarla.');
+    profSeg = el('div', 'ps5-seg');
+    profRow.appendChild(profSeg);
+    profClear = el('button', null, 'Usar los generales');
+    profClear.type = 'button';
+    profClear.setAttribute('data-nav', '');
+    profClear.addEventListener('click', function() {
+      if (window.ChiakiProfiles && profTarget()) window.ChiakiProfiles.clear(profTarget());
+      if (window.ChiakiProfiles) window.ChiakiProfiles.setTarget('');
+      profSig = ''; refresh();
+    });
+    root.appendChild(profRow);
+
+    root.appendChild(el('div', 'ps5-preset-title', 'Calidad de vídeo'));
+    var pr = row('Preajuste', 'Elige uno y ajusta después los detalles si quieres.');
+    var pseg = el('div', 'ps5-seg');
+    presetDesc = pr.querySelector('p');
+    PRESETS.forEach(function(p) {
+      var b = el('button', null, p.label);
+      b.type = 'button';
+      b.setAttribute('data-nav', '');
+      b.dataset.preset = p.id;
+      b.addEventListener('click', function() {
+        Object.keys(p.v).forEach(function(k) { sel(k).value = p.v[k]; });
+        refresh();
+      });
+      pseg.appendChild(b);
+    });
+    pr.appendChild(pseg);
+    root.appendChild(pr);
+
+    var r1 = row('Resolución', 'Más resolución = imagen más nítida, pero necesita más ancho de banda.');
+    r1.appendChild(buildSegment('res'));
+    root.appendChild(r1);
+
+    var r2 = row('Fluidez', '60 fps se ve más suave en juegos de acción.');
+    r2.appendChild(buildSegment('fps'));
+    root.appendChild(r2);
+
+    var r3 = row('Calidad en casa (Wi-Fi / cable)', 'Auto deja que la consola decida.');
+    r3.appendChild(buildSlider('local'));
+    root.appendChild(r3);
+
+    var r4 = row('Calidad por internet', 'Más bajo = menos cortes fuera de casa.');
+    r4.appendChild(buildSlider('remote'));
+    root.appendChild(r4);
+
+    var r5 = row('Códec de vídeo', 'H.265 comprime mejor; HDR10 añade rango dinámico si tu tele lo soporta.');
+    r5.appendChild(buildSegment('codec'));
+    root.appendChild(r5);
+
+    page.insertBefore(root, page.firstChild);
+    built = true;
+    return true;
+  }
+
+  function sliderIndex(s) {
+    return Math.max(0, s.selectedIndex);
+  }
+
+  function refresh() {
+    if (!built && !build()) return;
+    renderProfiles();
+    Array.prototype.forEach.call(root.querySelectorAll('.ps5-seg[data-key]'), function(seg) {
+      var s = sel(seg.dataset.key);
+      Array.prototype.forEach.call(seg.children, function(b) {
+        b.classList.toggle('on', b.dataset.value === s.value);
+      });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('.ps5-slider'), function(box) {
+      var s = sel(box.dataset.key);
+      var max = s.options.length - 1;
+      var i = sliderIndex(s);
+      var pct = max > 0 ? (i / max) * 100 : 0;
+      box.querySelector('.ps5-slider-fill').style.width = pct + '%';
+      box.querySelector('.ps5-slider-thumb').style.left = pct + '%';
+      var opt = s.options[i];
+      box.querySelector('.ps5-slider-val').textContent = opt ? opt.text : '';
+      box.setAttribute('aria-valuenow', String(i));
+      box.setAttribute('aria-valuetext', opt ? opt.text : '');
+    });
+    var current = {};
+    Object.keys(SELECTS).forEach(function(k) { current[k] = sel(k).value; });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-preset]'), function(b) {
+      var p = PRESETS.filter(function(x) { return x.id === b.dataset.preset; })[0];
+      var match = Object.keys(p.v).every(function(k) { return p.v[k] === current[k]; });
+      b.classList.toggle('on', match);
+    });
+    if (presetDesc) {
+      var any = Array.prototype.some.call(root.querySelectorAll('[data-preset]'), function(b) { return b.classList.contains('on'); });
+      var want = any ? PRESET_HELP : PRESET_CUSTOM;
+      if (presetDesc.dataset.src !== want) { presetDesc.dataset.src = want; presetDesc.textContent = want; }
+    }
+  }
+
+  function adjustSlider(box, delta) {
+    var s = sel(box.dataset.key);
+    var i = Math.min(s.options.length - 1, Math.max(0, sliderIndex(s) + delta));
+    s.selectedIndex = i;
+    refresh();
+  }
+
+  // ---- spatial navigation in Settings -------------------------------------
+  function visible(e) { return e.offsetParent !== null; }
+
+  function spatial(code) {
+    var cur = document.activeElement;
+    var scr = document.querySelector('.screen.active');
+    var list = Array.prototype.filter.call(
+      scr.querySelectorAll('[data-nav], .console-card, .console-user-row'), visible);
+    if (!cur || list.indexOf(cur) < 0) return list[0] || null;
+    var a = cur.getBoundingClientRect();
+    var ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    var best = null, bestScore = Infinity;
+    list.forEach(function(e) {
+      if (e === cur) return;
+      var b = e.getBoundingClientRect();
+      var bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      var dx = bx - ax, dy = by - ay, primary, perp, overlap;
+      if (code === LEFT) { if (b.right > a.left + 4 && dx >= 0) return; primary = a.left - b.right; perp = Math.abs(dy); overlap = b.top < a.bottom && b.bottom > a.top; }
+      else if (code === RIGHT) { if (b.left < a.right - 4 && dx <= 0) return; primary = b.left - a.right; perp = Math.abs(dy); overlap = b.top < a.bottom && b.bottom > a.top; }
+      else if (code === UP) { if (b.bottom > a.top + 4 && dy >= 0) return; primary = a.top - b.bottom; perp = Math.abs(dx); overlap = b.left < a.right && b.right > a.left; }
+      else { if (b.top < a.bottom - 4 && dy <= 0) return; primary = b.top - a.bottom; perp = Math.abs(dx); overlap = b.left < a.right && b.right > a.left; }
+      if (primary < -4) return;
+      var score = Math.max(0, primary) + (overlap ? 0 : 3) * perp + (overlap ? perp * 0.3 : 0);
+      if (score < bestScore) { bestScore = score; best = e; }
+    });
+    return best;
+  }
+
+  window.addEventListener('keydown', function(e) {
+    var code = e.keyCode;
+    if (code !== UP && code !== DOWN && code !== LEFT && code !== RIGHT) return;
+    var screen = document.querySelector('.screen.active');
+    if (!screen || screen.id === 'screen-stream') return;
+    var cur = document.activeElement;
+    if (!cur) return;
+    if (cur.closest && cur.closest('.tv-select-menu')) return;
+    if (cur.classList.contains('cc-del') || cur.classList.contains('cc-btn')) return;
+    var onCard = cur.classList.contains('console-card') || cur.classList.contains('console-user-row');
+    if (onCard && (code === LEFT || code === RIGHT)) return;
+    var isText = cur.tagName === 'INPUT' || cur.tagName === 'TEXTAREA';
+    if (isText && (code === LEFT || code === RIGHT)) return;
+
+    if (cur.classList.contains('ps5-slider') && (code === LEFT || code === RIGHT)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      adjustSlider(cur, code === LEFT ? -1 : 1);
+      return;
+    }
+    e.preventDefault(); e.stopImmediatePropagation();
+    var next = spatial(code);
+    if (next) next.focus();
+  }, true);
+
+  // ---- arranque -------------------------------------------------------------
+  function watch() {
+    var screen = document.getElementById('screen-settings');
+    if (!screen) return;
+    new MutationObserver(function() {
+      if (screen.classList.contains('active')) refresh();
+    }).observe(screen, { attributes: true, attributeFilter: ['class'] });
+    screen.addEventListener('focusin', function() { if (built) refresh(); });
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', watch);
+  else watch();
+  window.PS5Video = { refresh: function() { if (built) refresh(); } };
+})();
+
+/* DualSense in the menus + navigation sounds. */
+(function() {
+  'use strict';
+
+  function inStream() {
+    var st = document.getElementById('screen-stream');
+    return !!(st && st.classList.contains('active'));
+  }
+
+  // ---- DualSense navigates the menus -------------------------------------------
+  function fire(code) {
+    var ev = document.createEvent('Event');
+    ev.initEvent('keydown', true, true);
+    ev.keyCode = code; ev.which = code;
+    try {
+      Object.defineProperty(ev, 'keyCode', { get: function() { return code; } });
+      Object.defineProperty(ev, 'which', { get: function() { return code; } });
+    } catch (e) {}
+    (document.activeElement || document.body).dispatchEvent(ev);
+    return ev;
+  }
+  function activate() {
+    var ev = fire(13);
+    var a = document.activeElement;
+    if (!ev.defaultPrevented && a && a !== document.body && a.tagName !== 'INPUT' &&
+        a.tagName !== 'TEXTAREA' && a.click) a.click();
+  }
+
+  var MAP = [
+    { id: 'up', code: 38, repeat: true, test: function(p) { return btn(p, 12) || p.axes[1] < -0.6; } },
+    { id: 'down', code: 40, repeat: true, test: function(p) { return btn(p, 13) || p.axes[1] > 0.6; } },
+    { id: 'left', code: 37, repeat: true, test: function(p) { return btn(p, 14) || p.axes[0] < -0.6; } },
+    { id: 'right', code: 39, repeat: true, test: function(p) { return btn(p, 15) || p.axes[0] > 0.6; } },
+    { id: 'ok', code: 13, test: function(p) { return btn(p, 0); }, run: activate },
+    { id: 'back', code: 10009, test: function(p) { return btn(p, 1); } },
+    { id: 'wake', code: 404, test: function(p) { return btn(p, 3); } },
+    { id: 'pair', code: 405, test: function(p) { return btn(p, 2); } }
+  ];
+  function btn(p, i) { return p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.6); }
+
+  var held = {};
+  window.addEventListener('keydown', function(e) {
+    if (e.isTrusted !== false) document.body.classList.remove('input-pad');
+  }, true);
+  function poll() {
+    if (!inStream()) {
+      var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      var p = null;
+      for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { p = pads[i]; break; }
+      if (p) {
+        var now = Date.now();
+        MAP.forEach(function(m) {
+          var down = !!m.test(p);
+          if (down) document.body.classList.add('input-pad');
+          var h = held[m.id];
+          if (down && !h) {
+            held[m.id] = { next: now + 380 };
+            if (m.run) m.run(); else fire(m.code);
+          } else if (down && h && m.repeat && now >= h.next) {
+            h.next = now + 110;
+            fire(m.code);
+          } else if (!down && h) {
+            delete held[m.id];
+          }
+        });
+      }
+    } else {
+      held = {};
+    }
+    setTimeout(poll, 33);
+  }
+  setTimeout(poll, 500);
+})();
+
+(function() {
+  var st = document.getElementById('screen-stream');
+  if (!st) return;
+  function sync() {
+    var on = st.classList.contains('active');
+    document.body.classList.toggle('in-stream', on);
+    document.documentElement.classList.toggle('in-stream', on);
+  }
+  new MutationObserver(sync).observe(st, { attributes: true, attributeFilter: ['class'] });
+  sync();
+})();

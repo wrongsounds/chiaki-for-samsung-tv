@@ -1,0 +1,586 @@
+/* Chiaki for Samsung TV — PS5-style redesign (loaded after app.css).
+  * Only changes the look: ids and classes from app.js are kept.
+  * Font: Albert Sans (open licence, included in fonts/), the closest thing to the
+  * PlayStation font that can be distributed. */
+
+@font-face {
+  font-family: "PS5Sans";
+  src: url("../fonts/AlbertSans.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+:root {
+  --bg: #04060c;
+  --panel: rgba(255,255,255,0.07);
+  --panel-hi: rgba(255,255,255,0.11);
+  --panel-edge: rgba(255,255,255,0.10);
+  --text: #f4f7ff;
+  --text-dim: #a4adc4;
+  --text-faint: #6f7893;
+  --accent: #0070d1;
+  --accent-hi: #53a8ff;
+  --accent-soft: rgba(255,255,255,0.25);
+  --radius: 32px;
+  --radius-sm: 999px;
+  --focus-glow: 0 0 0 4px #fff, 0 0 44px rgba(110,175,255,0.55);
+  --focus-danger-glow: 0 0 0 4px #fff, 0 0 40px rgba(240,90,126,0.5);
+  --focus-scale: scale(1.02);
+}
+
+html, body {
+  font-family: "PS5Sans", "SamsungOneUI", "Noto Sans", system-ui, sans-serif;
+  background:
+    radial-gradient(1600px 1000px at 88% -12%, rgba(0,112,209,0.42), transparent 62%),
+    radial-gradient(1200px 900px at -8% 112%, rgba(34,70,160,0.34), transparent 60%),
+    linear-gradient(180deg, #070c1a, #02040a);
+}
+button, input, select, textarea { font-family: inherit; }
+.screen { padding: 56px 120px 48px; }
+h2 { font-size: 56px; font-weight: 300; letter-spacing: 0; }
+label { font-size: 22px; color: var(--text-dim); }
+
+/* ---------- inicio ---------- */
+.masthead { margin-bottom: 30px; }
+.masthead .sub { font-size: 24px; font-weight: 300; letter-spacing: 0.02em; }
+.psn-status-chip { border-radius: 999px; height: 34px; padding: 0 18px; font-size: 18px; }
+
+.console-list { gap: 26px; padding: 14px 14px 14px 0; margin: -14px 0 0 -14px; padding-left: 14px; }
+.console-card {
+  min-height: 230px; justify-content: center; position: relative;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.05));
+  border: 0; border-radius: var(--radius);
+  padding: 34px 54px;
+}
+body.perf-ui .console-card { background: rgba(255,255,255,0.09); }
+.console-card .name { font-size: 56px; font-weight: 300; letter-spacing: -0.01em; }
+.console-card .addr { font-size: 26px; }
+.console-card .cc-psn { font-size: 24px; }
+.cc-header { gap: 40px; }
+.cc-badge {
+  min-width: 130px; font-size: 34px; font-weight: 700; padding: 18px 24px;
+  border: 0; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff;
+}
+.cc-badge.ps5 { background: linear-gradient(180deg, #2a8cf0, #0070d1); }
+.cc-badge.ps4 { background: rgba(53,188,199,0.45); }
+.cc-tags { gap: 26px; }
+.cc-paired, .cc-pair-hint { font-size: 20px; padding: 9px 20px; border-radius: 999px; }
+.console-card .state { font-size: 24px; }
+.console-card:focus { background: linear-gradient(135deg, rgba(255,255,255,0.26), rgba(255,255,255,0.12)); }
+body.perf-ui .console-card:focus { background: rgba(255,255,255,0.22); }
+.console-card:focus > .cc-header::after {
+  content: "Conectar";
+  flex: 0 0 auto; margin-left: 8px;
+  font-size: 26px; font-weight: 600; color: #0a0f1c;
+  background: #fff; border-radius: 999px; padding: 14px 36px;
+}
+.console-user-row { border-radius: 999px; font-size: 26px; background: rgba(255,255,255,0.08); }
+.console-user-row:focus { background: rgba(255,255,255,0.22); }
+.cc-del { border-radius: 50%; border: 0; background: rgba(255,255,255,0.1); }
+
+.empty-hint { font-size: 30px; font-weight: 300; padding: 60px 0; }
+
+.actions { gap: 18px; margin-top: 26px; }
+.tv-btn {
+  font-size: 24px; font-weight: 500; border: 0; border-radius: 999px;
+  background: rgba(255,255,255,0.11); padding: 16px 44px;
+}
+.tv-btn.primary { background: linear-gradient(180deg, #2a8cf0, #0070d1); }
+#btn-settings-save.tv-btn.primary { background: linear-gradient(180deg, #2a8cf0, #0070d1); font-weight: 600; }
+.tv-btn.danger { background: rgba(240,90,126,0.18); color: #ffd9e1; }
+[data-nav]:focus, .console-card:focus { border-color: #fff; box-shadow: var(--focus-glow); }
+.tv-btn:focus, .tv-btn.primary:focus, #btn-settings-save.tv-btn.primary:focus {
+  background: #fff; color: #0a0f1c; box-shadow: var(--focus-glow);
+}
+.tv-btn.danger:focus { color: #c02050; box-shadow: var(--focus-danger-glow); }
+.tv-input { border: 0; border-radius: 20px; background: rgba(255,255,255,0.09); font-size: 26px; }
+.tv-input:focus { background: rgba(255,255,255,0.18); }
+.tv-select-menu { border: 0; border-radius: 24px; background: #121a2e; }
+.tv-select-option { border-radius: 16px; }
+.tv-select-option:focus { background: #fff; color: #0a0f1c; box-shadow: none; }
+
+/* ---------- button hints (real keys of the TV remote/gamepad) ---------- */
+.hints {
+  gap: 44px; border-top: 0; padding-top: 18px; margin-top: 20px;
+  font-size: 23px; color: var(--text-dim);
+}
+.remote-key {
+  min-width: 34px; height: 34px; margin-right: 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-style: normal; font-size: 16px; font-weight: 700; box-shadow: none; vertical-align: middle;
+}
+.remote-key.ok, .remote-key.back { background: rgba(255,255,255,0.2); color: #fff; padding: 0 12px; }
+.remote-key.green { background: #35c78f; }
+.remote-key.yellow { background: #f2c94c; }
+.remote-key.red { background: #f05a7e; }
+.remote-key.blue { background: var(--accent-hi); }
+
+/* ---------- vincular ---------- */
+#regist-form { width: 1100px; }
+.explain { font-size: 25px; font-weight: 300; }
+
+/* ---------- settings: side menu + panel ---------- */
+#screen-settings.active {
+  display: grid;
+  grid-template-columns: 430px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 64px;
+  padding: 56px 110px 40px;
+}
+.settings-topbar {
+  grid-column: 1; grid-row: 1 / span 2;
+  display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+  height: auto; padding: 0;
+}
+.settings-topbar h2 { margin: 0 0 28px; }
+.settings-tabs { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.settings-tab, .settings-tab.active {
+  width: 100%; margin: 0; transform: none; text-align: left;
+  padding: 22px 34px; font-size: 28px; font-weight: 400;
+  border: 0; border-radius: 999px; background: transparent; color: var(--text-dim);
+}
+.settings-tab.active { background: rgba(255,255,255,0.14); color: #fff; font-weight: 600; }
+.settings-tab.active::after { display: none; }
+.settings-tab:focus, .settings-tab.active:focus { background: #fff; color: #0a0f1c; transform: none; }
+
+.settings-panel {
+  grid-column: 2; grid-row: 1;
+  position: relative; display: flex; flex-direction: column; min-height: 0;
+  background: rgba(255,255,255,0.05); border-radius: var(--radius);
+  padding: 20px 48px 24px;
+}
+.settings-page {
+  display: none; flex: 1 1 auto; min-height: 0; height: auto;
+  padding: 0; border: 0; background: none; box-shadow: none; overflow: hidden auto;
+}
+.settings-page.active { display: block; }
+.settings-actions { position: static; margin: 14px 0 0; flex: 0 0 auto; }
+#screen-settings > .status,
+#screen-settings.psn-page-active > .status {
+  grid-column: 2; grid-row: 2; position: static; width: auto; max-height: none;
+  margin: 14px 0 0 12px; font-size: 24px; min-height: 30px;
+}
+.debug-report { left: 48px; right: 48px; bottom: 96px; border: 0; border-radius: 20px; }
+.settings-panel .tv-input, .settings-panel .tv-select-wrap { width: 420px; }
+.settings-panel.psn-page #setting-psn-redirect, #setting-psn-redirect { width: 100%; }
+.psn-page-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; padding-top: 12px; }
+.psn-side-column { border-left: 0; padding-left: 0; }
+.psn-side-space { border-top: 0; }
+.psn-login-url { border: 0; border-radius: 20px; }
+.psn-login-qr { border: 0; border-radius: 20px; }
+.settings-panel.psn-page .psn-login-qr { width: 300px; height: 300px; }
+
+/* Video: replaced by the controls in ps5-ui.js */
+#settings-page-video > label,
+#settings-page-video > .video-settings-grid,
+#settings-page-video > .legacy-hdr-row { display: none; }
+
+.ps5-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 40px;
+  padding: 16px 4px; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.ps5-row:last-child { border-bottom: 0; }
+.ps5-row-text { min-width: 0; }
+.ps5-row-text h4 { font-size: 28px; font-weight: 500; color: var(--text); }
+.ps5-row-text p { font-size: 20px; color: var(--text-dim); margin-top: 4px; font-weight: 300; }
+.ps5-preset-title { font-size: 20px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); padding: 10px 4px 0; }
+
+.ps5-seg {
+  display: flex; gap: 8px; flex: 0 0 auto;
+  background: rgba(255,255,255,0.08); padding: 6px; border-radius: 999px;
+}
+.ps5-seg button {
+  font: inherit; font-size: 23px; font-weight: 500; color: var(--text-dim);
+  background: transparent; border: 0; border-radius: 999px; padding: 12px 28px;
+  white-space: nowrap;
+}
+.ps5-seg button.on { background: rgba(255,255,255,0.22); color: #fff; }
+.ps5-seg button:focus, .ps5-seg button.on:focus {
+  background: #fff; color: #0a0f1c; box-shadow: var(--focus-glow); transform: none;
+}
+
+.ps5-slider {
+  display: flex; align-items: center; gap: 22px; flex: 0 0 auto; width: 560px;
+  padding: 16px 26px; border-radius: 999px; background: rgba(255,255,255,0.08);
+  border: 0;
+}
+.ps5-slider-track { position: relative; flex: 1; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.16); }
+.ps5-slider-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: #fff; }
+.ps5-slider-thumb {
+  position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,0.22);
+}
+.ps5-slider-val { min-width: 130px; text-align: right; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ps5-slider:focus { background: rgba(255,255,255,0.2); box-shadow: var(--focus-glow); transform: none; }
+.ps5-slider-arrows { font-size: 20px; color: var(--text-faint); }
+
+/* ---------- stream ---------- */
+.hud-panel { border: 0; border-radius: 32px; background: rgba(12,18,34,0.92); }
+.dialog { border: 0; border-radius: 32px; }
+
+/* ---------- quick shortcuts (SVG icons in CSS) ---------- */
+.qi { display: inline-block; width: 28px; height: 28px; margin-right: 14px; vertical-align: -6px;
+  background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.qi-plus { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'/%3E%3C/svg%3E"); }
+.qi-gear { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E"); }
+.qi-user { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z'/%3E%3C/svg%3E"); }
+.actions .tv-btn { display: inline-flex; align-items: center; }
+
+/* ---------- animaciones ligeras (solo transform/opacity/sombra) ---------- */
+body.perf-ui .console-card, body.perf-ui .tv-btn, body.perf-ui .ps5-seg button,
+body.perf-ui .ps5-slider, body.perf-ui .settings-tab {
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+}
+body.perf-ui .console-card:focus { transform: scale(1.025); }
+body.perf-ui .tv-btn:focus { transform: scale(1.05); }
+body.perf-ui .screen.active { animation: ps5-in 240ms ease-out both; }
+@keyframes ps5-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { body.perf-ui .screen.active { animation: none; } }
+
+/* ---------- connection screen ---------- */
+.stream-overlay {
+  background: radial-gradient(1400px 900px at 50% 40%, rgba(0,112,209,0.35), rgba(2,4,10,0.97));
+  font-family: inherit; font-weight: 300; letter-spacing: 0.02em; gap: 30px;
+}
+.overlay-logo { width: 120px; height: 120px; border-radius: 28px; }
+.spinner { width: 84px; height: 84px; border-width: 6px; border-top-color: #fff; }
+#stream-status { font-size: 36px; }
+
+/* ---------- panel en partida ---------- */
+.hud-panel { min-width: 560px; padding: 40px 46px; }
+.hud-panel h3 { font-size: 34px; font-weight: 400; }
+.hud-stats { font-size: 28px; gap: 14px 36px; }
+.hud-actions .tv-btn { font-size: 26px; padding: 16px 36px; }
+.hud-hint { font-size: 20px; }
+.hud-nav-focus { background: #fff !important; color: #0a0f1c !important; box-shadow: var(--focus-glow) !important; border-color: #fff; }
+
+/* ======== Pass 2: fondo completo, espaciado, cabecera, leyenda doble ======== */
+html { background: #02040a url("../bg.png") 0 0 / 1920px 1080px no-repeat; }
+html, body { background-color: transparent; }
+body { background: none; }
+.screen { padding: 64px 120px 56px; }
+
+#screen-consoles { position: relative; }
+.masthead { margin-bottom: 48px; column-gap: 28px; row-gap: 10px; }
+.app-mark { width: 84px; height: 84px; border-radius: 22px; }
+.masthead h1.wordmark {
+  font-size: 78px; font-weight: 300; letter-spacing: 0.01em; text-transform: none; line-height: 1;
+  align-self: center;
+}
+.masthead h1.wordmark em { font-style: normal; font-weight: 600; color: var(--accent-hi); margin-left: 6px; }
+.masthead .sub { gap: 18px; margin-top: 0; }
+
+#screen-consoles > .actions {
+  position: absolute; top: 60px; right: 120px; margin: 0; gap: 18px; z-index: 5;
+}
+#screen-consoles > .actions .tv-btn {
+  min-width: 72px; height: 72px; padding: 0 22px; justify-content: center;
+}
+#screen-consoles > .actions .qi { margin-right: 0; width: 34px; height: 34px; vertical-align: middle; }
+#screen-consoles > .actions .lbl { display: none; }
+#screen-consoles > .actions .tv-btn:focus .lbl { display: inline; margin-left: 14px; }
+#screen-consoles > .actions .tv-btn.primary { padding: 0 22px; }
+
+.console-list { gap: 32px; }
+.console-card { padding: 40px 56px; gap: 24px; min-height: 260px; }
+.cc-header { gap: 48px; }
+.cc-main { gap: 14px; }
+.console-card .name { line-height: 1.15; }
+.cc-tags { gap: 32px; }
+.cc-users { gap: 14px; margin-left: 178px; }
+.console-user-row { padding: 14px 24px 14px 28px; gap: 24px; min-height: 68px; }
+
+.hints { margin-top: 32px; padding-top: 0; }
+.hint-set { display: none; gap: 56px; }
+.hint-tv { display: flex; }
+body.input-pad .hint-tv { display: none; }
+body.input-pad .hint-pad { display: flex; }
+.hint-set span { display: inline-flex; align-items: center; }
+.glyph.small { width: 34px; height: 34px; vertical-align: middle; margin-right: 14px; }
+.remote-key { margin-right: 14px; }
+
+/* more breathing room in forms and settings */
+label { margin: 26px 0 10px; }
+#regist-form .actions { margin-top: 36px; }
+.settings-panel { padding: 28px 56px 32px; }
+.ps5-row { padding: 22px 6px; gap: 56px; }
+.ps5-row-text p { margin-top: 8px; }
+.ps5-seg { gap: 10px; padding: 8px; }
+.ps5-seg button { padding: 14px 32px; }
+.settings-actions { margin-top: 24px; gap: 20px; }
+.settings-tab, .settings-tab.active { padding: 24px 38px; }
+.settings-tabs { gap: 18px; }
+
+/* ======== Pass 3: hero card and version ======== */
+.console-list { justify-content: center; }
+.console-card { min-height: 360px; padding: 48px 64px; }
+.console-card .name { font-size: 72px; }
+.console-card .addr { font-size: 28px; }
+.cc-badge { min-width: 150px; font-size: 38px; padding: 22px 28px; }
+.app-version {
+  position: absolute; right: 120px; bottom: 56px;
+  font-size: 20px; color: var(--text-faint); letter-spacing: 0.06em;
+}
+
+/* ======== Pass 4: pairing, PSN, connection, in-game panel ======== */
+#screen-regist h2 { margin-bottom: 20px; }
+#screen-regist .explain { margin-bottom: 36px; max-width: 1300px; line-height: 1.6; }
+#regist-form {
+  width: 1280px; margin-top: 0; padding: 20px 56px 40px;
+  background: rgba(255,255,255,0.05); border-radius: var(--radius);
+}
+#regist-form label {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+  font-size: 26px; color: var(--text);
+}
+#regist-form .tv-input, #regist-form .tv-select-wrap, #regist-form .tv-select { width: 640px; }
+#regist-form .tv-select-wrap { position: relative; }
+#regist-form .field-hint { margin: 10px 0 0; min-height: 0; font-size: 20px; }
+#regist-form .actions { margin-top: 36px; }
+#regist-form > .tv-btn { margin-top: 24px; align-self: flex-start; }
+#regist-status { margin: 24px 0 0 8px; }
+
+.settings-panel .tv-input, .settings-panel .tv-select-wrap { width: 460px; }
+.psn-auth label { font-size: 24px; color: var(--text); margin: 0 0 8px; padding-top: 20px; }
+.psn-login-actions { margin-top: 28px; }
+.psn-side-actions .tv-btn { padding: 20px 24px; }
+.psn-login-helper { margin-top: 32px; }
+.psn-login-tip { font-size: 22px; line-height: 1.5; }
+
+.dialog {
+  background: rgba(14,20,36,0.96); padding: 56px 72px; min-width: 560px;
+}
+.dialog h3 { font-size: 36px; font-weight: 400; margin-bottom: 36px; }
+.dialog .tv-btn { margin-top: 36px; }
+
+.hud { padding: 72px; }
+.hud-panel { padding: 48px 56px; background: rgba(8,12,24,0.94); }
+.hud-panel h3 { margin-bottom: 32px; }
+.hud-stats { margin-bottom: 36px; }
+.hud-stats dt { font-size: 26px; }
+.hud-actions { margin-top: 8px; }
+.hud-hint { margin-top: 32px; max-width: 560px; line-height: 1.5; }
+
+/* ======== Pass 5: performance (no animated shadows or scaling) ======== */
+:root { --focus-glow: 0 0 0 5px #fff; --focus-danger-glow: 0 0 0 5px #fff; --focus-scale: none; }
+body.perf-ui .console-card, body.perf-ui .tv-btn, body.perf-ui .ps5-seg button,
+body.perf-ui .ps5-slider, body.perf-ui .settings-tab { transition: none; }
+body.perf-ui .console-card:focus, body.perf-ui .tv-btn:focus { transform: none; }
+.console-card:focus, .tv-btn:focus, .settings-tab:focus, .ps5-slider:focus { box-shadow: 0 0 0 5px #fff; }
+.tv-btn.danger:focus { box-shadow: 0 0 0 5px #fff; }
+body.perf-ui .screen.active { animation: ps5-fade 160ms linear both; }
+@keyframes ps5-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ======== "gap" fallback for old Chromium (enabled from JS) ======== */
+html.no-flex-gap .masthead .sub > *:not(:last-child) { margin-right: 18px; }
+html.no-flex-gap .cc-header > *:not(:last-child) { margin-right: 48px; }
+html.no-flex-gap .console-card:focus > .cc-header > .cc-tags { margin-right: 32px; }
+html.no-flex-gap .cc-tags > *:not(:last-child) { margin-right: 32px; }
+html.no-flex-gap .console-user-row > *:not(:last-child) { margin-right: 24px; }
+html.no-flex-gap .console-card .state::before { margin-right: 10px; }
+html.no-flex-gap .actions > *:not(:last-child) { margin-right: 18px; }
+html.no-flex-gap .actions.compact > * { margin-bottom: 16px; }
+html.no-flex-gap .psn-login-actions > *:not(:last-child) { margin-right: 14px; }
+html.no-flex-gap .settings-tabs > *:not(:last-child) { margin-bottom: 18px; }
+html.no-flex-gap .hint-set > *:not(:last-child) { margin-right: 56px; }
+html.no-flex-gap .ps5-row > .ps5-row-text { margin-right: 56px; }
+html.no-flex-gap .ps5-seg > *:not(:last-child) { margin-right: 10px; }
+html.no-flex-gap .ps5-slider > *:not(:last-child) { margin-right: 22px; }
+html.no-flex-gap .psn-login-helper > *:not(:last-child) { margin-right: 22px; }
+html.no-flex-gap .psn-side-actions > *:not(:last-child) { margin-bottom: 16px; }
+html.no-flex-gap .psn-login-details > *:not(:last-child) { margin-bottom: 16px; }
+html.no-flex-gap .console-list > *:not(:last-child) { margin-bottom: 32px; }
+html.no-flex-gap .console-card > *:not(:last-child) { margin-bottom: 24px; }
+html.no-flex-gap .cc-main > *:not(:last-child) { margin-bottom: 14px; }
+html.no-flex-gap .cc-users > *:not(:last-child) { margin-bottom: 14px; }
+html.no-flex-gap .stream-overlay > *:not(:last-child) { margin-bottom: 30px; }
+html.no-flex-gap .hud-actions > *:not(:last-child) { margin-right: 18px; }
+
+#ct-toast {
+  display: none; position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%);
+  z-index: 50; padding: 22px 48px; border-radius: 999px;
+  background: #fff; color: #0a0f1c; font-size: 28px; font-weight: 500;
+}
+
+/* ======== In game: no layers or animations over the video ======== */
+#screen-stream, #screen-stream.active, body.perf-ui #screen-stream.active {
+  animation: none !important; transform: none !important; opacity: 1 !important;
+  background: #000;
+}
+body.in-stream::before { display: none; }
+body.in-stream, html.in-stream { background: #000; }
+body.perf-ui .screen.active { animation: ps5-fade 160ms linear backwards; }
+
+.qi-pad { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 6h10c2.5 0 4 1.7 4.6 5l.9 5.2c.3 1.9-.9 3.3-2.6 3.3-1.1 0-1.9-.5-2.6-1.6L16 16.5H8l-1.3 1.4c-.7 1.1-1.5 1.6-2.6 1.6-1.7 0-2.9-1.4-2.6-3.3l.9-5.2C2.9 7.7 4.5 6 7 6zm.3 3v1.3H6v1.5h1.3v1.3h1.5v-1.3h1.3v-1.5H8.8V9zm8.6.4a1 1 0 100 2 1 1 0 000-2zm2.4 2.4a1 1 0 100 2 1 1 0 000-2z' fill-rule='evenodd'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 6h10c2.5 0 4 1.7 4.6 5l.9 5.2c.3 1.9-.9 3.3-2.6 3.3-1.1 0-1.9-.5-2.6-1.6L16 16.5H8l-1.3 1.4c-.7 1.1-1.5 1.6-2.6 1.6-1.7 0-2.9-1.4-2.6-3.3l.9-5.2C2.9 7.7 4.5 6 7 6zm.3 3v1.3H6v1.5h1.3v1.3h1.5v-1.3h1.3v-1.5H8.8V9zm8.6.4a1 1 0 100 2 1 1 0 000-2zm2.4 2.4a1 1 0 100 2 1 1 0 000-2z' fill-rule='evenodd'/%3E%3C/svg%3E"); }
+.qi-wifi { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 18.5a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6zM12 13c-2 0-3.8.8-5.1 2.1l1.6 1.6A5.3 5.3 0 0112 15.3c1.4 0 2.7.6 3.5 1.4l1.6-1.6A7.5 7.5 0 0012 13zm0-5.2c-3.4 0-6.4 1.4-8.6 3.6l1.6 1.6A10.6 10.6 0 0112 10.1c2.9 0 5.5 1.2 7.400 2.9l1.6-1.6A13.5 13.5 0 0012 7.800z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 18.5a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6zM12 13c-2 0-3.8.8-5.1 2.1l1.6 1.6A5.3 5.3 0 0112 15.3c1.4 0 2.7.6 3.5 1.4l1.6-1.6A7.5 7.5 0 0012 13zm0-5.2c-3.4 0-6.4 1.4-8.6 3.6l1.6 1.6A10.6 10.6 0 0112 10.1c2.9 0 5.5 1.2 7.400 2.9l1.6-1.6A13.5 13.5 0 0012 7.800z'/%3E%3C/svg%3E"); }
+#screen-consoles > .actions .status-stack { display: inline-flex; height: 72px; }
+#screen-consoles > .actions .status-col { display: inline-flex; flex-direction: column; justify-content: space-between; height: 72px; margin-left: 8px; }
+#screen-consoles > .actions .status-col:first-child { margin-left: 0; }
+#screen-consoles > .actions .status-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 999px; box-sizing: border-box;
+  background: rgba(255,255,255,0.05); pointer-events: none;
+}
+#screen-consoles > .actions .status-badge .qi { background-color: rgba(255,255,255,0.28); margin-right: 0; width: 20px; height: 20px; vertical-align: middle; transition: background-color .3s; }
+#screen-consoles > .actions .status-badge.on .qi { background-color: var(--accent-hi); }
+.qi-globe { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z'/%3E%3C/svg%3E"); }
+#screen-consoles > .actions .status-badge.nat-checking .qi { background-color: rgba(255,255,255,0.45); }
+#screen-consoles > .actions .status-badge.nat-good .qi { background-color: #3ddc84; }
+#screen-consoles > .actions .status-badge.nat-moderate .qi { background-color: #f5b942; }
+#screen-consoles > .actions .status-badge.nat-blocked .qi { background-color: #ff5a5f; }
+
+/* ======== Pass 4: ajustes a pantalla completa, controles grandes ======== */
+#screen-settings.active {
+  display: flex; flex-direction: column; padding: 56px 120px 44px; column-gap: 0;
+}
+.settings-topbar { flex: 0 0 auto; display: block; margin: 0 0 16px; }
+.settings-topbar h2 { margin: 0; font-size: 56px; }
+.settings-tabs { display: none; }
+.settings-panel { flex: 1 1 auto; width: 100%; padding: 18px 64px 22px; }
+.ps5-preset-title { font-size: 22px; padding: 4px 6px 6px; }
+.ps5-row { padding: 12px 6px; gap: 48px; }
+.ps5-row-text h4 { font-size: 34px; }
+.ps5-row-text p { font-size: 23px; margin-top: 6px; }
+.ps5-seg { padding: 8px; }
+.ps5-seg button { font-size: 28px; padding: 14px 42px; }
+.ps5-slider { width: 760px; padding: 18px 34px; }
+.ps5-slider-track { height: 12px; border-radius: 6px; }
+.ps5-slider-thumb { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+.ps5-slider-val { font-size: 32px; min-width: 170px; }
+.settings-actions { margin-top: 18px; gap: 20px; align-items: center; }
+.settings-actions .tv-btn { font-size: 29px; height: 80px; padding: 0 48px; border-radius: 999px; }
+.settings-actions .tv-btn.primary { min-width: 240px; }
+.settings-actions .tv-btn.subtle { font-size: 23px; height: 64px; padding: 0 30px; opacity: 0.8; }
+.settings-actions #btn-debug-report { margin-left: auto; }
+#screen-settings > .status { margin: 10px 0 0 12px; }
+html.no-flex-gap .settings-actions > .tv-btn:not(:last-child) { margin-right: 20px; }
+
+/* ======== Pass 5: blue selection in the main menu ======== */
+#screen-consoles .console-card:focus,
+body.perf-ui #screen-consoles .console-card:focus {
+  background: linear-gradient(135deg, rgba(42,140,240,0.55), rgba(0,112,209,0.30));
+  box-shadow: 0 0 0 5px var(--accent-hi);
+  border-color: transparent;
+}
+#screen-consoles .console-card:focus > .cc-header::after {
+  background: #2a8cf0; color: #fff;
+}
+#screen-consoles .console-user-row:focus {
+  background: rgba(42,140,240,0.6); box-shadow: 0 0 0 4px var(--accent-hi); color: #fff;
+}
+#screen-consoles > .actions .tv-btn:focus {
+  background: linear-gradient(180deg, #2a8cf0, #0070d1); color: #fff;
+  box-shadow: 0 0 0 5px var(--accent-hi);
+}
+#screen-consoles .cc-del:focus { background: #f05a7e; color: #fff; box-shadow: 0 0 0 4px rgba(240,90,126,0.5); }
+
+/* ======== Pass 6: start screen = a single image (logo + title + background) ======== */
+.app-splash {
+  background: #02040a url("../splash-bg.png") 0 0 / 1920px 1080px no-repeat;
+  justify-content: flex-end; padding-bottom: 120px;
+}
+
+/* ======== Pass 7: console photo on the card (Wikimedia Commons photos, see CREDITS.md) ======== */
+.cc-badge, .cc-badge.ps5, .cc-badge.ps4 {
+  width: 150px; min-width: 150px; height: 190px; padding: 0; font-size: 0; color: transparent;
+  background-color: transparent; border-radius: 0; flex: 0 0 auto;
+  background-repeat: no-repeat; background-position: center; background-size: contain;
+}
+.cc-badge.ps5 { background-image: url("../img/ps5.png"); width: 130px; min-width: 130px; height: 200px; margin: 0 10px; }
+.cc-badge.ps4 { background-image: url("../img/ps4.png"); }
+
+/* ======== Pass 8: the console as a background on the left of the card ======== */
+#screen-consoles .console-card { overflow: hidden; }
+#screen-consoles .cc-badge, #screen-consoles .cc-badge.ps5, #screen-consoles .cc-badge.ps4 {
+  position: absolute; left: 0; top: 0; bottom: 0; height: auto; margin: 0;
+  width: 380px; min-width: 0; pointer-events: none;
+  background-position: left 30px center; background-size: auto 92%;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 45%, transparent 100%);
+}
+#screen-consoles .cc-badge.ps5 { width: 330px; background-position: left 50px center; background-size: auto 96%; }
+#screen-consoles .console-card:focus .cc-badge { opacity: 0.8; }
+#screen-consoles .cc-header { padding-left: 300px; }
+#screen-consoles .console-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 460px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(42,140,240,0.22), rgba(42,140,240,0));
+}
+
+/* Pass 8b: the console overflows the card height and fades out on all sides */
+#screen-consoles .cc-badge, #screen-consoles .cc-badge.ps5, #screen-consoles .cc-badge.ps4 {
+  width: 520px; opacity: 0.6;
+  background-position: left 20px center; background-size: auto 150%;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 35%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 35%, transparent 100%);
+}
+#screen-consoles .cc-badge.ps5 { width: 520px; background-position: left 30px top 35%; background-size: auto 160%; }
+#screen-consoles .cc-header { padding-left: 380px; }
+#screen-consoles .console-card::before { width: 640px; }
+
+/* Pass 8c: size adjustment (so the console is recognisable and still overflows) */
+#screen-consoles .cc-badge.ps5 { width: 480px; background-position: 66px -425px; background-size: auto 850px; opacity: 0.5; }
+#screen-consoles .cc-badge.ps4 { width: 480px; background-position: left 10px center; background-size: auto 125%; opacity: 0.65; }
+#screen-consoles .cc-header { padding-left: 340px; }
+
+/* ======== Pass 9: buttons inside the card (Connect / Wake / Remove) ======== */
+#screen-consoles .console-card:focus > .cc-header::after { content: none; display: none; }
+#screen-consoles .cc-main { flex: 1 1 auto; min-width: 0; }
+#screen-consoles .cc-status { display: flex; align-items: center; margin-top: 4px; font-size: 24px; }
+#screen-consoles .cc-status .state { font-size: 24px; }
+#screen-consoles .cc-sep { margin: 0 14px; color: rgba(255,255,255,0.4); }
+#screen-consoles .cc-paired-txt { color: rgba(255,255,255,0.7); letter-spacing: 0.04em; }
+#screen-consoles .cc-actions { display: flex; align-items: center; margin-left: auto; flex: 0 0 auto; }
+#screen-consoles .cc-btn, #screen-consoles .cc-del.cc-btn {
+  height: 72px; padding: 0 40px; margin-left: 16px; border: 0; border-radius: 999px;
+  font-family: inherit; font-size: 28px; font-weight: 500; color: #fff;
+  background: rgba(255,255,255,0.16); cursor: pointer; white-space: nowrap;
+}
+#screen-consoles .cc-btn.primary { background: #2a8cf0; }
+#screen-consoles .cc-del.cc-btn { background: rgba(255,90,95,0.22); color: #ffb3b5; }
+#screen-consoles .cc-btn:focus {
+  outline: none; background: #fff; color: #05070f;
+  box-shadow: 0 0 0 5px rgba(42,140,240,0.9);
+}
+#screen-consoles .cc-btn.primary:focus { background: #3d9bff; color: #fff; box-shadow: 0 0 0 5px #fff; }
+#screen-consoles .cc-del.cc-btn:focus, #screen-consoles .cc-del.cc-btn.armed {
+  background: #ff5a5f; color: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,0.9);
+}
+#screen-consoles .console-user-row .cc-del { border-radius: 50%; }
+#screen-consoles .cc-del.cc-btn { width: auto; min-width: 0; height: 72px; padding: 0 40px; line-height: 72px; font-size: 28px; }
+
+/* ======== Pass 10: "Chiaki [TIZEN]" title centred with the icon ======== */
+.masthead { grid-template-rows: auto; row-gap: 0; align-items: center; }
+.masthead .app-mark { grid-row: 1; grid-column: 1; align-self: center; }
+.masthead h1.wordmark {
+  grid-row: 1; grid-column: 2; align-self: center; margin: 0;
+  display: flex; align-items: center; font-size: 66px; font-weight: 500; letter-spacing: -0.01em; line-height: 1;
+}
+.masthead h1.wordmark em {
+  font-style: normal; font-weight: 500; color: #fff; background: #2a8cf0;
+  font-size: 26px; letter-spacing: 0.2em; line-height: 1; padding: 11px 24px 11px 28px;
+  border-radius: 999px; margin-left: 22px; text-transform: uppercase;
+}
+
+/* Pass 11: Wake in green (same as the gamepad's green button) */
+#screen-consoles .cc-btn[data-act="wake"] { background: #35c78f; color: #04271b; }
+#screen-consoles .cc-btn[data-act="wake"]:focus { background: #4fe0a8; color: #04271b; box-shadow: 0 0 0 5px #fff; }
+
+/* Pass 12: the gamepad icon is a button (opens the TV's Bluetooth settings) */
+#screen-consoles > .actions #pad-chip { pointer-events: auto; border: 0; padding: 0; cursor: pointer; font: inherit; }
+#screen-consoles > .actions #pad-chip:focus { outline: none; background: #fff; box-shadow: 0 0 0 4px var(--accent-hi); }
+#screen-consoles > .actions #pad-chip:focus .qi { background-color: #05070f; }
+
+/* ======== Pass 13: quick menu with 6 buttons ======== */
+.hud-actions { flex-wrap: wrap; max-width: 1100px; }
+.hud-actions .tv-btn { font-size: 24px; padding: 14px 26px; margin-bottom: 14px; }
+html.no-flex-gap .hud-actions > * { margin-right: 18px; }
+
+/* ======== Pass 14: gamepad battery next to the icon ======== */
+#screen-consoles > .actions #pad-chip[data-bat] { width: auto; min-width: 46px; padding: 0 16px; border-radius: 999px; }
+#screen-consoles > .actions #pad-chip[data-bat]::after { content: attr(data-bat); margin-left: 8px; font-size: 22px; font-weight: 600; color: var(--text-dim); vertical-align: middle; }
+#screen-consoles > .actions #pad-chip.low { background: rgba(255,170,60,0.22); }
+#screen-consoles > .actions #pad-chip.low::after { color: #ffb347; }
+#screen-consoles > .actions #pad-chip.low .qi { background-color: #ffb347; }
+#screen-consoles > .actions #pad-chip:focus[data-bat]::after { color: #05070f; }
