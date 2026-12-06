@@ -5,7 +5,7 @@
 
 ## What you need
 - A Samsung TV with Tizen 5.5 or newer, on the same network as your computer and your console.
-- A computer with [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) and the **TV Extensions** package.
+- A computer with [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html) and the **TV Extensions** package.
 - A (free) Samsung account to create the developer certificate.
 
 ## 1. Turn on Developer Mode on the TV
