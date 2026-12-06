@@ -13,6 +13,9 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 
 ## Screenshots
 <p align="center">
+  <img src="docs/images/demo.gif" alt="Navigating the console list and settings with the remote" width="70%">
+</p>
+<p align="center">
   <img src="docs/images/home.png" alt="Console list" width="49%">
   <img src="docs/images/settings.png" alt="Settings" width="49%">
 </p>
