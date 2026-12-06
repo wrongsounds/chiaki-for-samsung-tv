@@ -61,7 +61,7 @@ Here is who did what, in plain terms.
   does not include any way to obtain that access. Without it, the gamepad's PS button opens Samsung's own menu.
 
 ## Install
-You need a Samsung TV with Tizen 5.5 or newer (2020 onwards, unconfirmed) in **Developer Mode**, Tizen Studio and a
+You need a Samsung TV with Tizen 5.5 or newer (2020 models onwards; only a 2021 TV has been tested so far) in **Developer Mode**, Tizen Studio and a
 Samsung certificate. Step-by-step guide: **[INSTALL.md](INSTALL.md)**.
 
 ## Build the core
@@ -85,6 +85,8 @@ They need a helper that runs on the TV with administrator rights (not provided).
 | TV | Year | Console | Result |
 |----|------|---------|--------|
 | Samsung UE65AU9075 | 2021 | PS5 | Works (reference TV) |
+
+Minimum is Tizen 5.5 (2020 models): older TVs lack the WebAssembly support the app needs. Models from 2022 to 2024 are expected to work but are untested.
 
 Tried it on another TV? [Open a test report](../../issues/new?template=tv-test-report.yml) and it will be added here.
 

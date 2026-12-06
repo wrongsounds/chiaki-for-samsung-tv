@@ -4,7 +4,7 @@
 > scratch on another TV or another computer**: if a step fails, open an issue with the exact message.
 
 ## What you need
-- A Samsung TV with Tizen 5.5 or newer, on the same network as your computer and your console.
+- A Samsung TV with Tizen 5.5 or newer (2020 models onwards; older TVs are not supported), on the same network as your computer and your console.
 - A computer with [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html) and the **TV Extensions** package.
 - A (free) Samsung account to create the developer certificate.
 
