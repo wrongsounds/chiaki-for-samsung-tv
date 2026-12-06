@@ -2,6 +2,8 @@
 
 # Chiaki for Samsung TV
 
+**Project page:** https://wrongsounds.pages.dev/chiaki/en/ · [Español](https://wrongsounds.pages.dev/chiaki/es/)
+
 **PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish and English interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
