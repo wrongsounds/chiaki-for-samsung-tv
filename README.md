@@ -62,4 +62,4 @@ AGPL-3.0 (see [LICENSE](LICENSE)). Attributions and trademark notices are in [NO
 ## Support
 If this project is useful to you, you can support it on Ko-fi. It's entirely optional.
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/L4Q82BYCSC)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/wrongsounds)
