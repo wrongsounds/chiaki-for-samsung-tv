@@ -25,8 +25,17 @@ With the TV on and in Developer Mode:
 install/install.sh <TV_IP> <PROFILE_NAME>
 ```
 
+On **Windows**, use the PowerShell script instead (untested so far, please report problems):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install\install.ps1 -TvIp <TV_IP> -Profile <PROFILE_NAME>
+```
+
+You don't need Git: the [latest release](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases/latest) has a ready-to-use
+`chiaki-for-samsung-tv-installer` zip with the app and both scripts. Unzip it and run the script from there.
+
 The script connects to the TV, packages and signs the app, installs it and launches it.
-The script needs a Bash shell (macOS, Linux, or Git Bash / WSL on Windows). On Windows you can also skip it and do it by hand.
+The Bash script runs on macOS and Linux (and Git Bash / WSL on Windows).
 To do it by hand instead: open the `chiaki/mod/` folder as a project in Tizen Studio, "Build Signed Package" and "Run on TV".
 
 ## 4. Pair the console
