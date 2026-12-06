@@ -35,6 +35,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            --title "$GITHUB_REF_NAME" \
+            --title "Chiaki for Samsung TV $GITHUB_REF_NAME" \
             --notes "Experimental release. Download the installer zip, unzip it and follow INSTALL.md. The DualSense helper zip is optional." \
             chiaki-for-samsung-tv-installer-*.zip DsInputBridge-prebuilt.zip
