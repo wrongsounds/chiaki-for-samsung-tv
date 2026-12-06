@@ -24,6 +24,30 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 - Diagnostic report and network/video/audio statistics for recent sessions.
 - Interface in English and Spanish (follows the TV language, switchable in Settings).
 
+## What's new compared to chiaki-tizen
+This project starts from [chiaki-tizen](https://github.com/trent407/chiaki-tizen) by trent407, which already proved that
+PlayStation Remote Play can run on a Samsung TV, and from the protocol code of [chiaki-ng](https://github.com/streetpea/chiaki-ng).
+Here is who did what, in plain terms.
+
+**Taken from chiaki-ng (unchanged apart from a few small patches so it compiles for Tizen)**
+- The Remote Play protocol itself: discovery, pairing, the streaming session, error correction (FEC) and audio decoding.
+
+**Already in chiaki-tizen (the starting point)**
+- Local-network streaming of PS5/PS4 to a Samsung TV, with hardware video decoding, audio, a console list, PIN pairing and a debug overlay.
+
+**New in this project**
+- **A new look, made for the TV:** a PS5-style interface, driven by the remote or a gamepad, in English and Spanish.
+- **Quality profiles:** ready-made presets, plus a separate profile for each console.
+- **Reconnection and quick menu:** the stream recovers by itself after a drop or a short suspend, and there is a menu during play.
+- **Audio and video stay in sync:** a drift between sound and picture was found and fixed.
+- **Gamepad improvements:** adjustable rumble strength, the PS button only for the PS5 (it opens the TV's own menu), and the gamepad icon opens the TV menu to pair a controller.
+- **DualSense extras (optional helper):** touchpad, gyroscope and battery level, with a fallback for when the TV's system reports the gyroscope as dead, and a warning in the app if it still does.
+- **Diagnostics:** detailed network, video and audio measurements, and a report with your last 10 sessions you can paste into an issue.
+- **More robust start-up:** the app retries when the TV runs low on memory instead of failing.
+- **Easier to build and install:** the WebAssembly core can be rebuilt from this repository (with the compiler patches documented), and there is an install script and guide.
+
+> This list compares against the chiaki-tizen code this project started from. chiaki-tizen may have gained some of these since.
+
 ## What it does NOT do (yet)
 - It is not an official product and is not endorsed by Sony or Samsung.
 - Remote Play over the Internet (away from home): there is experimental code, **not reliable**.
