@@ -46,6 +46,9 @@ Not reliably. Over-the-Internet Remote Play is experimental.
 ## I hear occasional crackle in the audio
 Known and under investigation. It is infrequent and mild; Bluetooth or Wi‑Fi interference is suspected.
 
+## Where can I ask a question or share an idea?
+In [Discussions](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions). Use issues for bugs and TV test reports.
+
 ## How do I report a problem?
 In the app: Settings → "Send report". Open an [issue](https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new/choose)
 and say which TV you have. The report may contain network addresses from your home: review it before posting.

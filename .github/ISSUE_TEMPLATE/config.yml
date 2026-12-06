@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions
+    about: Ask a question or share an idea (issues are for bugs and TV test reports)
