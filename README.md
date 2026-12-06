@@ -91,7 +91,7 @@ Minimum is Tizen 5.5 (2020 models): older TVs lack the WebAssembly support the a
 Tried it on another TV? [Open a test report](../../issues/new?template=tv-test-report.yml) and it will be added here.
 
 ## Reporting problems
-In the app: Settings → "Send report". Paste the report into an issue and say which TV you have.
+Common questions are answered in the [FAQ](docs/FAQ.md). In the app: Settings → "Send report". Paste the report into an issue and say which TV you have.
 The report may contain network addresses from your home: **review it before posting**.
 
 ## License and credits

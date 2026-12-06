@@ -1,0 +1,51 @@
+# Frequently asked questions
+
+## Which TVs work?
+Samsung TVs with Tizen 5.5 or newer (2020 models onwards). Only a 2021 model has been tested so far; see the
+[tested TVs](../README.md#tested-tvs) table. Older TVs lack the WebAssembly support the app needs.
+
+## Is there a ready-made package I can install?
+No. Samsung requires every app to be signed with a certificate tied to your own TV, so you build and sign the
+package yourself. The [installer zip](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases/latest) does it
+for you with one command; see [INSTALL.md](../INSTALL.md).
+
+## The installer cannot find my TV
+- Developer Mode must be on (Apps, type 12345) and the IP in that window must be your computer's current IP.
+- Restart the TV after changing it.
+- TV, computer and console must be on the same network.
+- `sdb devices` should list the TV as `device`. If it says `offline` or `unauthorized`, restart the TV.
+
+## Signature or certificate error
+The certificate must include your TV's DUID. If an older version signed with a different certificate is already on the
+TV, uninstall it from the TV first, then install again.
+
+## The console does not appear in the list
+- Remote Play must be enabled on the console: Settings → System → Remote Play.
+- The console must be on or in rest mode with "Stay connected to the internet" and "Enable turning on from network".
+- Add the console manually with the **+** button and its IP address if automatic discovery does not find it.
+
+## How do I pair?
+On the PS5: Settings → System → Remote Play → Link Device. It shows an 8-digit PIN; enter it in the app. On a PS4:
+Settings → Remote Play Connection Settings → Add Device.
+
+## The picture is blurry or stutters
+Open Settings and lower the resolution or bitrate, or pick the **Fast** preset. Each console can have its own profile.
+A wired connection (or 5 GHz Wi‑Fi close to the router) makes the biggest difference.
+
+## What does the PS button on the gamepad do?
+Without the optional DualSense helper, it opens Samsung's own menu. With the helper installed, it is a normal PS
+button during play. See [dualsense-bridge/README.md](../dualsense-bridge/README.md).
+
+## Do the touchpad and gyroscope work?
+Only with the optional helper, which needs administrator access on the TV that this project does not provide. Without
+it, everything else works with a regular controller.
+
+## Can I use it away from home?
+Not reliably. Over-the-Internet Remote Play is experimental.
+
+## I hear occasional crackle in the audio
+Known and under investigation. It is infrequent and mild; Bluetooth or Wi‑Fi interference is suspected.
+
+## How do I report a problem?
+In the app: Settings → "Send report". Open an [issue](https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new/choose)
+and say which TV you have. The report may contain network addresses from your home: review it before posting.
