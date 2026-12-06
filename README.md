@@ -78,6 +78,13 @@ They need a helper that runs on the TV with administrator rights (not provided).
 - **Occasional audio crackle** during play. Infrequent and mild; a connection issue (Bluetooth/Wi‑Fi) is suspected.
   To be reviewed with the audio measurements added in version 0.2.51.
 
+## Tested TVs
+| TV | Year | Console | Result |
+|----|------|---------|--------|
+| Samsung UE65AU9075 | 2021 | PS5 | Works (reference TV) |
+
+Tried it on another TV? [Open a test report](../../issues/new?template=tv-test-report.yml) and it will be added here.
+
 ## Reporting problems
 In the app: Settings → "Send report". Paste the report into an issue and say which TV you have.
 The report may contain network addresses from your home: **review it before posting**.

@@ -1,0 +1,63 @@
+name: Test report (my TV)
+description: Tell us whether the app works on your Samsung TV
+title: "[TV test] <TV model>"
+labels: ["tv-test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! Every report helps build the list of supported TVs.
+  - type: input
+    id: model
+    attributes:
+      label: TV model
+      placeholder: "e.g. UE65AU9075"
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Year / series
+      placeholder: "e.g. 2021 Crystal UHD"
+    validations:
+      required: true
+  - type: input
+    id: tizen
+    attributes:
+      label: Tizen version (if you know it)
+      placeholder: "e.g. 6.0"
+  - type: dropdown
+    id: console
+    attributes:
+      label: Console
+      options:
+        - PS5
+        - PS4
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works well
+        - Works with problems
+        - Installs but does not stream
+        - Does not install
+    validations:
+      required: true
+  - type: dropdown
+    id: gamepad
+    attributes:
+      label: Gamepad used
+      options:
+        - DualSense
+        - DualShock 4
+        - Other
+        - None
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: What worked, what did not. If you attach the app's "Send report" text, review it first and remove any network addresses from your home.
