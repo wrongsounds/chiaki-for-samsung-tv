@@ -12,10 +12,9 @@ reconnection or per-console settings; the 0.4.0 beta adds both, and experimental
 The console is not paired for the direct connection. Press **Add console → Pair with code**.
 
 ## Is there a ready-made package I can install?
-No. Samsung requires every app to be signed with a certificate tied to your own TV, so you build and sign the
-package yourself. The [installer zip](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases/latest) does it
-for you with one command; see [INSTALL.md](../INSTALL.md). If you would rather not create a certificate, INSTALL.md also describes a
-route with Apps2Samsung.
+Yes, through [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung): pick **PS Remote Play → wrongsounds · 2016 and newer** and press **Install**. Samsung
+requires every app to be signed for your own TV; Apps2Samsung does that for you after a Samsung sign-in. If you would
+rather use Tizen Studio and your own certificate, see [INSTALL.md](../INSTALL.md).
 
 ## The installer cannot find my TV
 - Developer Mode must be on (Apps, type 12345) and the IP in that window must be your computer's current IP.

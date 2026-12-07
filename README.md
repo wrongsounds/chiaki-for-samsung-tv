@@ -4,6 +4,11 @@
 
 **Project page:** https://wrongsounds.pages.dev/chiaki/en/ · [Español](https://wrongsounds.pages.dev/chiaki/es/)
 
+> ## 🎮 Now on Apps2Samsung
+> Install it in a few clicks, from a computer or a phone, **without Tizen Studio**: open
+> [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/releases), pick your TV, then **PS Remote Play → wrongsounds · 2016 and newer**.
+> [Steps](#install)
+
 **PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish and English interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
@@ -82,8 +87,18 @@ Here is who did what, in plain terms.
   does not include any way to obtain that access. Without it, the gamepad's PS button opens Samsung's own menu.
 
 ## Install
-You need a Samsung TV from 2016 or newer in **Developer Mode**, Tizen Studio and a
-Samsung certificate. Step-by-step guide: **[INSTALL.md](INSTALL.md)**.
+You need a Samsung TV from 2016 or newer in **Developer Mode**.
+
+**Easiest way: [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung)** (Windows, macOS, Linux, Android or iPhone). The app is in its catalog, so there is
+nothing to download by hand and no Tizen Studio:
+
+1. Turn on Developer Mode on the TV, with the IP address of the computer or phone you will use.
+2. Open Apps2Samsung and pick your TV.
+3. Pick **PS Remote Play**, choose **wrongsounds · 2016 and newer** and press **Install**.
+
+The first install asks you to sign in with a Samsung account, to sign the app for your TV.
+
+Prefer Tizen Studio and your own certificate, or want more detail? See **[INSTALL.md](INSTALL.md)**.
 
 ## Build the core
 Only needed if you want to modify the WebAssembly core: see [docs/BUILD_CORE.md](docs/BUILD_CORE.md).

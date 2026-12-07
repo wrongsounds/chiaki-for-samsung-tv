@@ -3,6 +3,18 @@
 > This guide summarises Samsung's usual procedure for installing your own apps. **It has not yet been tested from
 > scratch on another TV or another computer**: if a step fails, open an issue with the exact message.
 
+## The easy way: Apps2Samsung
+[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) is a separate installer for Windows, macOS, Linux, Android and iPhone, and Chiaki for Samsung TV is in
+its catalog. It finds your TV, signs the app for it and installs it: no Tizen Studio and no files to download by hand.
+
+1. [Turn on Developer Mode](#1-turn-on-developer-mode-on-the-tv), with the IP address of the computer or phone you will use.
+2. [Download Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/releases), open it and pick your TV.
+3. Pick **PS Remote Play**, choose **wrongsounds · 2016 and newer** and press **Install**. The other choice in that
+   entry is the original chiaki-tizen, a different app.
+4. The first time, sign in with your Samsung account when it asks.
+
+Then go to [Pair the console](#4-pair-the-console). The rest of this page is the manual way, with Tizen Studio.
+
 ## What you need
 - A Samsung TV from 2016 or newer, on the same network as your computer and your console. Older models (2016 to 2019) have only
   been tested on one 2018 TV, with a package signed using an Apps2Samsung certificate.
@@ -38,13 +50,6 @@ You don't need Git: the [latest release](https://github.com/wrongsounds/chiaki-f
 The script connects to the TV, packages and signs the app, installs it and launches it.
 The Bash script runs on macOS and Linux (and Git Bash / WSL on Windows).
 To do it by hand instead: open the `chiaki/mod/` folder as a project in Tizen Studio, "Build Signed Package" and "Run on TV".
-
-### Without creating a certificate (Apps2Samsung)
-[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) is a separate desktop app that reads your TV's DUID, signs
-a package for it and installs it, so you don't need Tizen Studio or a Samsung certificate. Download
-`ChiakiForSamsungTV-<version>.wgt` from the [latest release](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases/latest),
-open Apps2Samsung, add your TV by its IP address and use **Install a file**. This route has installed a package of this app
-on a TV in testing, but it has not been checked with the released package yet: please report how it goes.
 
 ## 4. Pair the console
 On the PS5: **Settings → System → Remote Play → Link Device**. It shows an 8-digit PIN that you enter in the app.
