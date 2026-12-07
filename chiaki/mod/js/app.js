@@ -279,6 +279,22 @@ function saveConsoleProfiles(p) {
   localStorage.setItem('consoleProfiles', JSON.stringify(p));
   schedulePersistentBackup();
 }
+// Optional network test in Settings (drawn by ps5-ui.js).
+window.ChiakiNet = {
+  onEvent: null,
+  // The console chosen in Settings, otherwise the last one played.
+  start: function() {
+    var list = loadConsoles().filter(function(c) { return c.host; });
+    var last = settingsTarget;
+    try { last = last || localStorage.getItem('lastConsoleHost'); } catch (e) {}
+    var c = list.filter(function(x) { return x.host === last; })[0] || list[0];
+    if (!c || !C || !C.netTest) return false;
+    C.netTest(c.host, c.ps5 ? 1 : 0);
+    return true;
+  },
+  stop: function() { if (C && C.netTest) C.netTest('', 0); }
+};
+
 window.ChiakiProfiles = {
   consoles: function() {
     var seen = {}, out = [];
@@ -768,6 +784,8 @@ window.ChiakiTizen = {
       httpdStart: Module.cwrap('ct_httpd_start', 'number', ['number', 'string']),
       httpdInfo: Module.cwrap('ct_httpd_info', null, ['string']),
       httpdStop: Module.cwrap('ct_httpd_stop', null, []),
+      phoneKeyboard: Module.cwrap('ct_set_phone_keyboard', null, ['number']),
+      netTest: Module.cwrap('ct_net_test', null, ['string', 'number']),
       psnStunGather: Module.cwrap('ct_psn_stun_gather', 'number', ['string', 'string']),
       psnPunch: Module.cwrap('ct_psn_punch', 'number',
         ['string', 'number', 'string', 'string', 'number', 'number'])
@@ -786,6 +804,7 @@ window.ChiakiTizen = {
     };
     window.ChiakiTizen.sessionStartRemote = function(ps5, registKeyB64, rpKeyB64,
       res, fps, hdr, bitrate, codec, ctrlFd, dataFd, psIp, psCtrlPort) {
+      usePhoneKeyboard();
       return C.sessionStartRemote(ps5, registKeyB64, rpKeyB64, res, fps, hdr, bitrate, codec,
         ctrlFd, dataFd, psIp, psCtrlPort);
     };
@@ -864,6 +883,12 @@ window.ChiakiTizen = {
         break;
       case 'phonePad':
       onPhonePad(ev);
+      break;
+    case 'keyboard':
+      onConsoleKeyboard(ev.open);
+      break;
+    case 'netTest':
+      if (window.ChiakiNet.onEvent) window.ChiakiNet.onEvent(ev);
       break;
     case 'httpdState':
         onPhoneServerState(ev);
@@ -2704,6 +2729,7 @@ function startStream(saved, isRetry) {
   state.lastEntry = saved;
   state.streamStartedAt = Date.now();
   state.lowFpsTicks = 0;
+  state.lossTicks = 0;
   state.unstableWarned = false;
 
   if (!saved || !saved.registKeyB64 || !saved.rpKeyB64) {
@@ -2737,6 +2763,7 @@ function startStream(saved, isRetry) {
     videoProfile.bitrate = state.retryCap;
   state.currentVideoProfile = videoProfile;
   var hdr = (ps5 && videoProfile.codec === CODEC_H265_HDR) ? 1 : 0;
+  usePhoneKeyboard();
   try {
     C.sessionStart(host, ps5 ? 1 : 0, saved.registKeyB64, saved.rpKeyB64,
       streamSettings.resolution, streamSettings.fps, hdr,
@@ -2766,6 +2793,19 @@ function stopStream() {
   C.sessionStop();
   show('consoles');
   renderConsoleList();
+}
+
+// The console only hands us its text fields when a phone is paired: otherwise
+// it keeps its own on-screen keyboard.
+function usePhoneKeyboard() {
+  if (C && C.phoneKeyboard) C.phoneKeyboard(phonePad.paired ? 1 : 0);
+}
+
+var keyboardToast = 0;
+function onConsoleKeyboard(open) {
+  clearTimeout(keyboardToast);
+  showToast(!open ? '' : phonePad.connected ? 'Escribe en el móvil' : 'Abre el mando en el móvil para escribir');
+  if (open) keyboardToast = setTimeout(function() { showToast(''); }, 6000);
 }
 
 function onStreamConnected() {
@@ -2811,13 +2851,44 @@ function monitorStreamHealth(ev) {
   var age = Date.now() - (state.streamStartedAt || 0);
   if (age > 30000) { state.retryCount = 0; state.retryCap = 0; }
   if (age < 8000) return;
-  state.lowFpsTicks = ev.fps < target * 0.8
-    ? (state.lowFpsTicks || 0) + 1 : Math.max(0, (state.lowFpsTicks || 0) - 1);
+  var losing = ev.lost >= 3;
+  var bad = losing || ev.fps < target * 0.8;
+  state.lowFpsTicks = bad ? (state.lowFpsTicks || 0) + 1 : Math.max(0, (state.lowFpsTicks || 0) - 1);
+  state.lossTicks = !state.lowFpsTicks ? 0 : (state.lossTicks || 0) + (losing ? 1 : 0);
   if (state.lowFpsTicks >= 6 && !state.unstableWarned) {
     state.unstableWarned = true;
-    showToast('Conexi\u00f3n inestable. Prueba el preajuste Equilibrado en Ajustes.');
-    setTimeout(function() { showToast(''); }, 8000);
+    showStreamWarn(state.lossTicks >= 3);
   }
+}
+
+// "Weak connection" notice, in the same pill as the shortcut tip. It says what
+// is happening and what to try: a lower preset, or the cable if already low.
+function showStreamWarn(losing) {
+  var box = document.getElementById('stream-warn');
+  if (!box) return;
+  var pill = box.firstElementChild;
+  pill.textContent = '';
+  function add(tag, text) {
+    var e = document.createElement(tag);
+    e.textContent = text;
+    pill.appendChild(e);
+    pill.appendChild(document.createTextNode(' '));
+    return e;
+  }
+  add('b', '!').className = 'warn-mark';
+  var s = loadStreamSettings();
+  var lower = s.resolution !== 4 ? '' : (s.bitrateLocal >= 35000 ? 'Equilibrado' : 'R\u00e1pido');
+  if (losing || !lower) {
+    add('span', losing ? 'Conexi\u00f3n d\u00e9bil: se pierden datos. Prueba con cable o acerca el router.'
+      : 'Conexi\u00f3n d\u00e9bil: la imagen va a tirones. Prueba con cable o acerca el router.');
+  } else {
+    add('span', 'Conexi\u00f3n d\u00e9bil: la imagen va a tirones. Baja a');
+    add('b', lower);
+    add('span', 'en Ajustes.');
+  }
+  hideStreamTip();
+  box.classList.add('show');
+  state.warnTimer = setTimeout(function() { box.classList.remove('show'); }, 9000);
 }
 
 var RETRY_CAPS = [15000, 8000];
@@ -3140,6 +3211,9 @@ function showStreamTip() {
   state.tipTimer = setTimeout(hideStreamTip, 7000);
 }
 function hideStreamTip() {
+  clearTimeout(state.warnTimer);
+  var warn = document.getElementById('stream-warn');
+  if (warn) warn.classList.remove('show');
   if (state.tipTimer) clearTimeout(state.tipTimer);
   state.tipTimer = null;
   var tip = document.getElementById('stream-tip');

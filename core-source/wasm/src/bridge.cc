@@ -17,6 +17,8 @@
 #include <chiaki/regist.h>
 #include <chiaki/opusdecoder.h>
 #include <chiaki/base64.h>
+#include <chiaki/sock.h>
+#include <chiaki/stoppipe.h>
 #include <chiaki/log.h>
 #include <chiaki/orientation.h>
 
@@ -37,6 +39,8 @@
 #include <sys/select.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <poll.h>
+#include <algorithm>
 #include <unistd.h>
 #include <mbedtls/base64.h>
 
@@ -104,7 +108,9 @@ namespace httpd
 {
 void Start(int port, const std::string &code, const std::function<void(const std::string &)> &on_redirect,
 	const std::function<void(const std::string &)> &on_state,
-	const std::function<void(const std::string &)> &on_pad);
+	const std::function<void(const std::string &)> &on_pad,
+	const std::function<void(const std::string &)> &on_keyboard);
+void SetKeyboard(bool open, const std::string &text);
 void SetInfo(const std::string &json);
 void Stop();
 }
@@ -273,6 +279,8 @@ struct BridgeState
 BridgeState *g_state = nullptr;
 // UI preference only; no platform calls on the browser thread.
 std::atomic<bool> g_ultra_low_latency{true};
+// Ask the console to send its text fields to us (typed on the phone).
+std::atomic<bool> g_phone_keyboard{false};
 
 // TEMPORARY: the pthread worker main()/ct_init() run on — every ct_* entry
 // point that can touch a socket needs to actually execute here, not
@@ -594,6 +602,14 @@ void OpusSettingsCb(uint32_t channels, uint32_t rate, void *user)
 			EmitEvent("ledColor", fields);
 			break;
 		}
+		case CHIAKI_EVENT_KEYBOARD_OPEN:
+			httpd::SetKeyboard(true, event->keyboard.text_str ? event->keyboard.text_str : "");
+			EmitEvent("keyboard", "\"open\":true");
+			break;
+		case CHIAKI_EVENT_KEYBOARD_REMOTE_CLOSE:
+			httpd::SetKeyboard(false, "");
+			EmitEvent("keyboard", "\"open\":false");
+			break;
 		case CHIAKI_EVENT_PLAYER_INDEX:
 		{
 			char fields[32];
@@ -603,6 +619,7 @@ void OpusSettingsCb(uint32_t channels, uint32_t rate, void *user)
 		}
 			case CHIAKI_EVENT_QUIT:
 		{
+			httpd::SetKeyboard(false, "");
 			if(state)
 			{
 				char summary[224];
@@ -890,6 +907,11 @@ CT_EXPORT int ct_init()
 	return 0;
 }
 
+CT_EXPORT void ct_set_phone_keyboard(int on)
+{
+	g_phone_keyboard.store(on != 0);
+}
+
 CT_EXPORT void ct_set_playback_mode(int compatibility_mode)
 {
 	g_ultra_low_latency.store(compatibility_mode == 0);
@@ -997,6 +1019,131 @@ CT_EXPORT void ct_discovery_stop()
 			return;
 		chiaki_discovery_service_fini(&g_state->discovery);
 		g_state->discovery_active = false;
+	});
+}
+
+// --- Network test -----------------------------------------------------------
+// Optional check from the settings screen, 50 probes: how many fail and how much
+// the time varies. A discovery query first tells whether the console is on. If it
+// is, the probes are plain connections to the Remote Play port, which its system
+// answers at a steady pace. In rest mode that port is closed, so the discovery
+// queries are used, and as their answers come at an uneven pace (tens of ms
+// apart on a good network) only the lost ones mean something then.
+static bool ProbeConnect(ChiakiStopPipe *stop_pipe, struct sockaddr_in addr)
+{
+	const int sock = socket(AF_INET, SOCK_STREAM, 0);
+	if(sock < 0)
+		return false;
+	addr.sin_port = htons(9295);
+	const bool ok = chiaki_socket_set_nonblock(sock, true) == CHIAKI_ERR_SUCCESS
+		&& chiaki_stop_pipe_connect(stop_pipe, sock, (struct sockaddr *)&addr, sizeof(addr), 500) == CHIAKI_ERR_SUCCESS;
+	close(sock);
+	return ok;
+}
+
+static std::atomic<int> g_net_test{0};
+
+static void RunNetTest(std::string host, bool ps5, int generation)
+{
+	using Clock = std::chrono::steady_clock;
+	struct sockaddr_in addr;
+	memset(&addr, 0, sizeof(addr));
+	addr.sin_family = AF_INET;
+	addr.sin_port = htons(ps5 ? CHIAKI_DISCOVERY_PORT_PS5 : CHIAKI_DISCOVERY_PORT_PS4);
+	addr.sin_addr.s_addr = inet_addr(host.c_str());
+
+	ChiakiDiscovery discovery;
+	if(addr.sin_addr.s_addr == INADDR_NONE || !g_state
+		|| chiaki_discovery_init(&discovery, &g_state->log, AF_INET) != CHIAKI_ERR_SUCCESS)
+	{
+		EmitEvent("netTest", "\"done\":true,\"sent\":0,\"replies\":0,\"spread\":0,\"standby\":false");
+		return;
+	}
+	ChiakiDiscoveryPacket packet;
+	memset(&packet, 0, sizeof(packet));
+	packet.cmd = CHIAKI_DISCOVERY_CMD_SRCH;
+	packet.protocol_version = (char *)(ps5 ? CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS5 : CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS4);
+
+	ChiakiStopPipe stop_pipe;
+	const bool have_pipe = chiaki_stop_pipe_init(&stop_pipe) == CHIAKI_ERR_SUCCESS;
+
+	const int total = 50;
+	std::vector<double> times;
+	bool standby = false;
+	bool connecting = false; // the console is on: time connections instead
+	int sent = 0;
+	char buf[1024];
+	while(sent < total && g_net_test.load() == generation)
+	{
+		if(connecting)
+		{
+			const auto begin = Clock::now();
+			const bool ok = ProbeConnect(&stop_pipe, addr);
+			sent++;
+			if(ok)
+				times.push_back(std::chrono::duration<double, std::milli>(Clock::now() - begin).count());
+			std::this_thread::sleep_until(begin + std::chrono::milliseconds(200));
+			if(sent % 5 == 0 && sent < total)
+				EmitEvent("netTest", "\"done\":false,\"percent\":" + std::to_string(sent * 100 / total));
+			continue;
+		}
+		while(recv(discovery.socket, buf, sizeof(buf), 0) > 0) {} // late answers
+		const auto start = Clock::now();
+		chiaki_discovery_send(&discovery, &packet, (struct sockaddr *)&addr, sizeof(addr));
+		sent++;
+		for(;;)
+		{
+			const double ms = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
+			if(ms >= 500.0)
+				break;
+			struct pollfd p;
+			p.fd = discovery.socket; p.events = POLLIN; p.revents = 0;
+			if(poll(&p, 1, 20) <= 0)
+				continue;
+			const ssize_t n = recv(discovery.socket, buf, sizeof(buf) - 1, 0);
+			if(n < 12 || memcmp(buf, "HTTP/1.1 ", 9) != 0)
+				continue;
+			times.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count());
+			standby = memcmp(buf + 9, "620", 3) == 0;
+			break;
+		}
+		if(have_pipe && !times.empty() && !standby)
+		{
+			connecting = true;
+			times.clear();
+			sent = 0;
+			continue;
+		}
+		std::this_thread::sleep_until(start + std::chrono::milliseconds(200));
+		// Nothing at all after two seconds: no point in going on.
+		if(sent == 10 && times.empty())
+			break;
+		if(sent % 5 == 0 && sent < total)
+			EmitEvent("netTest", "\"done\":false,\"percent\":" + std::to_string(sent * 100 / total));
+	}
+	if(have_pipe)
+		chiaki_stop_pipe_fini(&stop_pipe);
+	chiaki_discovery_fini(&discovery);
+	if(g_net_test.load() != generation)
+		return;
+
+	std::sort(times.begin(), times.end());
+	const int spread = times.empty() ? 0
+		: static_cast<int>(times[(times.size() - 1) * 9 / 10] - times[(times.size() - 1) / 10] + 0.5);
+	EmitEvent("netTest", "\"done\":true,\"sent\":" + std::to_string(sent)
+		+ ",\"replies\":" + std::to_string(times.size()) + ",\"spread\":" + std::to_string(spread)
+		+ ",\"standby\":" + (standby ? "true" : "false"));
+}
+
+// host empty: cancel the test in progress.
+CT_EXPORT void ct_net_test(const char *host, int ps5)
+{
+	std::string h = host ? host : "";
+	const int generation = ++g_net_test;
+	if(h.empty())
+		return;
+	DispatchToWorker([h, ps5, generation]() {
+		std::thread(RunNetTest, h, ps5 != 0, generation).detach();
 	});
 }
 
@@ -1159,7 +1306,7 @@ namespace
 	// CTRL/DATA sockets + console address. NULL on the local-network path, in
 	// which case chiaki connects to `host` directly (unchanged behavior).
 	connect_info.holepunch_session = holepunch;
-	connect_info.enable_keyboard = false;
+	connect_info.enable_keyboard = g_phone_keyboard.load();
 	// Sin esto la PS5 nunca manda hápticos avanzados ni gatillos adaptativos
 	// (CTRL_MESSAGE_TYPE_ENABLE_DUALSENSE_FEATURES en ctrl.c): solo PS5 tiene
 	// DualSense, así que no tiene sentido en el camino a una PS4.
@@ -1573,7 +1720,25 @@ CT_EXPORT int ct_httpd_start(int port, const char *code)
 		httpd::Start(port, c,
 			[](const std::string &url) { EmitEvent("psnRedirect", "\"url\":\"" + JsonEscape(url.c_str()) + "\""); },
 			[](const std::string &fields) { EmitEvent("httpdState", fields); },
-			[](const std::string &fields) { EmitEvent("phonePad", fields); });
+			[](const std::string &fields) { EmitEvent("phonePad", fields); },
+			[](const std::string &message) {
+				DispatchToWorker([message]() {
+					if(!g_state || !g_state->session_active || message.size() < 2)
+						return;
+					const char what = message[1];
+					if(what == 't' || what == 'a')
+						chiaki_session_keyboard_set_text(&g_state->session, message.c_str() + 2);
+					if(what == 'a')
+						chiaki_session_keyboard_accept(&g_state->session);
+					else if(what == 'r')
+						chiaki_session_keyboard_reject(&g_state->session);
+					if(what == 'a' || what == 'r')
+					{
+						httpd::SetKeyboard(false, "");
+						EmitEvent("keyboard", "\"open\":false");
+					}
+				});
+			});
 	});
 	return 0;
 }

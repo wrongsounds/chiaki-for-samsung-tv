@@ -110,6 +110,11 @@
   input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--indigo); }
   input[type=range] { accent-color: var(--indigo); }
   @media (prefers-reduced-motion: reduce) { .ctl, #dpad .arm { transition: none; } }
+  #textbox { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 99; overflow: auto; padding: 16px; background: var(--bg); }
+  #textbox .card { max-width: 520px; margin: 0 auto; }
+  #textbox input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--raised); color: var(--fg); font-size: 20px; -webkit-user-select: text; user-select: text; }
+  #textbox .row { justify-content: flex-end; }
 </style>
 </head>
 <body>
@@ -167,6 +172,13 @@
 </div>
 <div id="rotate" data-i18n-html="rotate">Turn the phone sideways.<br>The controller layout is drawn for a landscape screen.</div>
 
+<form id="textbox" hidden>
+  <div class="card">
+    <input id="text" type="text" autocomplete="off" maxlength="500" enterkeyhint="done">
+    <div class="row"><button class="btn" type="button" id="text-no" data-i18n="text_cancel">Cancel</button><button class="btn primary" type="submit" data-i18n="text_done">Done</button></div>
+  </div>
+</form>
+
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -182,6 +194,9 @@ const I18N = {
   en: {
     title: 'Chiaki for Samsung TV · controller',
     link_connecting: 'Connecting',
+    text_here: 'Type here',
+    text_done: 'Done',
+    text_cancel: 'Cancel',
     link_stream: 'Connected to stream',
     link_idle: 'TV connected, no stream',
     link_replaced: 'Another controller connected',
@@ -257,6 +272,9 @@ const I18N = {
   es: {
     title: 'Chiaki for Samsung TV · mando',
     link_connecting: 'Conectando',
+    text_here: 'Escribe aquí',
+    text_done: 'Listo',
+    text_cancel: 'Cancelar',
     link_stream: 'Conectado a la partida',
     link_idle: 'Tele conectada, sin partida',
     link_replaced: 'Se ha conectado otro mando',
@@ -415,18 +433,36 @@ function connect() {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.t === 'ok') { ready = true; retry = 0; streaming = !!m.streaming; lastSent = ''; linkStatus(); }
     else if (m.t === 'pong') { rtt = performance.now() - m.n; streaming = !!m.streaming; linkStatus(); }
+    else if (m.t === 'keyboard') textBox(!!m.open, m.text);
     else if (m.t === 'denied') { gone = true; try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} needPair(); }
     else if (m.t === 'replaced') { gone = true; setLink('bad', t('link_replaced'));
       note('link', 'bad', t('n_replaced'), t('n_replaced_sub')); }
   };
   ws.onclose = () => {
-    ready = false; ws = null; shownStreaming = null;
+    ready = false; ws = null; shownStreaming = null; textBox(false);
     if (gone || document.hidden) return;
     setLink('bad', t('link_lost'));
     setTimeout(connect, Math.min(4000, 500 * ++retry));
   };
   ws.onerror = () => {};
 }
+// The console's text field, typed here.
+let typing = 0;
+const textbox = document.getElementById('textbox'), textInput = document.getElementById('text');
+function textBox(open, text) {
+  clearTimeout(typing);
+  if (!open) { textInput.blur(); textbox.hidden = true; return; }
+  releaseAll();
+  textInput.value = text || '';
+  textInput.placeholder = t('text_here');
+  textInput.setAttribute('aria-label', t('text_here'));
+  textbox.hidden = false;
+  textInput.focus();
+}
+function sendText(type) { if (ready) ws.send(JSON.stringify({ t: type, text: textInput.value })); }
+textInput.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => sendText('text'), 250); });
+textbox.addEventListener('submit', (e) => { e.preventDefault(); sendText('textok'); textBox(false); });
+document.getElementById('text-no').addEventListener('click', () => { sendText('textcancel'); textBox(false); });
 function needPair() {
   setLink('bad', t('link_pair'));
   note('link', 'bad', t('n_pair'), t('n_pair_sub'));
@@ -600,6 +636,7 @@ function kbApply() {
   src.kb = s;
 }
 addEventListener('keydown', (e) => {
+  if (!textbox.hidden) return;  // typing, not playing
   if (waiting) {  // atama: bu tus baska bir eylemdeyse oradan alinir
     e.preventDefault();
     for (const a in keymap) if (keymap[a] === e.code) keymap[a] = '';

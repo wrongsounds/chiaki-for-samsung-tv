@@ -30,7 +30,8 @@ bool ExchangeCode(const std::string& code, Tokens* out, std::string* error);
 bool Refresh(const std::string& refresh_token, Tokens* out, std::string* error);
 
 // Hesap kimligi: 8 baytlik kucuk-uclu sayi, base64 (chiaki'nin bekledigi bicim).
-bool AccountId(const std::string& access_token, std::string* account_id_b64, std::string* error);
+bool AccountId(const std::string& access_token, std::string* account_id_b64, std::string* error,
+               std::string* online_id = NULL);  // the PSN user name, if the answer has one
 
 }  // namespace psn
 

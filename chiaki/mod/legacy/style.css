@@ -60,6 +60,8 @@ body {
 .console .ctext { min-width: 0; margin-right: 24px; }
 .console-name { font-size: 72px; font-weight: 300; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .console-sub { font-size: 28px; color: #a4adc4; margin-top: 14px; }
+.console-addr { font-size: 28px; color: #a4adc4; margin-top: 8px; }
+.console-user { font-size: 24px; color: #53a8ff; margin-top: 6px; }
 .console .cbtn.item { flex-shrink: 0; height: 72px; line-height: 72px; padding: 0 40px; margin-left: 16px; border-radius: 999px; font-size: 28px; font-weight: 500; white-space: nowrap; }
 .console .go.item { margin-left: auto; background: #2a8cf0; }
 .console .wake.item { background: #35c78f; color: #04271b; }
@@ -96,11 +98,11 @@ body {
 .prow.last, #page-video .prow { border-bottom: 0; }
 .prow.item { background: none; border-radius: 22px; }
 .prow.item.focus { background: rgba(255,255,255,0.1); box-shadow: 0 0 0 3px rgba(255,255,255,0.85); -webkit-transform: none; transform: none; }
-#page-video .prow { min-height: 83px; padding-top: 1px; padding-bottom: 1px; }
+#page-video .prow { min-height: 74px; padding-top: 1px; padding-bottom: 1px; }
 #page-video .ptext h4 { font-size: 31px; }
 #page-video .ptext p { margin-top: 3px; font-size: 20px; }
 #page-video .seg { padding: 5px; }
-#page-video .seg span { padding-top: 9px; padding-bottom: 9px; }
+#page-video .seg span { padding-top: 6px; padding-bottom: 6px; }
 #seg-for span { max-width: 250px; padding-left: 30px; padding-right: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .section { margin: 6px 6px 2px; font-size: 22px; letter-spacing: 4px; color: #7f89aa; }
 .ptext h4 { margin: 0; font-size: 34px; font-weight: 500; }
@@ -148,11 +150,19 @@ body {
 
 /* --- kisayol bildirimi --- */
 /* Sag ustteki durum hapinin (#hud) altinda, ortada durur: ikisi baglaninca ayni anda gorunur. */
-#tip {
+#tip, #typetip, #netwarn {
   position: absolute; left: 0; top: 124px; width: 1920px; text-align: center; font-size: 28px; color: #E2E8F0;
   opacity: 0; -webkit-transition: opacity 0.3s ease-out; transition: opacity 0.3s ease-out;
 }
-#tip.show { opacity: 1; }
+#tip.show, #typetip.show, #netwarn.show { opacity: 1; }
+#netwarn b { display: inline-block; padding: 4px 18px; border-radius: 999px; background: rgba(255,255,255,0.2); color: #fff; font-weight: 600; vertical-align: middle; }
+#netwarn b.warn-mark { width: 44px; margin-right: 12px; padding: 4px 0; background: #f59e0b; color: #1a1204; }
+#netwarn b:empty { display: none; }
+.net-dot { display: inline-block; width: 16px; height: 16px; margin-right: 10px; border-radius: 50%; }
+.net-dot.hidden { display: none; }
+.net-dot.good { background: #35c78f; }
+.net-dot.fair { background: #f59e0b; }
+.net-dot.weak { background: #ef4444; }
 .tip-pill {
   display: inline-block; padding: 14px 32px; border-radius: 44px;
   background: rgba(8, 12, 26, 0.86);
@@ -218,3 +228,7 @@ body {
 .keypad .item.focus { color: #0a0f1c; background: #fff; }
 
 .keypad .item[data-k="ok"], .keypad .item[data-k="del"] { font-size: 21px; }
+
+/* Account ID typed by hand */
+.acct-input { width: 640px; margin: 28px auto 8px; display: block; padding: 18px 24px; font-size: 44px; letter-spacing: 2px; text-align: center; color: #fff; background: rgba(255,255,255,.08); border: 3px solid #fff; border-radius: 14px; outline: none; }
+.card-sub.acct-error { color: #ffb4a8; }

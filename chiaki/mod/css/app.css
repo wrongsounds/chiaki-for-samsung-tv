@@ -743,3 +743,4 @@ h2 { font-size: 52px; font-weight: 300; margin-bottom: 16px; letter-spacing: 0.0
 .stream-tip .tip-pill { display: inline-block; padding: 14px 32px; border-radius: 44px; background: rgba(8,12,26,0.86); }
 .stream-tip b { display: inline-block; padding: 4px 18px; border-radius: 999px; background: rgba(255,255,255,0.2); color: #fff; font-weight: 600; }
 .stream-tip i { margin: 0 8px; font-style: normal; color: #53a8ff; }
+.stream-tip b.warn-mark { width: 44px; margin-right: 8px; padding: 4px 0; background: #f59e0b; color: #1a1204; }

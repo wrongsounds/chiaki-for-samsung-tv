@@ -16,6 +16,11 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 > [Tested TVs](#tested-tvs)) with **one** PS5 on a local network. PS4 has not been tested. I don't know whether it works
 > on your model. If you try it, please report the result in the issues (TV model, year, outcome).
 
+## 0.5.0 beta
+A pre-release to try: pairing a PS4 without a PSN sign-in on older TVs, typing on your phone when the console asks for
+text, an optional network test and a clearer weak-connection notice. Download it from
+[Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases); the stable version is still 0.4.1.
+
 ## New in 0.4.1
 **2020 TVs now work with the app**: they could not load it before, and now start the older-TV engine (not yet tried on a
 real 2020 TV). [Older TVs](#older-tvs-2016-to-2020) also get console status with a **Wake** button, automatic

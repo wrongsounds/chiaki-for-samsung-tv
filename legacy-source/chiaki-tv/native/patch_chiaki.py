@@ -143,6 +143,13 @@ PATCHES = {
                  "\t\tchiaki_holepunch_main_thread_cancel(session->holepunch_session, false);\n"
                  "\tChiakiErrorCode err = chiaki_mutex_lock(&session->state_mutex);"),
     ],
+    # the console's keyboard messages: drop a wrong length instead of aborting the app
+    "lib/src/ctrl.c": [
+        _replace("\tassert(payload_size == sizeof(CtrlKeyboardOpenMessage) + msg->text_length);\n",
+                 "\tif(msg->text_length != payload_size - sizeof(CtrlKeyboardOpenMessage))\n\t\treturn;\n"),
+        _replace("\tassert(payload_size == sizeof(CtrlKeyboardTextResponseMessage) + msg->text_length1);\n",
+                 "\tif(msg->text_length1 != payload_size - sizeof(CtrlKeyboardTextResponseMessage))\n\t\treturn;\n"),
+    ],
     # netinet/ip.h'siz baslik kumesi
     "lib/src/takion.c": [_replace("#elif defined(__SWITCH__)\n#include <unistd.h>",
                                   "#elif defined(__SWITCH__) || defined(CHIAKI_NACL)\n#include <unistd.h>")],

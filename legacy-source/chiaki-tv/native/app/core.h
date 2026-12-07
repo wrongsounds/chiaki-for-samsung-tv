@@ -26,6 +26,7 @@ class Platform {
   virtual ~Platform() {}
   virtual void PostState(const std::string& state_json) = 0;     // TV arayuzune durum
   virtual void PostPersist(const std::string& config_json) = 0;  // kalici ayarlari JS'e yazdir
+  virtual void PostEvent(const std::string& json) {}             // one-off message to the TV UI
   virtual void PostLog(const std::string& line) = 0;             // gunluk satiri (modul cokerse JS'te kalir)
   virtual void StreamStart() = 0;                                // video + ses cikisini hazirla
   virtual void StreamStop() = 0;
@@ -80,6 +81,9 @@ class Core {
   // 8-digit "Link Device" code of the console. duid "ps4" looks for a PS4 on the network.
   void PairConsole(const std::string& duid, const std::string& pin);
   void UnpairConsole(const std::string& duid);
+  // Account ID typed by hand, to pair a console without a PSN session.
+  void SetAccountId(const std::string& account_b64);
+  void NetTest(const std::string& duid);       // optional network test; empty cancels
   void ProbeConsoles();                        // are the paired consoles on, resting or away?
   void WakeConsole(const std::string& duid);   // wakes a paired console without connecting
   void Stop();
@@ -105,6 +109,11 @@ class Core {
   // Konsolu dinlenme moduna alir ve baglantiyi keser.
   void Sleep();
   bool streaming();
+  // Typing the console's text fields on the phone. The console is only asked to send them once a
+  // phone controller has connected; the serial changes every time the box opens or closes.
+  void EnablePhoneKeyboard();
+  unsigned KeyboardState(bool* open, std::string* text);
+  void KeyboardInput(char what, const std::string& text);  // 't' update, 'a' accept, 'r' cancel
 
   void Log(const std::string& line);
   // Tanilama: kutuphanenin ayrintili gunlugunu acar/kapatir (ayrintili satirlar oturum verisi icerebilir).
@@ -136,6 +145,12 @@ class Core {
   bool StopRequested();
   void DoStop();
   void DoProbe();
+  void StepNetTest(int run);
+  int net_run_;                    // under mu_; a new number cancels the running test
+  int net_sent_;                   // the rest of net_* is only used on the worker thread
+  bool net_standby_, net_ps4_, net_connecting_;
+  std::string net_host_;
+  std::vector<int> net_times_;
   void DoWake(std::string duid);
   void DoRequestIdr();
   void DoCleanupSession(ChiakiQuitReason reason, std::string reason_str);
@@ -183,6 +198,7 @@ class Core {
 
   // PSN
   std::string access_, refresh_, account_id_b64_, client_duid_;
+  std::string online_id_;  // PSN user name, shown on the console cards
   int64_t expiry_;
   std::vector<Console> consoles_;
   std::string last_duid_;
@@ -207,6 +223,10 @@ class Core {
   volatile int frames_lost_;
   int rtt_ms_;
   int64_t net_stats_ms_;
+  bool phone_keyboard_, keyboard_open_;
+  unsigned keyboard_serial_;
+  std::string keyboard_text_;
+  void SetKeyboardLocked(bool open, const char* text);  // caller holds mu_
   bool session_active_;  // session_ baslatildi, henuz temizlenmedi
   bool stop_requested_;
   ChiakiHolepunchSession pending_hs_;  // oturuma devredilmeden onceki delik acma oturumu

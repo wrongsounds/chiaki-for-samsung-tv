@@ -31,10 +31,17 @@ html,body{height:100%;overflow:hidden;background:#04060c;color:#f4f7ff;font:16px
 #status.ok{color:#35c78f}
 #rotate{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#04060c;align-items:center;justify-content:center;text-align:center;padding:32px;font-size:20px;font-weight:300;z-index:9}
 @media (orientation:portrait){body.playing #rotate{display:flex}}
+#kbd{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;background:#04060c}
+#kbd .card{max-width:520px;margin:0 auto}
+#text{width:100%;border:0;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font-size:20px;padding:14px 16px;-webkit-user-select:text;user-select:text}
+#kbd .row{display:flex;margin-top:12px}
+#kbd button{flex:1;border:0;border-radius:999px;min-height:48px;font:600 16px/1 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;background:rgba(255,255,255,.12)}
+#kbd button+button{margin-left:10px}#kbd #k-ok{background:#0070d1}
 </style></head><body>
 <div id="gate"><div class="in"><header><div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M7 8h10a4 4 0 0 1 4 4v3a2.5 2.5 0 0 1-4.5 1.5L15 14.5H9L7.500 16.500A2.500 2.500 0 0 1 3 15v-3a4 4 0 0 1 4-4z"/></svg></div><span>Chiaki<b>for Samsung TV</b></span></header>
 <div class="card"><h1 id="g-t"></h1><p id="g-p"></p><input id="code" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="····"><div id="err"></div></div></div></div>
 <div id="rotate"></div>
+<form id="kbd" hidden><div class="card"><input id="text" type="text" autocomplete="off" maxlength="500" enterkeyhint="done"><div class="row"><button type="button" id="k-no"></button><button type="submit" id="k-ok"></button></div></div></form>
 <div id="pad" hidden>
  <div id="status"></div>
  <div class="b sh" data-t="l2" style="left:2%">L2</div><div class="b sh" data-b="256" style="left:16%">L1</div>
@@ -48,9 +55,18 @@ html,body{height:100%;overflow:hidden;background:#04060c;color:#f4f7ff;font:16px
 </div>
 <script>
 var L=/^es/i.test(navigator.language||'')?'es':'en';
-var T={es:{t:'Mando en el móvil',p:'Escribe el código de cuatro cifras que ves en la tele.',bad:'No se pudo conectar. Revisa el código.',on:'Conectado',off:'Reconectando…',rot:'Pon el móvil en horizontal'},
-en:{t:'Phone controller',p:'Enter the four-digit code you see on the TV.',bad:'Could not connect. Check the code.',on:'Connected',off:'Reconnecting…',rot:'Turn your phone sideways'}}[L];
+var T={es:{t:'Mando en el móvil',p:'Escribe el código de cuatro cifras que ves en la tele.',bad:'No se pudo conectar. Revisa el código.',on:'Conectado',off:'Reconectando…',rot:'Pon el móvil en horizontal',kt:'Escribe aquí',ok:'Listo',no:'Cancelar'},
+en:{t:'Phone controller',p:'Enter the four-digit code you see on the TV.',bad:'Could not connect. Check the code.',on:'Connected',off:'Reconnecting…',rot:'Turn your phone sideways',kt:'Type here',ok:'Done',no:'Cancel'}}[L];
 function $(i){return document.getElementById(i)}
+$('k-ok').textContent=T.ok;$('k-no').textContent=T.no;$('text').placeholder=T.kt;$('text').setAttribute('aria-label',T.kt);
+var typing=0;
+function kbd(open,text){clearTimeout(typing);
+ if(!open){$('text').blur();$('kbd').hidden=true;return}
+ reset();send(true);$('text').value=text||'';$('kbd').hidden=false;$('text').focus()}
+function say(m){if(ws&&ws.readyState===1)ws.send(m)}
+$('text').addEventListener('input',function(){clearTimeout(typing);typing=setTimeout(function(){say('kt'+$('text').value)},250)});
+$('kbd').addEventListener('submit',function(e){e.preventDefault();var v=$('text').value;kbd(false);say('ka'+v)});
+$('k-no').addEventListener('click',function(){kbd(false);say('kr')});
 $('g-t').textContent=T.t;$('g-p').textContent=T.p;$('rotate').textContent=T.rot;
 var code='',ws=null,everOpen=false,last='',lastAt=0,state={b:0,l2:0,r2:0,lx:0,ly:0,rx:0,ry:0};
 try{code=sessionStorage.getItem('ct-code')||''}catch(e){}
@@ -59,7 +75,8 @@ function send(force){if(!ws||ws.readyState!==1)return;var m=msg(),now=Date.now()
 function connect(){
  var s=new WebSocket('ws://'+location.host+'/ws?code='+code);ws=s;
  s.onopen=function(){everOpen=true;try{sessionStorage.setItem('ct-code',code)}catch(e){}$('gate').hidden=true;$('pad').hidden=false;document.body.className='playing';$('status').textContent=T.on;$('status').className='ok';send(true)};
- s.onclose=function(){if(ws!==s)return;ws=null;
+ s.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}if(m&&typeof m.k==='boolean')kbd(m.k,m.t)};
+ s.onclose=function(){if(ws!==s)return;ws=null;kbd(false);
   if(!everOpen){$('err').textContent=T.bad;try{sessionStorage.removeItem('ct-code')}catch(e){}$('code').value='';return}
   $('status').textContent=T.off;$('status').className='';setTimeout(function(){if(!ws&&!document.hidden)connect()},1500)};
 }

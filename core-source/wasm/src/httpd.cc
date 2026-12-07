@@ -5,7 +5,11 @@
 //   POST /api/psn      (header X-Code, body = redirect address)
 //   GET  /pad          -> on-screen controller page
 //   GET  /ws?code=NNNN -> WebSocket with the controller state, one text frame
-//                         "buttons,l2,r2,lx,ly,rx,ry" per change/heartbeat
+//                         "buttons,l2,r2,lx,ly,rx,ry" per change/heartbeat.
+//                         When the console asks for text the TV sends
+//                         {"k":true,"t":"..."} ({"k":false} when done) and the
+//                         phone answers "kt<text>" (update), "ka<text>"
+//                         (accept) or "kr" (cancel).
 // The 4-digit code is shown on the TV; wrong codes are rate limited.
 //
 // All socket calls happen on one worker thread (the Tizen Sockets Extension
@@ -40,6 +44,7 @@ namespace httpd
 typedef std::function<void(const std::string &)> RedirectCb;
 typedef std::function<void(const std::string &)> StateCb; // JSON fields, e.g. "listening":true
 typedef std::function<void(const std::string &)> PadCb;   // JSON fields of a "phonePad" event
+typedef std::function<void(const std::string &)> KeyboardCb; // "kt<text>", "ka<text>" or "kr"
 
 namespace
 {
@@ -52,6 +57,10 @@ std::atomic<bool> g_running{false};
 std::atomic<int> g_generation{0};
 int g_failures = 0;
 Clock::time_point g_locked_until = Clock::time_point::min();
+bool g_keyboard_open = false;
+bool g_keyboard_dirty = false; // the phone has not been told yet
+std::string g_keyboard_text;
+const size_t kMaxFrame = 2048;
 
 bool WouldBlock(int e) { return e == EAGAIN || e == EWOULDBLOCK || e == 6 || e == 11; }
 
@@ -249,9 +258,52 @@ void ForwardPadText(const std::string &text, const PadCb &on_pad)
 	on_pad(out);
 }
 
+std::string JsonString(const std::string &s)
+{
+	std::string out = "\"";
+	for(char c : s)
+	{
+		if(c == '"' || c == '\\')
+		{
+			out.push_back('\\');
+			out.push_back(c);
+		}
+		else if((unsigned char)c < 0x20)
+			out.push_back(' ');
+		else
+			out.push_back(c);
+	}
+	out.push_back('"');
+	return out;
+}
+
+// Tells the phone to show or hide its text box, if that changed.
+void FlushKeyboard(PadSocket &pad, const PadCb &on_pad)
+{
+	std::string msg;
+	{
+		std::lock_guard<std::mutex> lock(g_mutex);
+		if(!g_keyboard_dirty)
+			return;
+		g_keyboard_dirty = false;
+		msg = g_keyboard_open ? "{\"k\":true,\"t\":" + JsonString(g_keyboard_text) + "}" : std::string("{\"k\":false}");
+	}
+	std::string frame(1, (char)0x81);
+	if(msg.size() <= 125)
+		frame.push_back((char)msg.size());
+	else
+	{
+		frame.push_back((char)126);
+		frame.push_back((char)((msg.size() >> 8) & 0xff));
+		frame.push_back((char)(msg.size() & 0xff));
+	}
+	if(!WriteAll(pad.fd, frame + msg))
+		ClosePad(pad, on_pad);
+}
+
 // Reads what is available and handles complete frames. Client frames are
-// always masked and ours are tiny; anything else closes the socket.
-void ServicePad(PadSocket &pad, const PadCb &on_pad)
+// always masked and short; anything else closes the socket.
+void ServicePad(PadSocket &pad, const PadCb &on_pad, const KeyboardCb &on_keyboard)
 {
 	char tmp[512];
 	ssize_t n = recv(pad.fd, tmp, sizeof(tmp), 0);
@@ -268,18 +320,33 @@ void ServicePad(PadSocket &pad, const PadCb &on_pad)
 	{
 		unsigned char b0 = (unsigned char)pad.buf[0], b1 = (unsigned char)pad.buf[1];
 		size_t len = b1 & 0x7f;
-		if(!(b1 & 0x80) || len > 125 || (b0 & 0x0f) == 8)
+		size_t mask = 2; // where the masking key starts
+		if(len == 126)
+		{
+			if(pad.buf.size() < 4)
+				return;
+			len = ((size_t)(unsigned char)pad.buf[2] << 8) | (unsigned char)pad.buf[3];
+			mask = 4;
+		}
+		if(!(b1 & 0x80) || (b1 & 0x7f) == 127 || len > kMaxFrame || (b0 & 0x0f) == 8)
 		{
 			ClosePad(pad, on_pad);
 			return;
 		}
-		if(pad.buf.size() < 6 + len)
+		if(pad.buf.size() < mask + 4 + len)
 			return;
-		std::string data = pad.buf.substr(6, len);
+		std::string data = pad.buf.substr(mask + 4, len);
 		for(size_t i = 0; i < len; i++)
-			data[i] = (char)(data[i] ^ pad.buf[2 + (i % 4)]);
-		pad.buf.erase(0, 6 + len);
-		if((b0 & 0x0f) == 1)
+			data[i] = (char)(data[i] ^ pad.buf[mask + (i % 4)]);
+		pad.buf.erase(0, mask + 4 + len);
+		if((b0 & 0x0f) != 1)
+			continue;
+		if(!data.empty() && data[0] == 'k')
+		{
+			if(on_keyboard)
+				on_keyboard(data);
+		}
+		else
 			ForwardPadText(data, on_pad);
 	}
 }
@@ -359,6 +426,10 @@ void HandleClient(int fd, const RedirectCb &on_redirect, PadSocket &pad, const P
 		pad.last = Clock::now();
 		keep_open = true;
 		on_pad("\"connected\":true");
+		{
+			std::lock_guard<std::mutex> lock(g_mutex);
+			g_keyboard_dirty = g_keyboard_open; // a text box may already be waiting
+		}
 		return;
 	}
 	if(path == "/api/status" || path == "/api/psn")
@@ -395,7 +466,7 @@ void HandleClient(int fd, const RedirectCb &on_redirect, PadSocket &pad, const P
 	WriteAll(fd, Json(404, "{\"ok\":false}"));
 }
 
-void ServerThread(int port, int generation, RedirectCb on_redirect, StateCb on_state, PadCb on_pad)
+void ServerThread(int port, int generation, RedirectCb on_redirect, StateCb on_state, PadCb on_pad, KeyboardCb on_keyboard)
 {
 #ifdef SOCK_NONBLOCK
 	int srv = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
@@ -444,7 +515,9 @@ void ServerThread(int port, int generation, RedirectCb on_redirect, StateCb on_s
 			struct pollfd p;
 			p.fd = pad.fd; p.events = POLLIN; p.revents = 0;
 			if(poll(&p, 1, 20) > 0)
-				ServicePad(pad, on_pad);
+				ServicePad(pad, on_pad, on_keyboard);
+			if(pad.fd >= 0)
+				FlushKeyboard(pad, on_pad);
 			if(pad.fd >= 0 && Clock::now() - pad.last > std::chrono::seconds(4))
 				ClosePad(pad, on_pad); // the page sends a heartbeat several times a second
 		}
@@ -465,7 +538,7 @@ void ServerThread(int port, int generation, RedirectCb on_redirect, StateCb on_s
 
 } // namespace
 
-void Start(int port, const std::string &code, const RedirectCb &on_redirect, const StateCb &on_state, const PadCb &on_pad)
+void Start(int port, const std::string &code, const RedirectCb &on_redirect, const StateCb &on_state, const PadCb &on_pad, const KeyboardCb &on_keyboard)
 {
 	{
 		std::lock_guard<std::mutex> lock(g_mutex);
@@ -477,7 +550,17 @@ void Start(int port, const std::string &code, const RedirectCb &on_redirect, con
 		return; // already listening: only the code changed
 	g_running = true;
 	int gen = ++g_generation;
-	std::thread(ServerThread, port, gen, on_redirect, on_state, on_pad).detach();
+	std::thread(ServerThread, port, gen, on_redirect, on_state, on_pad, on_keyboard).detach();
+}
+
+void SetKeyboard(bool open, const std::string &text)
+{
+	std::lock_guard<std::mutex> lock(g_mutex);
+	if(!open && !g_keyboard_open)
+		return;
+	g_keyboard_open = open;
+	g_keyboard_text = open ? text.substr(0, kMaxFrame / 2) : std::string();
+	g_keyboard_dirty = true;
 }
 
 void SetInfo(const std::string &json)

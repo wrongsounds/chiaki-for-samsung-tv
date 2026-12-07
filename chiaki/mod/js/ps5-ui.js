@@ -154,6 +154,7 @@
     root.appendChild(profRow);
 
     root.appendChild(el('div', 'ps5-preset-title', 'Calidad de vídeo'));
+    root.appendChild(netRow());
     var pr = row('Preajuste', 'Elige uno y ajusta después los detalles si quieres.');
     var pseg = el('div', 'ps5-seg');
     presetDesc = pr.querySelector('p');
@@ -198,6 +199,78 @@
 
   function sliderIndex(s) {
     return Math.max(0, s.selectedIndex);
+  }
+
+  // Optional network test. The two buttons are kept (only their text changes) so
+  // the remote does not lose its place.
+  var NET_HELP = 'Opcional. Comprueba si la conexión con tu consola es estable y te recomienda una calidad.';
+  var NET_RESULT = {
+    max: ['good', 'Red buena: estable y sin pérdidas. Te va bien Máxima calidad.'],
+    balanced: ['fair', 'Red normal: algún altibajo. Te va bien Equilibrado.'],
+    fast: ['weak', 'Red débil: se pierden datos o va a tirones. Te va mejor Rápido.'],
+    none: ['weak', 'La consola no responde. Enciéndela o ponla en reposo y repite.'],
+    // In rest mode the console answers at an uneven pace, so only losses count.
+    restLost: ['fair', 'Se pierde algún dato. Te va bien Equilibrado.'],
+    restOk: ['good', 'No se pierde nada. Para recomendarte calidad, enciende la consola y repite.']
+  };
+  function netRow() {
+    var r = row('Prueba de red', NET_HELP);
+    r.className += ' ps5-net';
+    var desc = r.querySelector('p');
+    var seg = el('div', 'ps5-seg');
+    var main = el('button', null, 'Probar'), again = el('button', 'hidden', 'Repetir');
+    var running = false, advice = '', timer = 0;
+    [main, again].forEach(function(b) { b.type = 'button'; b.setAttribute('data-nav', ''); seg.appendChild(b); });
+    r.appendChild(seg);
+
+    function say(text, dot, extra) {
+      desc.textContent = '';
+      if (dot) desc.appendChild(el('span', 'ps5-net-dot ' + dot));
+      desc.appendChild(el('span', null, text));
+      if (extra) desc.appendChild(el('span', null, ' ' + extra));
+    }
+    function idle(text, dot) {
+      clearTimeout(timer);
+      running = false; advice = '';
+      say(text || NET_HELP, dot);
+      main.textContent = 'Probar';
+      again.classList.add('hidden');
+    }
+    function start() {
+      if (window.ChiakiNet) window.ChiakiNet.onEvent = onEvent;
+      if (!window.ChiakiNet || !window.ChiakiNet.start()) { idle('Añade antes una consola.'); return; }
+      running = true; advice = '';
+      say('Midiendo…');
+      main.textContent = 'Cancelar';
+      again.classList.add('hidden');
+      clearTimeout(timer);
+      timer = setTimeout(function() { window.ChiakiNet.stop(); idle(); }, 40000);
+    }
+    function onEvent(ev) {
+      if (!running) return;
+      if (!ev.done) { say('Midiendo…', '', ev.percent + ' %'); return; }
+      clearTimeout(timer);
+      running = false;
+      var lost = ev.sent ? 1 - ev.replies / ev.sent : 1;
+      var id = !ev.replies ? 'none'
+        : ev.standby ? (lost > 0.04 ? 'fast' : lost > 0 ? 'restLost' : 'restOk')
+        : (lost === 0 && ev.spread <= 15) ? 'max' : (lost <= 0.04 && ev.spread <= 40) ? 'balanced' : 'fast';
+      say(NET_RESULT[id][1], NET_RESULT[id][0]);
+      if (id === 'none' || id === 'restOk') { main.textContent = 'Probar'; return; }
+      advice = id === 'restLost' ? 'balanced' : id;
+      main.textContent = 'Usar';
+      again.classList.remove('hidden');
+    }
+    main.addEventListener('click', function() {
+      if (running) { window.ChiakiNet.stop(); idle(); return; }
+      if (!advice) { start(); return; }
+      var p = PRESETS.filter(function(x) { return x.id === advice; })[0];
+      Object.keys(p.v).forEach(function(k) { sel(k).value = p.v[k]; });
+      idle('Hecho. Pulsa Guardar para aplicarlo.', 'good');
+      refresh();
+    });
+    again.addEventListener('click', function() { main.focus(); start(); });
+    return r;
   }
 
   function refresh() {

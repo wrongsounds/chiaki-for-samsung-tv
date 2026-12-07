@@ -120,6 +120,7 @@ class ChiakiInstance : public pp::Instance, public Platform {
         was_streaming_(false),
         controller_dirty_(false),
         pad_owner_(0),
+        keyboard_seen_(0),
         sps_override_(false),
         skip_override_(false),
         last_tick_ms_(0),
@@ -188,10 +189,14 @@ class ChiakiInstance : public pp::Instance, public Platform {
       core_->Connect(util::JStr(msg, "duid"));
     } else if (cmd == "pair") {
       core_->PairConsole(util::JStr(msg, "duid"), util::JStr(msg, "pin"));
+    } else if (cmd == "nettest") {
+      core_->NetTest(util::JStr(msg, "duid"));
     } else if (cmd == "probe") {
       core_->ProbeConsoles();
     } else if (cmd == "wake") {
       core_->WakeConsole(util::JStr(msg, "duid"));
+    } else if (cmd == "account") {
+      core_->SetAccountId(util::JStr(msg, "id"));
     } else if (cmd == "unpair") {
       core_->UnpairConsole(util::JStr(msg, "duid"));
     } else if (cmd == "stop") {
@@ -224,6 +229,7 @@ class ChiakiInstance : public pp::Instance, public Platform {
   virtual void PostPersist(const std::string& config_json) {
     PostMessage(pp::Var("{\"ev\":\"persist\",\"config\":" + config_json + "}"));
   }
+  virtual void PostEvent(const std::string& json) { PostMessage(pp::Var(json)); }
   virtual void PostLog(const std::string& line) {
     json_object* o = json_object_new_object();
     util::JAdd(o, "ev", "log");
@@ -306,6 +312,16 @@ class ChiakiInstance : public pp::Instance, public Platform {
       if (!controller_dirty_) pad_frame_ms_ = 0;
     }
     was_streaming_ = streaming;
+
+    bool keyboard_open = false;
+    std::string keyboard_text;
+    unsigned serial = core_->KeyboardState(&keyboard_open, &keyboard_text);
+    if (serial != keyboard_seen_) {
+      keyboard_seen_ = serial;
+      if (pad_owner_) server_.WsSend(pad_owner_, KeyboardJson(keyboard_open, keyboard_text));
+      PostMessage(pp::Var(std::string("{\"ev\":\"keyboard\",\"open\":") + (keyboard_open ? "true" : "false") +
+                          ",\"phone\":" + (pad_owner_ ? "true" : "false") + "}"));
+    }
 
     int64_t now = util::NowMs();
     if (now - last_slow_ms_ >= 1000) {
@@ -393,6 +409,14 @@ class ChiakiInstance : public pp::Instance, public Platform {
     return true;
   }
 
+  std::string KeyboardJson(bool open, const std::string& text) {
+    json_object* o = json_object_new_object();
+    util::JAdd(o, "t", "keyboard");
+    util::JAddBool(o, "open", open);
+    util::JAdd(o, "text", text);
+    return util::JDump(o);
+  }
+
   std::string PadStatus(const char* type) {
     json_object* o = json_object_new_object();
     util::JAdd(o, "t", type);
@@ -426,6 +450,11 @@ class ChiakiInstance : public pp::Instance, public Platform {
       input_.ClearNetPad();
       input_.SetNetPadName(name.size() > 48 ? name.substr(0, 48) : name);
       server_.WsSend(id, PadStatus("ok"));
+      core_->EnablePhoneKeyboard();
+      bool keyboard_open = false;
+      std::string keyboard_text;
+      core_->KeyboardState(&keyboard_open, &keyboard_text);
+      if (keyboard_open) server_.WsSend(id, KeyboardJson(true, keyboard_text));
       core_->Log(L("> tarayıcı kolu bağlandı: ") + (name.empty() ? std::string(L("adsız")) : name));
       return;
     }
@@ -441,6 +470,9 @@ class ChiakiInstance : public pp::Instance, public Platform {
         server_.WsSend(id, util::JDump(o));
       } else if (type == "menu" && id == pad_owner_) {  // kol sayfasindaki "Menu" dugmesi
         if (core_->streaming()) PostMessage(pp::Var("{\"ev\":\"menu\"}"));
+      } else if ((type == "text" || type == "textok" || type == "textcancel") && id == pad_owner_) {
+        std::string text = util::JStr(msg, "text");
+        core_->KeyboardInput(type == "text" ? 't' : (type == "textok" ? 'a' : 'r'), text.substr(0, 1000));
       } else if (type == "name" && id == pad_owner_) {
         std::string name = util::JStr(msg, "name");
         input_.SetNetPadName(name.size() > 48 ? name.substr(0, 48) : name);
@@ -640,6 +672,7 @@ class ChiakiInstance : public pp::Instance, public Platform {
   bool controller_dirty_;  // son durum cekirdege iletilemedi
   std::map<int, PadClient> pads_;  // acik kol baglantilari (ana is parcacigi)
   int pad_owner_;                  // girdisi gecerli sayilan baglanti (0 = yok)
+  unsigned keyboard_seen_;
   bool sps_override_;              // tanilama: SPS yamasi /api/debug ile elle verildi
   bool skip_override_;             // tanilama: bos kare ekleme /api/debug ile elle verildi
   std::string shot_blob_;          // tanilama: indirilmekte olan kare

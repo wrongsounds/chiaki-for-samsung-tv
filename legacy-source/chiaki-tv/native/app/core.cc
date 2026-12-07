@@ -1,5 +1,11 @@
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <chiaki/sock.h>
+#include <chiaki/stoppipe.h>
 #include "core.h"
 
+#include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -103,6 +109,14 @@ Core::Core(Platform* platform)
       frames_lost_(0),
       rtt_ms_(0),
       net_stats_ms_(0),
+      phone_keyboard_(false),
+      keyboard_open_(false),
+      keyboard_serial_(0),
+      net_run_(0),
+      net_sent_(0),
+      net_standby_(false),
+      net_ps4_(false),
+      net_connecting_(false),
       session_active_(false),
       stop_requested_(false),
       pending_hs_(NULL),
@@ -225,6 +239,7 @@ void Core::Init(const std::string& local_ip, int setup_port, const std::string& 
       refresh_ = util::JStr(cfg, "refresh");
       expiry_ = util::JInt(cfg, "expiry", 0);
       account_id_b64_ = util::JStr(cfg, "accountId");
+      online_id_ = util::JStr(cfg, "onlineId");
       client_duid_ = util::JStr(cfg, "clientDuid");
       last_duid_ = util::JStr(cfg, "lastDuid");
       resolution_ = static_cast<int>(util::JInt(cfg, "resolution", 720));
@@ -313,6 +328,7 @@ std::string Core::StateJson(bool for_tv) {
   util::JAdd(root, "lastDuid", last_duid_);
   util::JAdd(root, "lang", lang_);
   util::JAdd(root, "gamepad", gamepad_);
+  if (for_tv) util::JAdd(root, "user", online_id_);
   json_object* paired = json_object_new_array();
   for (size_t i = 0; i < paired_.size(); i++)
     json_object_array_add(paired, json_object_new_string(paired_[i].duid.c_str()));
@@ -334,6 +350,12 @@ std::string Core::StateJson(bool for_tv) {
     std::map<std::string, int64_t>::const_iterator wake = waking_.find(seen->first);
     bool waking = wake != waking_.end() && util::NowMs() < wake->second && seen->second != "ready";
     util::JAdd(item, "state", waking ? "waking" : seen->second.c_str());
+  }
+  for (size_t i = 0; for_tv && i < static_cast<size_t>(json_object_array_length(list)); i++) {
+    json_object* item = json_object_array_get_idx(list, i);
+    std::string duid = util::JStr(item, "duid");
+    for (size_t j = 0; j < paired_.size(); j++)
+      if (paired_[j].duid == duid) util::JAdd(item, "host", paired_[j].host);
   }
   json_object_object_add(root, "consoles", list);
   json_object* settings = json_object_new_object();
@@ -365,6 +387,7 @@ void Core::Persist() {
     util::JAdd(root, "refresh", refresh_);
     util::JAddInt(root, "expiry", expiry_);
     util::JAdd(root, "accountId", account_id_b64_);
+    util::JAdd(root, "onlineId", online_id_);
     util::JAdd(root, "clientDuid", client_duid_);
     util::JAdd(root, "lastDuid", last_duid_);
     util::JAddInt(root, "resolution", resolution_);
@@ -493,9 +516,9 @@ void Core::PsnFinish(const std::string& redirect_or_code) {
 void Core::DoPsnFinish(std::string input) {
   BeginJob(L("PSN oturumu açılıyor"));
   psn::Tokens tokens;
-  std::string error, account;
+  std::string error, account, online_id;
   if (!psn::ExchangeCode(psn::ExtractCode(input), &tokens, &error) ||
-      !psn::AccountId(tokens.access, &account, &error)) {
+      !psn::AccountId(tokens.access, &account, &error, &online_id)) {
     EndJob(error);
     return;
   }
@@ -505,6 +528,7 @@ void Core::DoPsnFinish(std::string input) {
     if (!tokens.refresh.empty()) refresh_ = tokens.refresh;
     expiry_ = tokens.expiry;
     account_id_b64_ = account;
+    online_id_ = online_id;
   }
   Persist();
   ListConsoles(&error);
@@ -553,9 +577,19 @@ void Core::DoRefreshConsoles() {
 void Core::ListConsoles(std::string* error) {
   std::string access;
   if (!EnsureToken(error)) return;
+  bool need_name;
   {
     Lock l(&mu_);
     access = access_;
+    need_name = online_id_.empty();
+  }
+  // Sessions started before the name was kept: ask once. Not having it is not an error.
+  if (need_name) {
+    std::string account, online_id, ignored;
+    if (psn::AccountId(access, &account, &ignored, &online_id)) {
+      Lock l(&mu_);
+      online_id_ = online_id;
+    }
   }
   ChiakiHolepunchDeviceInfo* devices = NULL;
   size_t count = 0;
@@ -593,6 +627,7 @@ void Core::Logout() {
       access_.clear();
       refresh_.clear();
       account_id_b64_.clear();
+      online_id_.clear();
       expiry_ = 0;
       consoles_.clear();
       paired_.clear();
@@ -682,6 +717,20 @@ bool Core::FindPaired(const std::string& duid, Paired* out) {
       return true;
     }
   return false;
+}
+
+void Core::SetAccountId(const std::string& account_b64) {
+  uint8_t account[CHIAKI_PSN_ACCOUNT_ID_SIZE];
+  size_t account_size = sizeof(account);
+  if (chiaki_base64_decode(account_b64.c_str(), account_b64.size(), account, &account_size) != CHIAKI_ERR_SUCCESS ||
+      account_size != CHIAKI_PSN_ACCOUNT_ID_SIZE)
+    return;
+  {
+    Lock l(&mu_);
+    if (!booted_ || !refresh_.empty()) return;  // a PSN session already has its own
+    account_id_b64_ = account_b64;
+  }
+  Persist();
 }
 
 void Core::PairConsole(const std::string& duid, const std::string& pin) {
@@ -803,6 +852,92 @@ static bool WakeCredential(const std::string& regist_key, uint64_t* credential) 
   std::string text(key.begin(), key.end());
   *credential = strtoull(text.c_str(), NULL, 16);
   return true;
+}
+
+// 50 probes to one console: how many fail and how much the time varies. A discovery query
+// first tells whether it is on. If so, the probes are plain connections to the Remote Play port,
+// answered at a steady pace. In rest mode that port is closed and discovery queries are used;
+// their answers come unevenly, so only the lost ones mean something.
+// One probe per job, so a connection or a wake-up is never kept waiting.
+static bool ProbeConnect(const std::string& ip) {
+  struct sockaddr_in addr;
+  memset(&addr, 0, sizeof(addr));
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons(9295);
+  addr.sin_addr.s_addr = inet_addr(ip.c_str());
+  ChiakiStopPipe stop_pipe;
+  if (chiaki_stop_pipe_init(&stop_pipe) != CHIAKI_ERR_SUCCESS) return false;
+  int sock = socket(AF_INET, SOCK_STREAM, 0);
+  bool ok = sock >= 0 && chiaki_socket_set_nonblock(sock, true) == CHIAKI_ERR_SUCCESS &&
+            chiaki_stop_pipe_connect(&stop_pipe, sock, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr), 500) == CHIAKI_ERR_SUCCESS;
+  if (sock >= 0) CHIAKI_SOCKET_CLOSE(sock);
+  chiaki_stop_pipe_fini(&stop_pipe);
+  return ok;
+}
+
+void Core::NetTest(const std::string& duid) {
+  int run;
+  {
+    Lock l(&mu_);
+    run = ++net_run_;
+  }
+  if (duid.empty()) return;
+  std::string id = duid;
+  Enqueue([this, id, run]() {
+    net_host_.clear();
+    {
+      Lock l(&mu_);
+      for (size_t i = 0; i < paired_.size(); i++)
+        if (paired_[i].duid == id) {
+          net_host_ = paired_[i].host;
+          net_ps4_ = paired_[i].ps4;
+        }
+    }
+    net_sent_ = 0;
+    net_standby_ = false;
+    net_connecting_ = false;
+    net_times_.clear();
+    StepNetTest(run);
+  });
+}
+
+void Core::StepNetTest(int run) {
+  {
+    Lock l(&mu_);
+    if (run != net_run_ || connecting_ || streaming_) return;
+  }
+  const int kTotal = 50;
+  if (!net_host_.empty()) {
+    int64_t start = util::NowMs();
+    lan::Host host;
+    bool found = net_connecting_ ? ProbeConnect(net_host_) : lan::Query(net_host_, net_ps4_, 500, &host);
+    int took = static_cast<int>(util::NowMs() - start);
+    net_sent_++;
+    if (found) {
+      net_times_.push_back(took);
+      if (!net_connecting_) net_standby_ = host.standby;
+    }
+    if (found && !net_connecting_ && !net_standby_) {  // it is on: start over, timing connections
+      net_connecting_ = true;
+      net_sent_ = 0;
+      net_times_.clear();
+      Enqueue([this, run]() { StepNetTest(run); });
+      return;
+    }
+    if (net_sent_ < kTotal && !(net_sent_ == 10 && net_times_.empty())) {
+      if (net_sent_ % 5 == 0)
+        platform_->PostEvent("{\"ev\":\"nettest\",\"done\":false,\"percent\":" + util::Num(net_sent_ * 100 / kTotal) + "}");
+      if (took < 200) usleep((200 - took) * 1000);
+      Enqueue([this, run]() { StepNetTest(run); });
+      return;
+    }
+  }
+  std::sort(net_times_.begin(), net_times_.end());
+  int n = static_cast<int>(net_times_.size());
+  int spread = n ? net_times_[(n - 1) * 9 / 10] - net_times_[(n - 1) / 10] : 0;
+  platform_->PostEvent("{\"ev\":\"nettest\",\"done\":true,\"sent\":" + util::Num(net_sent_) + ",\"replies\":" + util::Num(n) +
+                       ",\"spread\":" + util::Num(spread) + ",\"standby\":" + (net_standby_ ? "true" : "false") +
+                       ",\"paired\":" + (net_host_.empty() ? "false" : "true") + "}");
 }
 
 void Core::ProbeConsoles() {
@@ -1049,7 +1184,11 @@ void Core::DoConnect(std::string duid) {
   info.video_profile.codec = CHIAKI_CODEC_H264;  // TV'nin Pepper cozucusu yalnizca H.264 sunuyor
   if (bitrate > 0) info.video_profile.bitrate = static_cast<unsigned int>(bitrate);
   info.video_profile_auto_downgrade = true;
-  info.enable_keyboard = false;
+  {
+    Lock l(&mu_);
+    info.enable_keyboard = phone_keyboard_;
+    SetKeyboardLocked(false, NULL);
+  }
   info.enable_dualsense = false;
   info.auto_regist = false;
   info.holepunch_session = hs;
@@ -1164,6 +1303,39 @@ void Core::SetPin(const std::string& pin) {
       chiaki_session_set_login_pin(&session_, reinterpret_cast<const uint8_t*>(value.data()), value.size());
     }
     Notify();
+  });
+}
+
+void Core::EnablePhoneKeyboard() {
+  Lock l(&mu_);
+  phone_keyboard_ = true;
+}
+
+void Core::SetKeyboardLocked(bool open, const char* text) {
+  if (!open && !keyboard_open_) return;
+  keyboard_open_ = open;
+  keyboard_text_ = open && text ? std::string(text).substr(0, 1000) : std::string();
+  keyboard_serial_++;
+}
+
+unsigned Core::KeyboardState(bool* open, std::string* text) {
+  Lock l(&mu_);
+  *open = keyboard_open_;
+  *text = keyboard_text_;
+  return keyboard_serial_;
+}
+
+void Core::KeyboardInput(char what, const std::string& text) {
+  Enqueue([this, what, text]() {
+    Lock s(&session_mu_);
+    {
+      Lock l(&mu_);
+      if (!session_active_ || !streaming_) return;
+      if (what != 't') SetKeyboardLocked(false, NULL);
+    }
+    if (what == 't' || what == 'a') chiaki_session_keyboard_set_text(&session_, text.c_str());
+    if (what == 'a') chiaki_session_keyboard_accept(&session_);
+    else if (what == 'r') chiaki_session_keyboard_reject(&session_);
   });
 }
 
@@ -1297,6 +1469,16 @@ void Core::EventCb(ChiakiEvent* event, void* user) {
       self->Notify();
       break;
     }
+    case CHIAKI_EVENT_KEYBOARD_OPEN: {
+      Lock l(&self->mu_);
+      self->SetKeyboardLocked(true, event->keyboard.text_str);
+      break;
+    }
+    case CHIAKI_EVENT_KEYBOARD_REMOTE_CLOSE: {
+      Lock l(&self->mu_);
+      self->SetKeyboardLocked(false, NULL);
+      break;
+    }
     case CHIAKI_EVENT_HOLEPUNCH: {
       {
         Lock l(&self->mu_);
@@ -1315,6 +1497,7 @@ void Core::EventCb(ChiakiEvent* event, void* user) {
         self->streaming_ = false;
         self->connecting_ = true;
         self->need_pin_ = false;
+        self->SetKeyboardLocked(false, NULL);
         self->message_ = L("Bağlantı kapatılıyor");
       }
       self->Notify();

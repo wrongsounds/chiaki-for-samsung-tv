@@ -403,6 +403,14 @@ html.no-flex-gap .hud-actions > *:not(:last-child) { margin-right: 18px; }
   background: #fff; color: #0a0f1c; font-size: 28px; font-weight: 500;
 }
 
+/* ======== Optional network test (Settings) ======== */
+.ps5-net .ps5-seg button { min-width: 200px; color: #fff; }
+.ps5-net .ps5-seg button.hidden { display: none; }
+.ps5-net-dot { display: inline-block; width: 18px; height: 18px; margin-right: 10px; border-radius: 50%; vertical-align: -2px; }
+.ps5-net-dot.good { background: #35c78f; }
+.ps5-net-dot.fair { background: #f59e0b; }
+.ps5-net-dot.weak { background: #ef4444; }
+
 /* ======== In game: no layers or animations over the video ======== */
 #screen-stream, #screen-stream.active, body.perf-ui #screen-stream.active {
   animation: none !important; transform: none !important; opacity: 1 !important;

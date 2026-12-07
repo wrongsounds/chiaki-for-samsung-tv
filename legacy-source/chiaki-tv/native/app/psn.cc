@@ -171,7 +171,8 @@ bool Refresh(const std::string& refresh_token, Tokens* out, std::string* error) 
       out, error);
 }
 
-bool AccountId(const std::string& access_token, std::string* account_id_b64, std::string* error) {
+bool AccountId(const std::string& access_token, std::string* account_id_b64, std::string* error,
+               std::string* online_id) {
   Response res = Request(std::string(kTokenUrl) + "/" + access_token, std::string());
   if (!res.error.empty()) {
     *error = res.error;
@@ -179,6 +180,7 @@ bool AccountId(const std::string& access_token, std::string* account_id_b64, std
   }
   json_object* obj = json_tokener_parse(res.body.c_str());
   std::string user_id = util::JStr(obj, "user_id");
+  if (online_id) *online_id = util::JStr(obj, "online_id");
   if (obj) json_object_put(obj);
   if (res.status < 200 || res.status >= 300 || user_id.empty()) {
     *error = L("PSN hesap kimliği alınamadı (HTTP ") + util::Num(res.status) + ").";

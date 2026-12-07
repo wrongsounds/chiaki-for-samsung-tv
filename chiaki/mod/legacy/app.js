@@ -5,6 +5,7 @@
   'use strict';
   var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 10009, RED: 403, GREEN: 404, YELLOW: 405,
               BLUE: 406, INFO: 457, EXIT: 10182 };
+  var IME_DONE = 65376, IME_CANCEL = 65385;   // keys of the TV on-screen keyboard
   var STREAM_KEYS = {};
   STREAM_KEYS[KEY.LEFT] = 'left'; STREAM_KEYS[KEY.UP] = 'up'; STREAM_KEYS[KEY.RIGHT] = 'right';
   STREAM_KEYS[KEY.DOWN] = 'down'; STREAM_KEYS[KEY.OK] = 'ok'; STREAM_KEYS[KEY.RED] = 'red';
@@ -61,7 +62,7 @@
       bt_help: 'To connect the controller: Settings > General > External Device Manager > Bluetooth Device List. Put the controller in pairing mode (PS + Share).',
       add_title: 'Your consoles come from your PSN account', add_desc: 'Sign in and they show up by themselves.',
       wake: 'Wake', wake_console: 'Wake console', pres_ready: 'Ready', pres_standby: 'Rest mode', pres_waking: 'Waking', pres_offline: 'Offline', remove: 'Remove', remove_confirm: 'Remove?',
-      ps4_pair: 'Pair a PS4', ps4_desc: 'A PS4 works on your home network only. On the PS4: Settings > Remote Play Connection Settings > Add Device.',
+      ps4_pair: 'Pair a PS4', ps4_manual: 'Pair a PS4 without PSN', acct_title: 'Account ID', acct_sub: 'The Account ID of your PS4 account (12 characters, ends in =). It is not the user name.', acct_bad: 'That Account ID is not valid.', acct_next: 'Continue', ps4_desc: 'A PS4 works on your home network only. On the PS4: Settings > Remote Play Connection Settings > Add Device.',
       direct_title: 'Direct connection at home', direct_desc: 'Pair once to connect much faster. On the PS5: Settings > System > Remote Play > Link Device.',
       direct_on: 'Paired', direct_off: 'Not paired', direct_pair: 'Pair with code', direct_unpair: 'Remove pairing', rp_direct: 'Direct connection at home',
       code_title: 'Pairing code', code_sub: 'Type the 8 digits shown on the PS5.', code_sub_ps4: 'Type the 8 digits shown on the PS4.', code_hint: 'You can also use the remote\'s number keys.',
@@ -112,6 +113,24 @@
       hud_exit: 'Hold Back to exit',
       tip_pre: 'Press',
       tip_post: 'to open the stream menu',
+      opt_net: 'Network test',
+      net_help: 'Optional. Checks the connection to your console and suggests a quality.',
+      net_run: 'Measuring…',
+      net_max: 'Good network: steady, nothing lost. Max quality should work.',
+      net_bal: 'Fair network: some ups and downs. Balanced should work.',
+      net_fast: 'Weak network: data is lost or it stutters. Fast will work better.',
+      net_none: 'The console does not answer. Turn it on or put it in rest mode.',
+      net_unpaired: 'Pair a console first.',
+      net_done: 'Done. Press Save to apply it.',
+      net_restLost: 'Some data is lost. Balanced should work.',
+      net_restok: 'Nothing is lost. To suggest a quality, turn the console on and test again.',
+      net_go: 'Test', net_stop: 'Cancel', net_use: 'Use it', net_again: 'Again',
+      warn_lost: 'Weak connection: data is being lost. Try a cable or move the router closer.',
+      warn_slow: 'Weak connection: the picture stutters. Try a cable or move the router closer.',
+      warn_lower: 'Weak connection: the picture stutters. Switch to',
+      warn_post: 'in Settings.',
+      type_phone: 'Type on your phone',
+      type_open: 'Open the phone controller to type',
       menu_connected: 'Connected to {0}',
       menu_low: 'low latency',
       st_decoded: 'decoded fps',
@@ -156,7 +175,7 @@
       bt_help: 'Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).',
       add_title: 'Tus consolas salen de tu cuenta PSN', add_desc: 'Inicia sesión y aparecerán solas.',
       wake: 'Despertar', wake_console: 'Despertar consola', pres_ready: 'Encendida', pres_standby: 'En reposo', pres_waking: 'Despertando', pres_offline: 'Sin conexión', remove: 'Quitar', remove_confirm: '¿Borrar?',
-      ps4_pair: 'Vincular PS4', ps4_desc: 'La PS4 funciona solo en la red de casa. En la PS4: Ajustes > Ajustes de conexión de uso a distancia > Añadir dispositivo.',
+      ps4_pair: 'Vincular PS4', ps4_manual: 'Vincular PS4 sin PSN', acct_title: 'Identificador de la cuenta', acct_sub: 'El Account ID de la cuenta de tu PS4 (12 caracteres, acaba en =). No es el nombre de usuario.', acct_bad: 'Ese identificador no es válido.', acct_next: 'Continuar', ps4_desc: 'La PS4 funciona solo en la red de casa. En la PS4: Ajustes > Ajustes de conexión de uso a distancia > Añadir dispositivo.',
       direct_title: 'Conexión directa en casa', direct_desc: 'Vincula una vez y conectará mucho antes. En la PS5: Ajustes > Sistema > Uso a distancia > Vincular dispositivo.',
       direct_on: 'Vinculada', direct_off: 'Sin vincular', direct_pair: 'Vincular con código', direct_unpair: 'Quitar vinculación', rp_direct: 'Conexión directa en casa',
       code_title: 'Código de vinculación', code_sub: 'Escribe las 8 cifras que muestra la PS5.', code_sub_ps4: 'Escribe las 8 cifras que muestra la PS4.', code_hint: 'También puedes usar los números del mando.',
@@ -207,6 +226,24 @@
       hud_exit: 'Mantén Atrás para salir',
       tip_pre: 'Pulsa',
       tip_post: 'para abrir el menú de la partida',
+      opt_net: 'Prueba de red',
+      net_help: 'Opcional. Comprueba la conexión con tu consola y te recomienda una calidad.',
+      net_run: 'Midiendo…',
+      net_max: 'Red buena: estable y sin pérdidas. Te va bien Máxima calidad.',
+      net_bal: 'Red normal: algún altibajo. Te va bien Equilibrado.',
+      net_fast: 'Red débil: se pierden datos o va a tirones. Te va mejor Rápido.',
+      net_none: 'La consola no responde. Enciéndela o ponla en reposo.',
+      net_unpaired: 'Vincula antes una consola.',
+      net_done: 'Hecho. Pulsa Guardar para aplicarlo.',
+      net_restLost: 'Se pierde algún dato. Te va bien Equilibrado.',
+      net_restok: 'No se pierde nada. Para recomendarte calidad, enciende la consola y repite.',
+      net_go: 'Probar', net_stop: 'Cancelar', net_use: 'Usar', net_again: 'Repetir',
+      warn_lost: 'Conexión débil: se pierden datos. Prueba con cable o acerca el router.',
+      warn_slow: 'Conexión débil: la imagen va a tirones. Prueba con cable o acerca el router.',
+      warn_lower: 'Conexión débil: la imagen va a tirones. Baja a',
+      warn_post: 'en Ajustes.',
+      type_phone: 'Escribe en el móvil',
+      type_open: 'Abre el mando en el móvil para escribir',
       menu_connected: 'Conectado a {0}',
       menu_low: 'baja latencia',
       st_decoded: 'fps decodificados',
@@ -419,8 +456,79 @@
     return list;
   }
 
+  // ---- optional network test -------------------------------------------------
+  var net = { step: 'idle', advice: '', pick: 0, percent: 0 };
+  function drawNet() {
+    var text = { idle: 'net_help', run: 'net_run', done: 'net_' + net.advice, none: 'net_none', unpaired: 'net_unpaired', applied: 'net_done', restok: 'net_restok' }[net.step];
+    if (net.step === 'done' && net.rest) { text = 'net_restLost'; }
+    var buttons = net.step === 'run' ? ['net_stop'] : (net.step === 'done' ? ['net_use', 'net_again'] : ['net_go']);
+    var colour = net.step === 'done' ? { max: 'good', bal: 'fair', fast: 'weak' }[net.advice]
+      : ({ none: 'weak', unpaired: 'weak', applied: 'good', restok: 'good' }[net.step] || '');
+    $('net-text').textContent = t(text) + (net.step === 'run' && net.percent ? ' ' + net.percent + ' %' : '');
+    $('net-dot').className = 'net-dot ' + (colour || 'hidden');
+    drawSeg('seg-net', buttons, buttons[net.step === 'done' ? net.pick : 0], t);
+  }
+  function netReset() {
+    if (net.step === 'run') { post({ cmd: 'nettest', duid: '' }); }
+    net = { step: 'idle', advice: '', pick: 0, percent: 0 };
+  }
+  function netPress() {
+    var duid, i;
+    if (net.step === 'run') { netReset(); }
+    else if (net.step === 'done' && net.pick === 0) {
+      for (i = 0; i < PRESETS.length; i++) {
+        if (PRESETS[i].id === net.advice) { draft.resolution = PRESETS[i].resolution; draft.fps = PRESETS[i].fps; draft.bitrate = PRESETS[i].bitrate; }
+      }
+      net.step = 'applied';
+    } else {
+      duid = draft.target !== 'all' ? draft.target : ((S && (isPaired(S.lastDuid) ? S.lastDuid : (S.paired || [])[0])) || '');
+      net = { step: duid ? 'run' : 'unpaired', advice: '', pick: 0, percent: 0 };
+      if (duid) { post({ cmd: 'nettest', duid: duid }); }
+    }
+    drawSettings();
+  }
+  function netEvent(m) {
+    var lost;
+    if (net.step !== 'run') { return; }
+    if (!m.done) { net.percent = m.percent; }
+    else if (!m.replies) { net.step = m.paired ? 'none' : 'unpaired'; }
+    else {
+      lost = 1 - m.replies / m.sent;
+      // In rest mode the console answers at an uneven pace, so only losses count.
+      if (m.standby && lost === 0) { net.step = 'restok'; }
+      else {
+        net.step = 'done';
+        net.rest = m.standby && lost <= 0.04;
+        net.advice = m.standby ? (net.rest ? 'bal' : 'fast')
+          : (lost === 0 && m.spread <= 15 ? 'max' : (lost <= 0.04 && m.spread <= 40 ? 'bal' : 'fast'));
+      }
+    }
+    if (panel === 'settings') { drawNet(); }
+  }
+
+  // ---- "weak connection" notice ----------------------------------------------
+  var health = { since: 0, bad: 0, losing: 0, warned: false, timer: 0 };
+  function hideWarn() { clearTimeout(health.timer); $('netwarn').className = ''; }
+  function watchHealth(m) {
+    var s = (S && S.settings) || {}, losing = m.lost >= 3, lower, key;
+    if (!streaming || health.warned || Date.now() - health.since < 8000) { return; }
+    health.bad = losing || m.fps < (s.fps || 60) * 0.8 ? health.bad + 1 : Math.max(0, health.bad - 1);
+    health.losing = health.bad ? health.losing + (losing ? 1 : 0) : 0;
+    if (health.bad < 6 || menuOpen) { return; }
+    health.warned = true;
+    lower = s.resolution === 1080 ? 'preset_bal' : (s.resolution === 720 ? 'preset_fast' : '');
+    key = health.losing >= 3 ? 'warn_lost' : (lower ? 'warn_lower' : 'warn_slow');
+    $('netwarn-text').textContent = t(key);
+    $('netwarn-preset').textContent = key === 'warn_lower' ? t(lower) : '';
+    $('netwarn-post').textContent = key === 'warn_lower' ? t('warn_post') : '';
+    $('tip').className = '';
+    $('netwarn').className = 'show';
+    health.timer = setTimeout(hideWarn, 9000);
+  }
+
   function drawSettings() {
     var s = draft || currentSettings();
+    drawNet();
     drawFor(s);
     drawSeg('seg-lang', LANGS, s.lang, function (v) { return LANG_NAMES[v]; });
     drawSeg('seg-preset', ['fast', 'bal', 'max'], presetOf(s), function (v) { return t('preset_' + v); });
@@ -495,6 +603,16 @@
     handleEvent(m);
   }
 
+  var typeTimer = 0;
+  function typeTip(open, phone) {
+    clearTimeout(typeTimer);
+    $('typetip').className = open ? 'show' : '';
+    if (!open) { return; }
+    $('tip').className = '';
+    $('typetip-text').textContent = t(phone ? 'type_phone' : 'type_open');
+    typeTimer = setTimeout(function () { $('typetip').className = ''; }, 6000);
+  }
+
   function handleEvent(m) {
     if (m.ev === 'ready') {
       gotReady = true;
@@ -511,6 +629,11 @@
       $('hud-fps').textContent = m.fps + ' fps';
       lastStats = m;
       if (menuOpen) { drawMenu(); }
+      watchHealth(m);
+    } else if (m.ev === 'nettest') {
+      netEvent(m);
+    } else if (m.ev === 'keyboard') {   // the console wants text: it is typed on the phone
+      typeTip(m.open, m.phone);
     } else if (m.ev === 'menu') {       // L1 + R1 + L3 + R3 ya da kol sayfasindaki Menu dugmesi
       if (streaming && !exitOpen && !(S && S.needPin)) { setMenu(!menuOpen); }
     } else if (m.ev === 'nav') {        // menu acikken kol tuslari
@@ -589,6 +712,7 @@
     setT($('add-title'), c ? 'direct_title' : 'add_title');
     setT($('add-desc'), c ? (c.ps4 ? 'ps4_desc' : 'direct_desc') : 'add_desc');
     show($('btn-add-ps4'), !!S.loggedIn);
+    show($('btn-add-manual'), !S.loggedIn);
     $('add-state').textContent = c ? (c.name || 'PS5') + ' · ' + t(paired ? 'direct_on' : 'direct_off') : t(S.loggedIn ? 'psn_on' : 'psn_off');
     $('btn-add-go').textContent = t(S.loggedIn ? 'add_refresh' : 'add_login');
     setClass($('btn-add-go'), 'primary', !c);
@@ -597,6 +721,40 @@
     setClass($('btn-add-pair'), 'primary', !paired);
     $('add-msg').textContent = S.phase === 'busy' ? engineText(S.message) + '…' : engineText(S.error);
     show($('add-msg'), S.phase === 'busy' || !!S.error);
+  }
+
+  // Pairing a PS4 without a PSN session: the Account ID is typed with the TV keyboard, then the console code.
+  var acctOpen = false, acctValue = '', manualBefore = null;
+  function openAccount() {
+    acctOpen = true;
+    show($('acct-error'), false);
+    show($('acct'), true);
+    $('acct-input').value = acctValue;
+    $('acct-input').focus();
+  }
+  function closeAccount() {
+    acctValue = $('acct-input').value;
+    acctOpen = false;
+    $('acct-input').blur();
+    show($('acct'), false);
+  }
+  function submitAccount() {
+    var id = $('acct-input').value.replace(/\s+/g, '');
+    if (id.length === 11) { id += '='; }
+    if (!/^[A-Za-z0-9+\/]{11}=$/.test(id)) {
+      show($('acct-error'), true);
+      $('acct-input').blur(); $('acct-input').focus();   // brings the TV keyboard back
+      return;
+    }
+    closeAccount();
+    post({ cmd: 'account', id: id });
+    manualBefore = (S.paired || []).length;
+    openCode('ps4');
+  }
+  function accountKey(e) {
+    var k = e.keyCode;
+    if (k === KEY.OK || k === IME_DONE) { e.preventDefault(); submitAccount(); }
+    else if (k === KEY.BACK || k === IME_CANCEL) { e.preventDefault(); closeAccount(); }
   }
 
   function openCode(duid) {
@@ -670,8 +828,8 @@
   }
 
   function buildConsoles() {
-    var box = $('consoles'), list = S.consoles || [], i, j, c, el, badge, text, name, sub, sep, tag, go, paired;
-    var key = JSON.stringify([list, S.paired]), prev = focusables[focusIndex], prevCard, prevAct, n;
+    var box = $('consoles'), list = S.consoles || [], i, j, c, el, badge, text, name, sub, sep, tag, go, paired, line;
+    var key = JSON.stringify([list, S.paired, S.user]), prev = focusables[focusIndex], prevCard, prevAct, n;
     if (key === consolesKey) { return; }
     consolesKey = key;
     removeArmed = null;
@@ -694,7 +852,11 @@
         sub.appendChild(presence(c.state)); sub.appendChild(sep);
       }
       sub.appendChild(tag);
-      text.appendChild(name); text.appendChild(sub);
+      // Name, address, PSN user and status: the same lines as on newer TVs.
+      text.appendChild(name);
+      if (c.host) { line = document.createElement('div'); line.className = 'console-addr'; line.textContent = c.host; text.appendChild(line); }
+      if (S.user) { line = document.createElement('div'); line.className = 'console-user'; line.textContent = S.user; text.appendChild(line); }
+      text.appendChild(sub);
       el.appendChild(badge); el.appendChild(text);
       // Same order as on newer TVs: Connect, Wake, Remove.
       go = cardButton('go', c.duid, 'connect_go');
@@ -773,6 +935,8 @@
     if (on) { hud(7000); } else { clearTimeout(hudTimer); $('hud').className = ''; }
     // Baglaninca kisayolu ogret (chiaki-ng'deki gibi); yayin bitince menu ve bildirim kapanir.
     clearTimeout(tipTimer);
+    hideWarn();
+    health.since = Date.now(); health.bad = 0; health.losing = 0; health.warned = false;
     lastStats = null;
     if (on) {
       $('tip').className = 'show';
@@ -815,6 +979,7 @@
     menuFocus = 0;
     if (open) {
       releaseHeld();
+      hideWarn();
       clearTimeout(tipTimer);
       $('tip').className = '';
       drawMenu();
@@ -868,10 +1033,11 @@
     }
     if ((panel === 'settings' && tab === 'psn') || panel === 'add') { refocus(); }
 
+    if (manualBefore !== null && panel === 'add' && (S.paired || []).length > manualBefore) { manualBefore = null; closePanel(); }
     if (!panel) { buildConsoles(); }
-    if (!S.loggedIn) {
+    if (!S.loggedIn && !S.consoles.length) {
       empty = t('empty_login');
-    } else if (!S.consoles.length) {
+    } else if (S.loggedIn && !S.consoles.length) {
       empty = busy ? (engineText(S.message) + '…')
                    : t('empty_none');
     }
@@ -960,6 +1126,7 @@
       p = qualityFor(s.target);
       s.resolution = p.resolution; s.fps = p.fps; s.bitrate = p.bitrate; s.lowLatency = p.lowLatency;
     }
+    else if (el.id === 'opt-net') { if (net.step === 'done') { net.pick = 1 - net.pick; } }
     else if (el.id === 'opt-preset') {
       i = ['fast', 'bal', 'max'].indexOf(presetOf(s));
       p = PRESETS[i < 0 ? 1 : (i + dir + PRESETS.length) % PRESETS.length];
@@ -984,9 +1151,9 @@
   function panelItems() {
     var ids;
     if (panel === 'pad') { return byIds(['btn-pad-back', 'btn-pad-bt']); }
-    if (panel === 'add') { return byIds((S && S.loggedIn && targetConsole() ? ['btn-add-pair'] : []).concat(S && S.loggedIn ? ['btn-add-ps4'] : [], ['btn-add-go', 'btn-add-cancel'])); }
+    if (panel === 'add') { return byIds((S && S.loggedIn && targetConsole() ? ['btn-add-pair'] : []).concat(S && S.loggedIn ? ['btn-add-ps4'] : [], ['btn-add-go'], S && !S.loggedIn ? ['btn-add-manual'] : [], ['btn-add-cancel'])); }
     ids = ['tab-video', 'tab-psn', 'tab-maint'];
-    if (tab === 'video') { ids = ids.concat(['opt-lang'], S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat', 'btn-save']); }
+    if (tab === 'video') { ids = ids.concat(['opt-lang'], S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-net', 'opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat', 'btn-save']); }
     else if (tab === 'psn') { if (S && S.loggedIn) { ids.push('btn-logout'); } }
     else { ids = ids.concat(['btn-report', 'btn-wipe']); }
     return byIds(ids.concat(['btn-cancel']));
@@ -1019,6 +1186,7 @@
     for (k in PAGE_IDS) { if (PAGE_IDS.hasOwnProperty(k)) { show($(PAGE_IDS[k]), k === name); } }
     show($('pad-help'), false);
     if (name === 'settings') {
+      netReset();
       draft = qualityFor('all');
       draft.lang = lang;
       draft.target = 'all';
@@ -1029,6 +1197,7 @@
   }
   function closePanel() {
     var saved = panelSaved, k;
+    netReset();
     panel = null;
     draft = null;
     for (k in PAGE_IDS) { if (PAGE_IDS.hasOwnProperty(k)) { show($(PAGE_IDS[k]), false); } }
@@ -1077,11 +1246,15 @@
     else if (id === 'btn-add-ps4') {
       if (S.phase === 'idle') { openCode('ps4'); }
     }
+    else if (id === 'btn-add-manual') {
+      if (S.phase === 'idle') { openAccount(); }
+    }
     else if (id === 'btn-add-pair') {
       var c = targetConsole();
       if (!c || S.phase !== 'idle') { return; }
       if (isPaired(c.duid)) { post({ cmd: 'unpair', duid: c.duid }); } else { openCode(c.duid); }
     }
+    else if (id === 'opt-net') { netPress(); }
     else if (id.indexOf('opt-') === 0) { changeSetting(el, 1); }
     else if (el.getAttribute('data-act') === 'wake') { wakeSelected(el.getAttribute('data-card')); }
     else if (el.getAttribute('data-act') === 'del') { removeConsole(el); }
@@ -1171,6 +1344,7 @@
       return;
     }
     if (!S) { if (k === KEY.BACK) { exitApp(); } return; }
+    if (acctOpen) { accountKey(e); return; }
     if (S.needPin || pairing) { pinKey(k); return; }
     if (streaming && ignoreUntilUp[k] && !menuOpen) { return; }
     if (streaming && menuOpen && repeat && (k === KEY.OK || k === KEY.BACK || k === KEY.INFO)) { return; }
