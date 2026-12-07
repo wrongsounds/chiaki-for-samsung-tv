@@ -232,3 +232,12 @@ body {
 /* Account ID typed by hand */
 .acct-input { width: 640px; margin: 28px auto 8px; display: block; padding: 18px 24px; font-size: 44px; letter-spacing: 2px; text-align: center; color: #fff; background: rgba(255,255,255,.08); border: 3px solid #fff; border-radius: 14px; outline: none; }
 .card-sub.acct-error { color: #ffb4a8; }
+
+.ptext p.ps4-note { color: #f2c94c; }
+.ptext p.ps4-note.hidden { display: none; }
+
+/* Connect on start */
+#autotip { position: absolute; left: 50%; bottom: 150px; width: 1000px; margin-left: -500px; padding: 22px 0; text-align: center; font-size: 30px; color: #fff; background: rgba(12,20,40,.96); border: 2px solid rgba(255,255,255,.25); border-radius: 999px; z-index: 40; }
+
+/* The video rows slide when they do not all fit above the buttons. */
+#page-video { position: relative; max-height: 646px; overflow: hidden; margin: 0 -26px; padding: 0 26px 6px; }

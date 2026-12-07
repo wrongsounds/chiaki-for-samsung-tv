@@ -212,6 +212,7 @@ class ChiakiInstance : public pp::Instance, public Platform {
                          static_cast<int>(util::JInt(msg, "bitrate")));
       if (json_object_object_get_ex(msg, "lang", NULL)) core_->SetLang(util::JStr(msg, "lang"));
       if (json_object_object_get_ex(msg, "lowLatency", NULL)) core_->SetLowLatency(util::JBool(msg, "lowLatency"));
+      if (json_object_object_get_ex(msg, "exact", NULL)) core_->SetExactQuality(util::JBool(msg, "exact"));
     } else if (cmd == "menu") {  // arayuz menuyu acti/kapatti: kol girdisini menuye ya da konsola yonlendir
       input_.SetCaptured(util::JBool(msg, "open"));
     } else if (cmd == "sleep") {

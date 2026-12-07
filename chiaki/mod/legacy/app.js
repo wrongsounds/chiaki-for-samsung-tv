@@ -53,6 +53,8 @@
       opt_for: 'Settings for', for_desc: 'Each console can have its own quality. Press Save.', for_all: 'All',
       reconnecting: 'Connection lost. Reconnecting ({0} of {1})',
       opt_preset: 'Preset', preset_desc: 'Pick one, then fine-tune if you like.', preset_fast: 'Fast', preset_bal: 'Balanced', preset_max: 'Best quality',
+      opt_auto: 'Connect on start', auto_desc: 'With a single console, it connects by itself. Any key cancels.', auto_soon: 'Connecting to {0}… press any key to cancel',
+      advanced: 'ADVANCED', opt_exact: 'Try 1080p on PS4 (experimental)', exact_desc: 'Does not drop to 720p and 10 Mbit/s by itself. If it will not connect, turn it off.',
       opt_rate: 'Bitrate', rate_desc: 'In Mbit/s. Lower it if the picture stutters.', opt_lat: 'Low latency', lat_desc: 'Less delay while playing.',
       on: 'On', off: 'Off', save: 'Save', done: 'Done', report_title: 'Technical report',
       report_desc: 'Shows system data on screen to diagnose problems. Nothing is sent anywhere.', report_btn: 'Show report',
@@ -69,6 +71,7 @@
       add_login: 'Sign in to PSN with your phone', add_refresh: 'Refresh list',
       fps_desc: 'These TVs run 1080p at 30 fps.',
       res_desc: 'Higher resolution looks sharper but needs a better network.',
+      res_ps4: 'Standard or Slim PS4: pick 720p. 1080p looks no better and drops to 30 fps.',
       logout: 'Sign out',
       logout_desc: 'Sign out to use another one.',
       logout_title: 'Switch account',
@@ -166,6 +169,8 @@
     es: {
       add_console: 'Añadir consola', tab_video: 'Vídeo', tab_maint: 'Mantenimiento', video_quality: 'CALIDAD DE VÍDEO',
       opt_preset: 'Preajuste', preset_desc: 'Elige uno y ajusta después los detalles si quieres.', preset_fast: 'Rápido', preset_bal: 'Equilibrado', preset_max: 'Máxima calidad',
+      opt_auto: 'Conectar al abrir', auto_desc: 'Si solo hay una consola, conecta sola. Cualquier tecla lo cancela.', auto_soon: 'Conectando con {0}… pulsa cualquier tecla para cancelar',
+      advanced: 'AVANZADO', opt_exact: 'Intentar 1080p en PS4 (experimental)', exact_desc: 'No baja sola a 720p y 10 Mbit/s. Si no conecta, apágala.',
       opt_rate: 'Bitrate', rate_desc: 'En Mbit/s. Si va a tirones, bájalo.', opt_lat: 'Baja latencia', lat_desc: 'Menos retraso al jugar.',
       on: 'Activada', off: 'Apagada', save: 'Guardar', done: 'Listo', report_title: 'Informe técnico',
       report_desc: 'Muestra en pantalla datos del sistema para diagnosticar fallos. No se envía a ningún sitio.', report_btn: 'Ver informe',
@@ -182,6 +187,7 @@
       add_login: 'Iniciar sesión PSN con el móvil', add_refresh: 'Actualizar lista',
       fps_desc: 'En 1080p estas teles van a 30 fps.',
       res_desc: 'Más resolución se ve más nítido, pero pide mejor red.',
+      res_ps4: 'PS4 normal o Slim: elige 720p. Con 1080p no mejora y baja a 30 fps.',
       logout: 'Cerrar sesión',
       logout_desc: 'Cierra la sesión para entrar con otra.',
       logout_title: 'Cambiar de cuenta',
@@ -382,7 +388,7 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
   }
   function quality(s) {
-    return { resolution: s.resolution || 720, fps: s.fps || 60, bitrate: s.bitrate || 0, lowLatency: s.lowLatency !== false };
+    return { resolution: s.resolution || 720, fps: s.fps || 60, bitrate: s.bitrate || 0, lowLatency: s.lowLatency !== false, exact: s.exact === true };
   }
   function qualityFor(target) {
     var own = (load(PROFILES_KEY) || {})[target];
@@ -396,7 +402,7 @@
     store(PROFILES_KEY, all);
   }
   function sendQuality(s) {
-    post({ cmd: 'settings', resolution: s.resolution, fps: s.fps, bitrate: s.bitrate, lowLatency: s.lowLatency, lang: 'en' });
+    post({ cmd: 'settings', resolution: s.resolution, fps: s.fps, bitrate: s.bitrate, lowLatency: s.lowLatency, exact: s.exact === true, lang: 'en' });
     if (S) { S.settings = quality(s); }
   }
   function connectTo(duid) {
@@ -415,6 +421,31 @@
       saveQuality(applied.target, applied.s);
     }
     applied = null;
+  }
+
+  // ---- connect on start ------------------------------------------------------
+  // Once per launch, only with a single console, and any key before or during the countdown stops it.
+  var AUTO_KEY = 'chiakitv.autoconnect', autoDone = false, autoTimer = null;
+  function autoEnabled() { return load(AUTO_KEY) === true; }
+  function cancelAuto() {
+    var waiting = !!autoTimer;
+    autoDone = true;
+    clearTimeout(autoTimer); autoTimer = null;
+    show($('autotip'), false);
+    return waiting;
+  }
+  function autoConnect() {
+    var c;
+    if (autoDone || !autoEnabled() || S.phase !== 'idle' || !S.consoles || !S.consoles.length) { return; }
+    autoDone = true;
+    c = S.consoles[0];
+    if (S.consoles.length !== 1 || !c.remoteplay || panel || S.needPin || pairing) { return; }
+    $('autotip').textContent = t('auto_soon', c.name || 'PS5');
+    show($('autotip'), true);
+    autoTimer = setTimeout(function () {
+      cancelAuto();
+      if (!panel && S.phase === 'idle') { connectTo(c.duid); }
+    }, 4000);
   }
 
   // ---- reconexion ------------------------------------------------------------
@@ -526,20 +557,36 @@
     health.timer = setTimeout(hideWarn, 9000);
   }
 
+  // Shown when the quality being edited can reach a PS4.
+  function hasPs4(target) {
+    var consoles = (S && S.consoles) || [], i;
+    for (i = 0; i < consoles.length; i++) {
+      if (consoles[i].ps4 && (!target || target === 'all' || target === consoles[i].duid)) { return true; }
+    }
+    return false;
+  }
+  function drawPs4Note(target, exact) {
+    var found = hasPs4(target);
+    show($('res-ps4'), found && !exact);   // the note would contradict the experimental option
+    show($('opt-exact'), found);
+  }
   function drawSettings() {
     var s = draft || currentSettings();
     drawNet();
     drawFor(s);
+    drawPs4Note(s.target || 'all', s.exact === true);
     drawSeg('seg-lang', LANGS, s.lang, function (v) { return LANG_NAMES[v]; });
     drawSeg('seg-preset', ['fast', 'bal', 'max'], presetOf(s), function (v) { return t('preset_' + v); });
     drawSeg('seg-res', RESOLUTIONS, s.resolution, function (v) { return v + 'p'; });
     drawSeg('seg-fps', FPS, s.fps, function (v) { return v + ' fps'; });
     drawSeg('seg-rate', RATES, s.bitrate, function (v) { return v ? String(v / 1000) : 'Auto'; });
     drawSeg('seg-lat', [true, false], s.lowLatency, function (v) { return t(v ? 'on' : 'off'); });
+    drawSeg('seg-exact', [false, true], s.exact === true, function (v) { return t(v ? 'on' : 'off'); });
+    drawSeg('seg-auto', [false, true], s.auto === undefined ? autoEnabled() : s.auto, function (v) { return t(v ? 'on' : 'off'); });
   }
   function currentSettings() {
     var s = (S && S.settings) || {};
-    return { resolution: s.resolution || 720, fps: s.fps || 60, bitrate: s.bitrate || 0, lowLatency: s.lowLatency !== false, lang: lang };
+    return { resolution: s.resolution || 720, fps: s.fps || 60, bitrate: s.bitrate || 0, lowLatency: s.lowLatency !== false, exact: s.exact === true, lang: lang };
   }
 
   // ---- yerlesim --------------------------------------------------------------
@@ -622,6 +669,7 @@
       keepDowngrade();
       trackRetry();
       render();
+      autoConnect();
     } else if (m.ev === 'persist') {
       if (wiping) { return; }
       try { localStorage.setItem(CONFIG_KEY, JSON.stringify(m.config)); } catch (e) {}
@@ -684,6 +732,16 @@
     cardDuid = focusables[focusIndex].getAttribute('data-card') || cardDuid;
     markCard();
     scrollConsoles();
+    scrollVideo(focusables[focusIndex]);
+  }
+  function scrollVideo(el) {
+    var page = $('page-video');
+    if (!el || el.parentNode !== page) { return; }
+    if (el.id === 'opt-lang') { page.scrollTop = 0; return; }
+    if (el.offsetTop < page.scrollTop) { page.scrollTop = el.offsetTop; }
+    else if (el.offsetTop + el.offsetHeight + 6 > page.scrollTop + page.clientHeight) {
+      page.scrollTop = el.offsetTop + el.offsetHeight + 6 - page.clientHeight;
+    }
   }
 
   // With more than one console the list slides so the focused card stays visible.
@@ -1120,11 +1178,13 @@
     else if (el.id === 'opt-fps') { s.fps = cycle(FPS, s.fps, dir); }
     else if (el.id === 'opt-rate') { s.bitrate = cycle(RATES, s.bitrate, dir); }
     else if (el.id === 'opt-lat') { s.lowLatency = !s.lowLatency; }
+    else if (el.id === 'opt-exact') { s.exact = !s.exact; }
+    else if (el.id === 'opt-auto') { s.auto = !s.auto; }
     else if (el.id === 'opt-lang') { s.lang = cycle(LANGS, s.lang, dir); }
     else if (el.id === 'opt-for') {
       s.target = cycle(drawFor(s), s.target, dir);
       p = qualityFor(s.target);
-      s.resolution = p.resolution; s.fps = p.fps; s.bitrate = p.bitrate; s.lowLatency = p.lowLatency;
+      s.resolution = p.resolution; s.fps = p.fps; s.bitrate = p.bitrate; s.lowLatency = p.lowLatency; s.exact = p.exact;
     }
     else if (el.id === 'opt-net') { if (net.step === 'done') { net.pick = 1 - net.pick; } }
     else if (el.id === 'opt-preset') {
@@ -1138,6 +1198,7 @@
   function saveSettings() {
     var s = draft;
     saveQuality(s.target, s);
+    store(AUTO_KEY, !!s.auto);
     sendQuality(s.target === 'all' ? s : qualityFor('all'));
     setLang(s.lang);
     closePanel();
@@ -1153,7 +1214,7 @@
     if (panel === 'pad') { return byIds(['btn-pad-back', 'btn-pad-bt']); }
     if (panel === 'add') { return byIds((S && S.loggedIn && targetConsole() ? ['btn-add-pair'] : []).concat(S && S.loggedIn ? ['btn-add-ps4'] : [], ['btn-add-go'], S && !S.loggedIn ? ['btn-add-manual'] : [], ['btn-add-cancel'])); }
     ids = ['tab-video', 'tab-psn', 'tab-maint'];
-    if (tab === 'video') { ids = ids.concat(['opt-lang'], S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-net', 'opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat', 'btn-save']); }
+    if (tab === 'video') { ids = ids.concat(['opt-lang', 'opt-auto'], S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-net', 'opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat'], hasPs4(draft && draft.target) ? ['opt-exact'] : [], ['btn-save']); }
     else if (tab === 'psn') { if (S && S.loggedIn) { ids.push('btn-logout'); } }
     else { ids = ids.concat(['btn-report', 'btn-wipe']); }
     return byIds(ids.concat(['btn-cancel']));
@@ -1190,6 +1251,7 @@
       draft = qualityFor('all');
       draft.lang = lang;
       draft.target = 'all';
+      draft.auto = autoEnabled();
       drawSettings();
       showTab(which || 'video');
     }
@@ -1219,7 +1281,7 @@
     wiping = true;
     post({ cmd: 'logout' });
     try { localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(LANG_KEY);
-      localStorage.removeItem(GLOBAL_KEY); localStorage.removeItem(PROFILES_KEY); } catch (e) {}
+      localStorage.removeItem(GLOBAL_KEY); localStorage.removeItem(PROFILES_KEY); localStorage.removeItem(AUTO_KEY); } catch (e) {}
     setTimeout(function () { location.reload(); }, 800);
   }
   function openBluetooth() {
@@ -1286,6 +1348,12 @@
     if (!panel && k === KEY.BLUE) { openPanel('settings'); return; }
     if (!panel && k === KEY.GREEN) { wakeSelected(cardDuid); return; }
     if (!el) { return; }
+    if (panel === 'settings' && tab === 'video' && (k === KEY.UP || k === KEY.DOWN)) {
+      if (isOpt) { setFocus(focusIndex + (k === KEY.UP ? -1 : 1)); return; }
+      if (k === KEY.UP && (el.id === 'btn-save' || el.id === 'btn-cancel')) {
+        setFocus(focusables.indexOf($('btn-save')) - 1); return;
+      }
+    }
     if (k === KEY.UP) { move(0, -1); }
     else if (k === KEY.DOWN) { move(0, 1); }
     else if (k === KEY.LEFT) { if (isOpt) { changeSetting(el, -1); } else { move(-1, 0); } }
@@ -1344,6 +1412,7 @@
       return;
     }
     if (!S) { if (k === KEY.BACK) { exitApp(); } return; }
+    if (cancelAuto()) { e.preventDefault(); return; }
     if (acctOpen) { accountKey(e); return; }
     if (S.needPin || pairing) { pinKey(k); return; }
     if (streaming && ignoreUntilUp[k] && !menuOpen) { return; }

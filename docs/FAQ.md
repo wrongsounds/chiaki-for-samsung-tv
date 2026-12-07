@@ -12,6 +12,8 @@ version 0.4.1 or newer. You sign in to PSN first (except for a PS4 with the 0.5.
 ## Why do I only get 720p?
 A standard or Slim PS4 streams up to 720p; only the PS4 Pro and the PS5 reach 1080p. On a 2016 to 2020 TV, choose 720p
 with a standard PS4 to keep 60 fps. See [what to expect](USER_GUIDE.md#picture-quality-what-to-expect).
+If you think your PS4 can send more, the 0.5.1 beta has an experimental option for 2016 to 2020 TVs (**Settings → Advanced →
+Try 1080p on PS4**). It is not confirmed to work, and 1080p on those TVs stays at 30 fps.
 
 ## Can I get H.265 or HDR on a 2020 TV?
 Not for now. The screen supports them, but the browser inside 2020 TVs is too old to load the main engine, so the app

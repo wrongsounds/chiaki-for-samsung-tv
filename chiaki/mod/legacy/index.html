@@ -39,7 +39,7 @@
       <span class="rk green"></span><span data-i18n="wake_console">Despertar consola</span><span class="hgap"></span>
       <span class="rk yellow"></span><span data-i18n="add_console">Añadir consola</span><span class="hgap"></span>
       <span class="rk">&#8592;</span><span data-i18n="exit">Salir</span>
-      <span class="ver">v0.5.0</span>
+      <span class="ver">v0.5.1</span>
     </div>
   </div>
 
@@ -54,14 +54,17 @@
     <div class="sheet fill">
       <div id="page-video">
 <div class="prow opt item" id="opt-lang"><div class="ptext"><h4 data-i18n="opt_lang">Idioma / Language</h4></div><div class="seg" id="seg-lang"></div></div>
+<div class="prow opt item" id="opt-auto"><div class="ptext"><h4 data-i18n="opt_auto">Conectar al abrir</h4><p data-i18n="auto_desc">Si solo hay una consola, conecta sola. Cualquier tecla lo cancela.</p></div><div class="seg" id="seg-auto"></div></div>
 <div class="section" data-i18n="video_quality">CALIDAD DE VÍDEO</div>
 <div class="prow opt item hidden" id="opt-for"><div class="ptext"><h4 data-i18n="opt_for">Ajustes para</h4><p data-i18n="for_desc">Cada consola puede tener su calidad. Pulsa Guardar.</p></div><div class="seg" id="seg-for"></div></div>
 <div class="prow opt item" id="opt-net"><div class="ptext"><h4 data-i18n="opt_net">Prueba de red</h4><p><span class="net-dot hidden" id="net-dot"></span><span id="net-text"></span></p></div><div class="seg" id="seg-net"></div></div>
 <div class="prow opt item" id="opt-preset"><div class="ptext"><h4 data-i18n="opt_preset">Preajuste</h4><p data-i18n="preset_desc">Elige uno y ajusta después los detalles si quieres.</p></div><div class="seg" id="seg-preset"></div></div>
-<div class="prow opt item" id="opt-res"><div class="ptext"><h4 data-i18n="opt_res">Resolución</h4><p data-i18n="res_desc">Más resolución se ve más nítido, pero pide mejor red.</p></div><div class="seg" id="seg-res"></div></div>
+<div class="prow opt item" id="opt-res"><div class="ptext"><h4 data-i18n="opt_res">Resolución</h4><p data-i18n="res_desc">Más resolución se ve más nítido, pero pide mejor red.</p><p class="ps4-note hidden" id="res-ps4" data-i18n="res_ps4">PS4 normal o Slim: elige 720p. Con 1080p no mejora y baja a 30 fps.</p></div><div class="seg" id="seg-res"></div></div>
 <div class="prow opt item" id="opt-fps"><div class="ptext"><h4 data-i18n="opt_fps">Fluidez</h4><p data-i18n="fps_desc">En 1080p estas teles van a 30 fps.</p></div><div class="seg" id="seg-fps"></div></div>
 <div class="prow opt item" id="opt-rate"><div class="ptext"><h4 data-i18n="opt_rate">Bitrate</h4><p data-i18n="rate_desc">En Mbit/s. Si va a tirones, bájalo.</p></div><div class="seg" id="seg-rate"></div></div>
+<div class="section" data-i18n="advanced">AVANZADO</div>
 <div class="prow opt item" id="opt-lat"><div class="ptext"><h4 data-i18n="opt_lat">Baja latencia</h4><p data-i18n="lat_desc">Menos retraso al jugar.</p></div><div class="seg" id="seg-lat"></div></div>
+<div class="prow opt item hidden" id="opt-exact"><div class="ptext"><h4 data-i18n="opt_exact">Intentar 1080p en PS4 (experimental)</h4><p data-i18n="exact_desc">No baja sola a 720p y 10 Mbit/s. Si no conecta, apágala.</p></div><div class="seg" id="seg-exact"></div></div>
       </div>
       <div id="page-psn" class="hidden">
         <div class="prow">
@@ -156,6 +159,8 @@
   </div>
 
   <!-- Baglaninca gorunen kisayol bildirimi -->
+  <div id="autotip" class="hidden"></div>
+
   <div id="tip"><div class="tip-pill">
     <span data-i18n="tip_pre">Press</span>
     <span class="key">L1</span><span class="plus">+</span><span class="key">R1</span><span class="plus">+</span><span class="key">L3</span><span class="plus">+</span><span class="key">R3</span>

@@ -134,7 +134,8 @@
     'Elige uno y ajusta después los detalles si quieres.': 'Pick one and fine-tune the details afterwards if you like.',
     'Más resolución = imagen más nítida, pero necesita más ancho de banda.':
       'More resolution = sharper image, but needs more bandwidth.',
-    'Vibración del mando': 'Controller vibration', 'Más bajo = menos vibración, en el juego y en los menús.': 'Lower = less vibration, in games and menus.', 'Apagada': 'Off', 'Suave': 'Soft', 'Fuerte': 'Strong',
+    'Una PS4 normal o Slim llega como mucho a 720p.': 'A standard or Slim PS4 reaches 720p at most.',
+    'Vibración del mando': 'Controller vibration', 'Más bajo = menos vibración, en el juego y en los menús.': 'Lower = less vibration, in games and menus.', 'Apagada': 'Off', 'Activada': 'On', 'Conectar al abrir': 'Connect on start', 'Si solo hay una consola, conecta sola. Cualquier tecla lo cancela.': 'With a single console, it connects by itself. Any key cancels.', 'Conectando sola… pulsa cualquier tecla para cancelar': 'Connecting… press any key to cancel', 'Suave': 'Soft', 'Fuerte': 'Strong',
     'Reconectar': 'Reconnect', 'Salir de la partida': 'Leave game', 'Recuperando la partida…': 'Recovering your game…', 'Personalizado: has cambiado algún detalle.': 'Custom: you changed a detail.', 'Vibración: Apagada': 'Vibration: Off', 'Vibración: Suave': 'Vibration: Soft', 'Vibración: Normal': 'Vibration: Normal', 'Vibración: Fuerte': 'Vibration: Strong',
     'Fluidez': 'Smoothness', '60 fps se ve más suave en juegos de acción.': '60 fps looks smoother in action games.',
     'Calidad en casa (Wi-Fi / cable)': 'Quality at home (Wi-Fi / cable)',

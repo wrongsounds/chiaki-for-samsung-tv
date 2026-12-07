@@ -35,8 +35,12 @@ The most you can get depends on the console and on the TV:
   lowers the stream to 30 fps.
 - **Frame rate** is also limited by the game: a game that runs at 30 fps stays at 30.
 - **Bitrate** is a maximum. The console decides how much of it to use.
+  The **Balanced** preset sets 10 Mbit/s; you can raise it afterwards. On a 2016 to 2020 TV with a PS4 or PS4 Slim,
+  choosing 1080p also puts the bitrate back to 10, so choose 720p if you want more.
 - **H.265 and HDR** are for a PS5 on a TV from 2021. Older TVs and the PS4 use H.264.
 - If you gave a console its own settings, change them there: they replace the general ones.
+- **Try 1080p on PS4** (older TVs, 0.5.1 beta, under Advanced) stops the app dropping to 720p and 10 Mbit/s by itself.
+  It is experimental: if the console will not connect, turn it off.
 
 ## Adding a console
 
@@ -45,6 +49,11 @@ Press **Add console**. Consoles found on your network are listed so you can pick
 ## Using your phone as a controller
 
 Press the controller icon on the home screen. Scan the QR code with a phone on the same Wi-Fi, type the 4-digit code and hold the phone sideways.
+
+## Connect on start
+
+In the 0.5.1 beta, **Settings → Video → Connect on start** makes the app connect by itself when there is only one
+console. It waits a few seconds first: press any key to stop it. It is off unless you turn it on.
 
 ## During play
 

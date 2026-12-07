@@ -706,3 +706,5 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .pad-helper .psn-login-qr { width: 340px; height: 340px; margin-right: 56px; flex: 0 0 auto; }
 .pad-panel .actions { display: flex; margin-top: 28px; }
 .pad-panel .actions .tv-btn { font-size: 28px; height: 78px; padding: 0 42px; border-radius: 999px; margin-right: 20px; }
+
+.ps5-row-text p.ps4-note { color: #f2c94c; }

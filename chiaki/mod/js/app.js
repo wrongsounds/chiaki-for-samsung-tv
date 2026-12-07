@@ -301,7 +301,7 @@ window.ChiakiProfiles = {
     loadConsoles().forEach(function(c) {
       if (!c.host || seen[c.host]) return;
       seen[c.host] = 1;
-      out.push({ host: c.host, name: c.nickname || c.label || c.host, has: !!loadConsoleProfiles()[c.host] });
+      out.push({ host: c.host, name: c.nickname || c.label || c.host, ps5: !!c.ps5, has: !!loadConsoleProfiles()[c.host] });
     });
     return out;
   },
@@ -388,7 +388,7 @@ var persistentBackupRestored = false;
 
 var PERSISTENT_BACKUP_KEYS = [
   'uiLang',
-  'hapticsLevel',
+  'hapticsLevel', 'autoConnect',
   'consoleProfiles',
   'sessionHistory',
   'consoles',
@@ -936,6 +936,7 @@ function onCoreReady() {
   renderConsoleList();
   startNatProbe(false);
   hideSplash();
+  autoConnectOnStart();
 }
 
 function savedHostsCsv() {
@@ -1611,6 +1612,42 @@ function showToast(text) {
   }
   t.textContent = text || '';
   t.style.display = text ? 'block' : 'none';
+}
+
+// Connect on start: once per launch, only with a single paired console. Any key,
+// click or gamepad button during the countdown stops it.
+function autoConnectOnStart() {
+  var enabled = false;
+  try { enabled = localStorage.getItem('autoConnect') === '1'; } catch (e) {}
+  var list = loadConsoles().filter(function(c) { return c.host; });
+  var entry = list[0];
+  if (!enabled || !entry || !entry.registKeyB64 ||
+      list.some(function(c) { return c.host !== entry.host; })) return;
+  var timer = null, pads = null;
+  function stop(e) {
+    if (e && e.preventDefault) { e.preventDefault(); e.stopImmediatePropagation(); }
+    clearTimeout(timer);
+    clearInterval(pads);
+    window.removeEventListener('keydown', stop, true);
+    window.removeEventListener('mousedown', stop, true);
+    showToast('');
+  }
+  window.addEventListener('keydown', stop, true);
+  window.addEventListener('mousedown', stop, true);
+  pads = setInterval(function() {
+    var all = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i] && Array.prototype.some.call(all[i].buttons, function(b) { return b.pressed; })) return stop();
+    }
+  }, 100);
+  showToast('Conectando sola\u2026 pulsa cualquier tecla para cancelar');
+  timer = setTimeout(function() {
+    stop();
+    if (state.screen !== 'consoles' || state.streaming) return;
+    var d = state.discovered[entry.host];
+    if (d && d.state === 'standby' && C) wakeAndConnect(entry);
+    else startStream(entry);
+  }, 4000);
 }
 
 function wakeAndConnect(entry) {

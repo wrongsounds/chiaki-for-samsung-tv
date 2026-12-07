@@ -17,8 +17,9 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 > connects on a 2020 TV. I don't know whether it works on your model. If you try it, please report the result in the
 > issues (TV model, year, outcome).
 
-## 0.5.0 beta
-A pre-release to try: pairing a PS4 without a PSN sign-in on older TVs, typing on your phone when the console asks for
+## 0.5.1 beta
+A pre-release to try: connecting by itself on start, an experimental option to try 1080p on a PS4 (older TVs),
+pairing a PS4 without a PSN sign-in on older TVs, typing on your phone when the console asks for
 text, an optional network test and a clearer weak-connection notice. Little of it has been tried on real hardware so
 far; one user reports that the PS4 pairing works.
 Download it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases), or turn on **Show beta

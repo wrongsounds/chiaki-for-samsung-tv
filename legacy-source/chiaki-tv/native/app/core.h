@@ -94,6 +94,8 @@ class Core {
   // kareye basvuran toparlanma kareleri atlanip anahtar kare istenir (paket kaybinda kisa donma).
   void SetLowLatency(bool on);
   bool low_latency();
+  // PS4 only: ask for exactly the chosen quality instead of falling back to 720p on a standard PS4.
+  void SetExactQuality(bool on);
   void Logout();
 
   // --- akis sirasinda ana is parcacigindan ---
@@ -210,6 +212,7 @@ class Core {
   // ayarlar
   int resolution_, fps_, bitrate_kbps_;
   bool low_latency_;
+  bool exact_quality_;
   std::string lang_;
 
   // oturum

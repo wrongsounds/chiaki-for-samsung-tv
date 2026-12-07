@@ -23,6 +23,7 @@
 
   var built = false;
   var presetDesc = null;
+  var ps4Note = null;
   var PRESET_HELP = 'Elige uno y ajusta después los detalles si quieres.';
   var PRESET_CUSTOM = 'Personalizado: has cambiado algún detalle.';
   var root = null;
@@ -32,6 +33,10 @@
     var P = window.ChiakiProfiles;
     if (!P || !profSeg) return;
     var list = P.consoles();
+    // Shown when the quality being edited can reach a PS4.
+    if (ps4Note) ps4Note.style.display = list.some(function(c) {
+      return !c.ps5 && (!profTarget() || c.host === profTarget());
+    }) ? '' : 'none';
     profRow.style.display = list.length ? '' : 'none';
     var sig = profTarget() + '|' + list.map(function(c) { return c.host + (c.has ? '*' : ''); }).join(',');
     if (sig === profSig) return;
@@ -122,6 +127,24 @@
     lr.appendChild(lseg);
     root.appendChild(lr);
 
+    var ar = row('Conectar al abrir', 'Si solo hay una consola, conecta sola. Cualquier tecla lo cancela.');
+    var aseg = el('div', 'ps5-seg');
+    var acur = '0';
+    try { acur = localStorage.getItem('autoConnect') === '1' ? '1' : '0'; } catch (e) {}
+    [['0', 'Apagada'], ['1', 'Activada']].forEach(function(a) {
+      var ab = el('button', a[0] === acur ? 'on' : null, a[1]);
+      ab.type = 'button';
+      ab.setAttribute('data-nav', '');
+      ab.addEventListener('click', function() {
+        try { localStorage.setItem('autoConnect', a[0]); } catch (e) {}
+        Array.prototype.forEach.call(aseg.children, function(x) { x.classList.toggle('on', x === ab); });
+        if (window.schedulePersistentBackup) { try { window.schedulePersistentBackup(); } catch (e) {} }
+      });
+      aseg.appendChild(ab);
+    });
+    ar.appendChild(aseg);
+    root.appendChild(ar);
+
     var hr = row('Vibración del mando', 'Más bajo = menos vibración, en el juego y en los menús.');
     var hseg = el('div', 'ps5-seg');
     var hcur = 'soft';
@@ -173,6 +196,9 @@
     root.appendChild(pr);
 
     var r1 = row('Resolución', 'Más resolución = imagen más nítida, pero necesita más ancho de banda.');
+    ps4Note = el('p', 'ps4-note', 'Una PS4 normal o Slim llega como mucho a 720p.');
+    ps4Note.style.display = 'none';
+    r1.querySelector('.ps5-row-text').appendChild(ps4Note);
     r1.appendChild(buildSegment('res'));
     root.appendChild(r1);
 

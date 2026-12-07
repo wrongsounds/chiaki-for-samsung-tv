@@ -102,6 +102,7 @@ Core::Core(Platform* platform)
       fps_(60),
       bitrate_kbps_(0),
       low_latency_(true),
+      exact_quality_(false),
       lang_("en"),
       check_refs_(false),
       ref_skips_(0),
@@ -246,6 +247,7 @@ void Core::Init(const std::string& local_ip, int setup_port, const std::string& 
       fps_ = static_cast<int>(util::JInt(cfg, "fps", 60));
       bitrate_kbps_ = static_cast<int>(util::JInt(cfg, "bitrate", 0));
       low_latency_ = util::JBool(cfg, "lowLatency", true);
+      exact_quality_ = util::JBool(cfg, "exact", false);
       lang_ = util::JStr(cfg, "lang") == "tr" ? "tr" : "en";
       i18n::SetLang(lang_);
       json_object* list = NULL;
@@ -363,6 +365,7 @@ std::string Core::StateJson(bool for_tv) {
   util::JAddInt(settings, "fps", fps_);
   util::JAddInt(settings, "bitrate", bitrate_kbps_);
   util::JAddBool(settings, "lowLatency", low_latency_);
+  util::JAddBool(settings, "exact", exact_quality_);
   json_object_object_add(root, "settings", settings);
   json_object* stream = json_object_new_object();
   util::JAddInt(stream, "fps", stat_fps_);
@@ -394,6 +397,7 @@ void Core::Persist() {
     util::JAddInt(root, "fps", fps_);
     util::JAddInt(root, "bitrate", bitrate_kbps_);
     util::JAddBool(root, "lowLatency", low_latency_);
+    util::JAddBool(root, "exact", exact_quality_);
     util::JAdd(root, "lang", lang_);
     json_object_object_add(root, "consoles", ConsolesJson(consoles_));
     json_object* pairs = json_object_new_array();
@@ -659,6 +663,16 @@ void Core::SetLang(const std::string& lang) {
     i18n::SetLang(value);
     message_.clear();  // eski dilde kalmis adim/hata metni gorunmesin
     error_.clear();
+  }
+  Persist();
+  Notify();
+}
+
+void Core::SetExactQuality(bool on) {
+  {
+    Lock l(&mu_);
+    if (exact_quality_ == on) return;
+    exact_quality_ = on;
   }
   Persist();
   Notify();
@@ -1183,7 +1197,10 @@ void Core::DoConnect(std::string duid) {
       fps == 30 ? CHIAKI_VIDEO_FPS_PRESET_30 : CHIAKI_VIDEO_FPS_PRESET_60);
   info.video_profile.codec = CHIAKI_CODEC_H264;  // TV'nin Pepper cozucusu yalnizca H.264 sunuyor
   if (bitrate > 0) info.video_profile.bitrate = static_cast<unsigned int>(bitrate);
-  info.video_profile_auto_downgrade = true;
+  {
+    Lock l(&mu_);
+    info.video_profile_auto_downgrade = !(ps4 && exact_quality_);
+  }
   {
     Lock l(&mu_);
     info.enable_keyboard = phone_keyboard_;
