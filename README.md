@@ -16,13 +16,15 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 > [Tested TVs](#tested-tvs)) with **one** PS5 on a local network. PS4 has not been tested. I don't know whether it works
 > on your model. If you try it, please report the result in the issues (TV model, year, outcome).
 
-## 0.4.0 beta
-A pre-release with more for [older TVs](#older-tvs-2016-to-2019): console status with a **Wake** button, automatic
+## 0.4.1 beta
+**2020 TVs need this version or newer**: they could not load the app before, and now start the older-TV engine.
+
+A pre-release with more for [older TVs](#older-tvs-2016-to-2020): console status with a **Wake** button, automatic
 reconnection, separate settings per console and **experimental PS4 support** (never tried with a real PS4). QR codes are
 now made by the TV itself, on every model, instead of by an online service. Download it from
 [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases); the stable version is still 0.3.0.
 
-## Older TVs (2016 to 2019)
+## Older TVs (2016 to 2020)
 The same app now also runs on older Samsung TVs. It checks what the TV can do and starts the matching engine, so there is
 nothing to choose. On these TVs it is built on [chiaki-tv](https://github.com/MuratDugan/chiaki-tv) by MuratDugan, adapted to
 this project: the same look, and a **direct connection at home** instead of going through PSN every time.
@@ -45,7 +47,7 @@ The older engine has limits: 720p at 60 fps or 1080p at 30 fps, no rumble, and n
 
 ## What it does
 - PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio (PS4 not tested yet; on 2016 to
-  2019 TVs see the limits above).
+  2020 TVs see the limits above).
 - A TV- and gamepad-friendly interface: console list, PIN pairing, wake-up from rest mode.
 - Quality settings with presets and a **separate profile per console**.
 - Gamepad connected to the TV over Bluetooth (Samsung Gamepad API): buttons, sticks, triggers and adjustable rumble.
@@ -124,7 +126,7 @@ They need a helper that runs on the TV with administrator rights (not provided).
 | Samsung UE65AU9075 | 2021 | PS5 | Works (reference TV) |
 | Samsung UE32N4300 (Tizen 4.0) | 2018 | PS5 | Works with the older-TV engine |
 
-Models from 2020 onwards use the main engine; 2016 to 2019 use the older-TV one. Only the two TVs above have been tested.
+Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one. Only the two TVs above have been tested.
 
 Tried it on another TV? [Open a test report](../../issues/new?template=tv-test-report.yml) and it will be added here.
 

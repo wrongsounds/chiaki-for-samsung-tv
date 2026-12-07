@@ -5,9 +5,9 @@
 /* Older TVs (2016-2019) cannot run the WebAssembly core: use the legacy engine (chiaki-tv). */
 (function () {
   var wasmOk = typeof WebAssembly !== 'undefined' && typeof SharedArrayBuffer !== 'undefined' && typeof Atomics !== 'undefined';
-  // Tizen 5.0 may have shared memory but lacks Samsung's sockets, which the main engine needs (5.5 and up).
+  // The main engine needs Tizen 6.0: older browsers cannot load it (2020 TVs, Tizen 5.5, reject the WebAssembly file).
   var tizenVersion = /Tizen (\d+\.\d+)/.exec(navigator.userAgent);
-  if (tizenVersion && parseFloat(tizenVersion[1]) < 5.5) wasmOk = false;
+  if (tizenVersion && parseFloat(tizenVersion[1]) < 6.0) wasmOk = false;
   if (!wasmOk && location.search.indexOf('engine=wasm') < 0) location.replace('legacy/index.html');
 })();
 </script>
@@ -262,7 +262,7 @@
       <span><i class="glyph moon small"></i> Salir</span>
     </div>
   </footer>
-  <span class="app-version">v0.4.0</span>
+  <span class="app-version">v0.4.1</span>
 </section>
 
 <!-- ======================= Pairing ======================= -->

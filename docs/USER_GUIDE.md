@@ -35,7 +35,7 @@ Press the controller icon on the home screen. Scan the QR code with a phone on t
 A notice appears for a few seconds when the picture starts. Press **L1 + R1 + L3 + R3** on the gamepad (or the yellow
 button on the TV remote) to open the menu with connection details. Move with the d-pad, choose with ✕, close with ○.
 
-## Older TVs (2016 to 2019)
+## Older TVs (2016 to 2020)
 
 1. Open **Settings → PSN session**, scan the QR code with your phone and sign in. Your PS5 appears on the home screen.
 2. Press **Add console → Pair with code** and type the 8 digits from the PS5 (Settings > System > Remote Play > Link Device).

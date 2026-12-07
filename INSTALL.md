@@ -16,7 +16,7 @@ its catalog. It finds your TV, signs the app for it and installs it: no Tizen St
 Then go to [Pair the console](#4-pair-the-console). The rest of this page is the manual way, with Tizen Studio.
 
 ## What you need
-- A Samsung TV from 2016 or newer, on the same network as your computer and your console. Older models (2016 to 2019) have only
+- A Samsung TV from 2016 or newer, on the same network as your computer and your console. Older models (2016 to 2020) have only
   been tested on one 2018 TV, with a package signed using an Apps2Samsung certificate.
 - A computer with [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html) and the **TV Extensions** package.
 - A (free) Samsung account to create the developer certificate.
@@ -55,7 +55,7 @@ To do it by hand instead: open the `chiaki/mod/` folder as a project in Tizen St
 On the PS5: **Settings → System → Remote Play → Link Device**. It shows an 8-digit PIN that you enter in the app.
 The console must be on or in rest mode, with Remote Play enabled.
 
-On a **2016 to 2019 TV**, first sign in to PSN (Settings → PSN session, from your phone). Then **Add console → Pair with
+On a **2016 to 2020 TV**, first sign in to PSN (Settings → PSN session, from your phone). Then **Add console → Pair with
 code** to connect directly at home.
 
 ## Common problems

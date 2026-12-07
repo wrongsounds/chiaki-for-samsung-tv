@@ -1,12 +1,12 @@
 # Frequently asked questions
 
 ## Which TVs work?
-Samsung TVs from 2016 onwards. Models from 2020 (Tizen 5.5) use the main engine; older ones use a second engine with some
+Samsung TVs from 2016 onwards. Models from 2021 (Tizen 6.0) use the main engine; older ones use a second engine with some
 limits. Only one 2021 and one 2018 model have been tested; see the [tested TVs](../README.md#tested-tvs) table.
 
-## What is different on a 2016 to 2019 TV?
+## What is different on a 2016 to 2020 TV?
 720p at 60 fps or 1080p at 30 fps, no rumble and no DualSense extras. Version 0.3.0 is also PS5 only, without automatic
-reconnection or per-console settings; the 0.4.0 beta adds both, and experimental PS4 support. You sign in to PSN first; pairing with the 8-digit code (**Add console**) is then what makes connecting fast.
+reconnection or per-console settings; the 0.4 betas add both, and experimental PS4 support. 2020 TVs need 0.4.1 or newer. You sign in to PSN first; pairing with the 8-digit code (**Add console**) is then what makes connecting fast.
 
 ## Connecting takes a long time on my older TV
 The console is not paired for the direct connection. Press **Add console → Pair with code**.
