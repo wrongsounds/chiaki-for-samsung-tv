@@ -12,10 +12,9 @@
 **PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish and English interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
-> ⚠️ **Status: experimental.** I have only tested it on **two** TVs (a 2021 and a 2018 model, see
-> [Tested TVs](#tested-tvs)) with **one** PS5 on a local network. I have no PS4; one user reports that it pairs and
-> connects on a 2020 TV. I don't know whether it works on your model. If you try it, please report the result in the
-> issues (TV model, year, outcome).
+> ℹ️ **Tried on only a few TVs.** It works on my two (a 2021 and a 2018 model, see [Tested TVs](#tested-tvs)) with a
+> PS5 on a local network, and one user connects to their PS4 on a 2020 TV. I have no PS4, so PS4 support is still
+> experimental. If you try it on another TV, please report the model, year and outcome in the issues.
 
 ## 0.5.1 beta
 A pre-release to try: connecting by itself on start, an experimental option to try 1080p on a PS4 (older TVs),
