@@ -2,7 +2,7 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="http://chiaki-tizen.example/chiaki-tizen-es"
-        version="0.3.0" viewmodes="maximized">
+        version="0.4.0" viewmodes="maximized">
     <tizen:application id="ChIaKiTiZ1.ChiakiTizen" package="ChIaKiTiZ1" required_version="2.3"/>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>
@@ -34,7 +34,6 @@
     <access origin="https://auth.api.sonyentertainmentnetwork.com" subdomains="true"/>
     <access origin="https://ca.account.sony.com" subdomains="true"/>
     <access origin="https://remoteplay.dl.playstation.net" subdomains="true"/>
-    <access origin="https://api.qrserver.com" subdomains="true"/>
     <!-- DsInputBridge (DualSense touchpad and gyroscope) on the TV itself -->
     <access origin="http://127.0.0.1:8196" subdomains="false"/>
     <access origin="http://127.0.0.1" subdomains="false"/>

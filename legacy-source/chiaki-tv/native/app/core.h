@@ -8,6 +8,7 @@
 
 #include <deque>
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -47,6 +48,8 @@ struct Paired {
   std::string host;        // last known local address
   std::string regist_key;  // 16 bytes, hex
   std::string rp_key;      // 16 bytes, hex
+  bool ps4;                // a PS4 only works at home and is not in the PSN list
+  Paired() : ps4(false) {}
 };
 
 class Core {
@@ -74,8 +77,11 @@ class Core {
   void PsnFinish(const std::string& redirect_or_code);
   void RefreshConsoles();
   void Connect(const std::string& duid);
-  void PairConsole(const std::string& duid, const std::string& pin);  // 8-digit "Link Device" code of the PS5
+  // 8-digit "Link Device" code of the console. duid "ps4" looks for a PS4 on the network.
+  void PairConsole(const std::string& duid, const std::string& pin);
   void UnpairConsole(const std::string& duid);
+  void ProbeConsoles();                        // are the paired consoles on, resting or away?
+  void WakeConsole(const std::string& duid);   // wakes a paired console without connecting
   void Stop();
   void SetPin(const std::string& pin);
   void SetSettings(int resolution, int fps, int bitrate_kbps);
@@ -129,6 +135,8 @@ class Core {
   bool PrepareDirect(Paired* paired);  // finds the console at home and wakes it if needed
   bool StopRequested();
   void DoStop();
+  void DoProbe();
+  void DoWake(std::string duid);
   void DoRequestIdr();
   void DoCleanupSession(ChiakiQuitReason reason, std::string reason_str);
 
@@ -159,6 +167,8 @@ class Core {
   bool busy_;        // bir arka plan isi suruyor
   bool connecting_;  // Connect() cagrildi, akis henuz baslamadi ya da basarisiz olmadi
   bool streaming_;   // konsol baglandi
+  bool had_stream_;  // the current attempt reached streaming
+  bool dropped_;     // an established stream was lost on its own: the UI may reconnect
   std::string message_;  // surmekte olan isin aciklamasi
   std::string error_;    // son hata (bos = yok)
   std::string local_ip_;
@@ -177,6 +187,9 @@ class Core {
   std::vector<Console> consoles_;
   std::string last_duid_;
   std::vector<Paired> paired_;
+  std::map<std::string, std::string> presence_;  // duid -> "ready" | "standby" | "offline"
+  std::map<std::string, int64_t> waking_;        // duid -> until when it counts as waking up
+  bool probing_;
 
   // ayarlar
   int resolution_, fps_, bitrate_kbps_;

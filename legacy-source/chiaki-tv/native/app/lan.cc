@@ -15,7 +15,8 @@
 namespace lan {
 namespace {
 
-const char kSearch[] = "SRCH * HTTP/1.1\ndevice-discovery-protocol-version:" CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS5 "\n";
+const char kSearchPs4[] = "SRCH * HTTP/1.1\ndevice-discovery-protocol-version:" CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS4 "\n";
+const char kSearchPs5[] = "SRCH * HTTP/1.1\ndevice-discovery-protocol-version:" CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS5 "\n";
 
 int OpenSocket() {
   int fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
@@ -33,13 +34,14 @@ int OpenSocket() {
   return -1;
 }
 
-void Send(int fd, const std::string& ip) {
+void Send(int fd, const std::string& ip, bool ps4) {
   struct sockaddr_in to;
   memset(&to, 0, sizeof(to));
   to.sin_family = AF_INET;
-  to.sin_port = htons(CHIAKI_DISCOVERY_PORT_PS5);
+  to.sin_port = htons(ps4 ? CHIAKI_DISCOVERY_PORT_PS4 : CHIAKI_DISCOVERY_PORT_PS5);
   if (inet_pton(AF_INET, ip.c_str(), &to.sin_addr) != 1) return;
-  sendto(fd, kSearch, sizeof(kSearch), 0, reinterpret_cast<struct sockaddr*>(&to), sizeof(to));
+  const char* search = ps4 ? kSearchPs4 : kSearchPs5;
+  sendto(fd, search, strlen(search) + 1, 0, reinterpret_cast<struct sockaddr*>(&to), sizeof(to));
 }
 
 std::string Header(const std::string& text, const char* key) {
@@ -51,7 +53,7 @@ std::string Header(const std::string& text, const char* key) {
 }
 
 // Collects answers until the time is up, or until the first one when only one is expected.
-std::vector<Host> Collect(int fd, int timeout_ms, bool first_only) {
+std::vector<Host> Collect(int fd, bool ps4, int timeout_ms, bool first_only) {
   std::vector<Host> found;
   int64_t deadline = util::NowMs() + timeout_ms;
   for (;;) {
@@ -70,7 +72,7 @@ std::vector<Host> Collect(int fd, int timeout_ms, bool first_only) {
     ssize_t n = recvfrom(fd, buf, sizeof(buf) - 1, 0, reinterpret_cast<struct sockaddr*>(&from), &from_len);
     if (n <= 0) continue;
     std::string text(buf, static_cast<size_t>(n));
-    if (text.compare(0, 9, "HTTP/1.1 ") != 0 || Header(text, "host-type") != "PS5") continue;
+    if (text.compare(0, 9, "HTTP/1.1 ") != 0 || Header(text, "host-type") != (ps4 ? "PS4" : "PS5")) continue;
     int code = atoi(text.c_str() + 9);
     if (code != 200 && code != 620) continue;
     Host host;
@@ -78,6 +80,8 @@ std::vector<Host> Collect(int fd, int timeout_ms, bool first_only) {
     inet_ntop(AF_INET, &from.sin_addr, ip, sizeof(ip));
     host.ip = ip;
     host.name = Header(text, "host-name");
+    host.id = Header(text, "host-id");
+    host.version = Header(text, "system-version");
     host.standby = code == 620;
     bool seen = false;
     for (size_t i = 0; i < found.size(); i++) seen = seen || found[i].ip == host.ip;
@@ -89,24 +93,24 @@ std::vector<Host> Collect(int fd, int timeout_ms, bool first_only) {
 
 }  // namespace
 
-bool Query(const std::string& ip, int timeout_ms, Host* out) {
+bool Query(const std::string& ip, bool ps4, int timeout_ms, Host* out) {
   int fd = OpenSocket();
   if (fd < 0) return false;
-  Send(fd, ip);
-  std::vector<Host> found = Collect(fd, timeout_ms, true);
+  Send(fd, ip, ps4);
+  std::vector<Host> found = Collect(fd, ps4, timeout_ms, true);
   close(fd);
   if (found.empty() || found[0].ip != ip) return false;
   *out = found[0];
   return true;
 }
 
-std::vector<Host> Scan(const std::string& local_ip, int timeout_ms) {
+std::vector<Host> Scan(const std::string& local_ip, bool ps4, int timeout_ms) {
   size_t dot = local_ip.rfind('.');
   int fd = dot == std::string::npos ? -1 : OpenSocket();
   if (fd < 0) return std::vector<Host>();
   std::string prefix = local_ip.substr(0, dot + 1);
-  for (int i = 1; i < 255; i++) Send(fd, prefix + util::Num(i));
-  std::vector<Host> found = Collect(fd, timeout_ms, false);
+  for (int i = 1; i < 255; i++) Send(fd, prefix + util::Num(i), ps4);
+  std::vector<Host> found = Collect(fd, ps4, timeout_ms, false);
   close(fd);
   return found;
 }

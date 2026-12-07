@@ -28,11 +28,15 @@
   var exitNeedsBackUp = false;  // cikis sorusu uzun basisla acildi: Geri birakilana kadar Geri'yi yok say
   var lastIp = '';
   var pinValue = '', pinFocus = 0, pinKeys = [], pinShown = false;
-  var pairing = false, pairDuid = '';   // typing the PS5 pairing code
+  var pairing = false, pairDuid = '';   // typing the console's pairing code
+  var cardDuid = '';                    // last console card that had the focus
   var hudTimer = null;
   var menuOpen = false, menuFocus = 0, tipTimer = null, lastStats = null, ignoreUntilUp = {};
   var panel = null, panelSaved = 0, qrUrl = '', tab = 'video', draft = null, wipeArmed = false, wiping = false;
   var HOME_IDS = ['pad-chip', 'btn-add', 'btn-settings'];
+  var GLOBAL_KEY = 'chiakitv.global', PROFILES_KEY = 'chiakitv.profiles';
+  var applied = null;       // quality sent to the module for the current connection
+  var retry = null, RETRIES = 3, RETRY_WAIT = 3000, lastPhase = '';
   var RATES = [0, 5000, 8000, 10000, 15000, 20000];
   var PRESETS = [{ id: 'fast', resolution: 540, fps: 60, bitrate: 5000 }, { id: 'bal', resolution: 720, fps: 60, bitrate: 10000 },
                  { id: 'max', resolution: 1080, fps: 30, bitrate: 20000 }];
@@ -45,6 +49,8 @@
   var I18N = {
     en: {
       add_console: 'Add console', tab_video: 'Video', tab_maint: 'Maintenance', video_quality: 'VIDEO QUALITY',
+      opt_for: 'Settings for', for_desc: 'Each console can have its own quality. Press Save.', for_all: 'All',
+      reconnecting: 'Connection lost. Reconnecting ({0} of {1})',
       opt_preset: 'Preset', preset_desc: 'Pick one, then fine-tune if you like.', preset_fast: 'Fast', preset_bal: 'Balanced', preset_max: 'Best quality',
       opt_rate: 'Bitrate', rate_desc: 'In Mbit/s. Lower it if the picture stutters.', opt_lat: 'Low latency', lat_desc: 'Less delay while playing.',
       on: 'On', off: 'Off', save: 'Save', done: 'Done', report_title: 'Technical report',
@@ -54,9 +60,11 @@
       pad_wait: 'Waiting for the phone', pad_on: 'Phone connected', pad_step3: 'Hold the phone sideways and play', pad_bt: 'Connect Bluetooth controller',
       bt_help: 'To connect the controller: Settings > General > External Device Manager > Bluetooth Device List. Put the controller in pairing mode (PS + Share).',
       add_title: 'Your consoles come from your PSN account', add_desc: 'Sign in and they show up by themselves.',
+      wake: 'Wake', wake_console: 'Wake console', pres_ready: 'Ready', pres_standby: 'Rest mode', pres_waking: 'Waking', pres_offline: 'Offline', remove: 'Remove', remove_confirm: 'Remove?',
+      ps4_pair: 'Pair a PS4', ps4_desc: 'A PS4 works on your home network only. On the PS4: Settings > Remote Play Connection Settings > Add Device.',
       direct_title: 'Direct connection at home', direct_desc: 'Pair once to connect much faster. On the PS5: Settings > System > Remote Play > Link Device.',
       direct_on: 'Paired', direct_off: 'Not paired', direct_pair: 'Pair with code', direct_unpair: 'Remove pairing', rp_direct: 'Direct connection at home',
-      code_title: 'Pairing code', code_sub: 'Type the 8 digits shown on the PS5.', code_hint: 'You can also use the remote\'s number keys.',
+      code_title: 'Pairing code', code_sub: 'Type the 8 digits shown on the PS5.', code_sub_ps4: 'Type the 8 digits shown on the PS4.', code_hint: 'You can also use the remote\'s number keys.',
       add_login: 'Sign in to PSN with your phone', add_refresh: 'Refresh list',
       fps_desc: 'These TVs run 1080p at 30 fps.',
       res_desc: 'Higher resolution looks sharper but needs a better network.',
@@ -147,9 +155,11 @@
       pad_wait: 'Esperando al móvil', pad_on: 'Móvil conectado', pad_step3: 'Pon el móvil en horizontal y juega', pad_bt: 'Conectar mando Bluetooth',
       bt_help: 'Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).',
       add_title: 'Tus consolas salen de tu cuenta PSN', add_desc: 'Inicia sesión y aparecerán solas.',
+      wake: 'Despertar', wake_console: 'Despertar consola', pres_ready: 'Encendida', pres_standby: 'En reposo', pres_waking: 'Despertando', pres_offline: 'Sin conexión', remove: 'Quitar', remove_confirm: '¿Borrar?',
+      ps4_pair: 'Vincular PS4', ps4_desc: 'La PS4 funciona solo en la red de casa. En la PS4: Ajustes > Ajustes de conexión de uso a distancia > Añadir dispositivo.',
       direct_title: 'Conexión directa en casa', direct_desc: 'Vincula una vez y conectará mucho antes. En la PS5: Ajustes > Sistema > Uso a distancia > Vincular dispositivo.',
       direct_on: 'Vinculada', direct_off: 'Sin vincular', direct_pair: 'Vincular con código', direct_unpair: 'Quitar vinculación', rp_direct: 'Conexión directa en casa',
-      code_title: 'Código de vinculación', code_sub: 'Escribe las 8 cifras que muestra la PS5.', code_hint: 'También puedes usar los números del mando.',
+      code_title: 'Código de vinculación', code_sub: 'Escribe las 8 cifras que muestra la PS5.', code_sub_ps4: 'Escribe las 8 cifras que muestra la PS4.', code_hint: 'También puedes usar los números del mando.',
       add_login: 'Iniciar sesión PSN con el móvil', add_refresh: 'Actualizar lista',
       fps_desc: 'En 1080p estas teles van a 30 fps.',
       res_desc: 'Más resolución se ve más nítido, pero pide mejor red.',
@@ -211,6 +221,8 @@
       ms: '{0} ms',
       connecting: 'Conectando',
       cancel: 'Cancelar',
+      opt_for: 'Ajustes para', for_desc: 'Cada consola puede tener su calidad. Pulsa Guardar.', for_all: 'Todas',
+      reconnecting: 'Se cortó la conexión. Reconectando ({0} de {1})',
       pin_title: 'PIN de inicio de sesión de la consola',
       pin_sub: 'Introduce el PIN del usuario en la consola.',
       pin_wrong: 'PIN incorrecto. Vuelve a introducirlo.',
@@ -238,7 +250,10 @@
     ['Looking for the console on your network', 'Buscando la consola en tu red'],
     ['Pairing with the console', 'Vinculando con la consola'],
     ['No PS5 found on this network. Turn it on and try again.', 'No se encuentra la PS5 en esta red. Enciéndela y prueba otra vez.'],
-    ['Pairing failed. Check the code on the PS5 and try again.', 'No se ha podido vincular. Revisa el código en la PS5 y prueba otra vez.'],
+    ['Pairing failed. Check the code on the console and try again.', 'No se ha podido vincular. Revisa el código en la consola y prueba otra vez.'],
+    ['No PS4 found on this network. Turn it on and try again.', 'No se encuentra la PS4 en esta red. Enciéndela y prueba otra vez.'],
+    ['PS4 not found on this network. Turn it on and try again.', 'No se encuentra la PS4 en esta red. Enciéndela y prueba otra vez.'],
+    ['This PS4 is too old. Update its system software first.', 'Esta PS4 está sin actualizar. Actualiza su software primero.'],
     ['Pairing could not start.', 'No se ha podido empezar la vinculación.'],
     ['The pairing is damaged. Pair the console again.', 'La vinculación está dañada. Vuelve a vincular la consola.'],
     ['Sign in to PSN first.', 'Primero inicia sesión en PSN.'],
@@ -320,8 +335,93 @@
     }
     return '';
   }
+  // ---- ajustes por consola ---------------------------------------------------
+  // The module keeps one quality setting, so the UI keeps the general one and the per-console ones
+  // and sends the right one just before connecting.
+  function load(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; }
+  }
+  function store(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  function quality(s) {
+    return { resolution: s.resolution || 720, fps: s.fps || 60, bitrate: s.bitrate || 0, lowLatency: s.lowLatency !== false };
+  }
+  function qualityFor(target) {
+    var own = (load(PROFILES_KEY) || {})[target];
+    return quality(own || load(GLOBAL_KEY) || (S && S.settings) || {});
+  }
+  function saveQuality(target, s) {
+    var all;
+    if (target === 'all') { store(GLOBAL_KEY, quality(s)); return; }
+    all = load(PROFILES_KEY) || {};
+    all[target] = quality(s);
+    store(PROFILES_KEY, all);
+  }
+  function sendQuality(s) {
+    post({ cmd: 'settings', resolution: s.resolution, fps: s.fps, bitrate: s.bitrate, lowLatency: s.lowLatency, lang: 'en' });
+    if (S) { S.settings = quality(s); }
+  }
+  function connectTo(duid) {
+    var own = !!(load(PROFILES_KEY) || {})[duid];
+    if (!load(GLOBAL_KEY)) { store(GLOBAL_KEY, quality(S.settings || {})); }
+    applied = { target: own ? duid : 'all', duid: duid, s: qualityFor(duid) };
+    sendQuality(applied.s);
+    post({ cmd: 'connect', duid: duid });
+  }
+  // The module drops to 720p when the TV cannot decode 1080p: remember it where it came from.
+  function keepDowngrade() {
+    // Only at the moment a connection ends: later the module may hold another console's settings.
+    if (!applied || S.phase !== 'idle' || lastPhase === 'idle' || lastPhase === '') { return; }
+    if (S.error && applied.s.resolution === 1080 && S.settings && S.settings.resolution === 720) {
+      applied.s.resolution = 720;
+      saveQuality(applied.target, applied.s);
+    }
+    applied = null;
+  }
+
+  // ---- reconexion ------------------------------------------------------------
+  function cancelRetry() {
+    if (retry) { clearTimeout(retry.timer); retry = null; }
+  }
+  function nextRetry(duid, attempt) {
+    cancelRetry();
+    if (attempt > RETRIES) { return; }
+    retry = { duid: duid, attempt: attempt, waiting: true };
+    retry.timer = setTimeout(function () {
+      retry.waiting = false;
+      connectTo(retry.duid);
+    }, RETRY_WAIT);
+  }
+  function trackRetry() {
+    var before = lastPhase;
+    lastPhase = S.phase;
+    if (S.phase === 'streaming') { cancelRetry(); return; }
+    if (S.phase !== 'idle' || before === 'idle' || (retry && retry.waiting)) { return; }
+    if (retry) {                     // an attempt ended without a picture
+      if (S.error) { nextRetry(retry.duid, retry.attempt + 1); } else { cancelRetry(); }
+    } else if (S.dropped && !document.hidden) {
+      nextRetry(S.lastDuid, 1);
+    }
+  }
+  function drawBusy() {
+    var waiting = !!(retry && retry.waiting);
+    $('busy-text').textContent = retry ? t('reconnecting', retry.attempt, RETRIES) : engineText(S.message);
+    show($('busy'), waiting || (S.phase === 'connecting' && !S.needPin));
+    if (retry) { show($('banner'), false); }
+  }
+
+  function drawFor(s) {
+    var list = ['all'], names = { all: t('for_all') }, consoles = (S && S.consoles) || [], i;
+    for (i = 0; i < consoles.length; i++) { list.push(consoles[i].duid); names[consoles[i].duid] = consoles[i].name || 'PS5'; }
+    show($('opt-for'), consoles.length > 0);
+    drawSeg('seg-for', list, s.target || 'all', function (v) { return names[v]; });
+    return list;
+  }
+
   function drawSettings() {
     var s = draft || currentSettings();
+    drawFor(s);
     drawSeg('seg-lang', LANGS, s.lang, function (v) { return LANG_NAMES[v]; });
     drawSeg('seg-preset', ['fast', 'bal', 'max'], presetOf(s), function (v) { return t('preset_' + v); });
     drawSeg('seg-res', RESOLUTIONS, s.resolution, function (v) { return v + 'p'; });
@@ -401,6 +501,8 @@
       sendInit();
     } else if (m.ev === 'state') {
       S = m.state;
+      keepDowngrade();
+      trackRetry();
       render();
     } else if (m.ev === 'persist') {
       if (wiping) { return; }
@@ -456,12 +558,15 @@
     for (n = 0; n < focusables.length; n++) {
       focusables[n].className = focusables[n].className.replace(/\s*focus/g, '') + (n === focusIndex ? ' focus' : '');
     }
+    cardDuid = focusables[focusIndex].getAttribute('data-card') || cardDuid;
+    markCard();
     scrollConsoles();
   }
 
   // With more than one console the list slides so the focused card stays visible.
   function scrollConsoles() {
     var box = $('consoles'), el = focusables[focusIndex];
+    if (el && el.getAttribute('data-card')) { el = el.parentNode; }
     if (!el || el.parentNode !== box) { return; }
     if (el.offsetTop < box.scrollTop) { box.scrollTop = el.offsetTop - 16; }
     else if (el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight) {
@@ -471,9 +576,10 @@
 
   function isPaired(duid) { return !!S && (S.paired || []).indexOf(duid) >= 0; }
 
-  // The console the "Add console" page is about: the last one used, else the first.
+  // The console the "Add console" page is about: the selected one, else the last one used or the first.
   function targetConsole() {
     var list = (S && S.consoles) || [], i;
+    for (i = 0; i < list.length; i++) { if (list[i].duid === cardDuid) { return list[i]; } }
     for (i = 0; i < list.length; i++) { if (list[i].duid === S.lastDuid) { return list[i]; } }
     return list[0] || null;
   }
@@ -481,7 +587,8 @@
   function drawAdd() {
     var c = S.loggedIn ? targetConsole() : null, paired = !!c && isPaired(c.duid);
     setT($('add-title'), c ? 'direct_title' : 'add_title');
-    setT($('add-desc'), c ? 'direct_desc' : 'add_desc');
+    setT($('add-desc'), c ? (c.ps4 ? 'ps4_desc' : 'direct_desc') : 'add_desc');
+    show($('btn-add-ps4'), !!S.loggedIn);
     $('add-state').textContent = c ? (c.name || 'PS5') + ' · ' + t(paired ? 'direct_on' : 'direct_off') : t(S.loggedIn ? 'psn_on' : 'psn_off');
     $('btn-add-go').textContent = t(S.loggedIn ? 'add_refresh' : 'add_login');
     setClass($('btn-add-go'), 'primary', !c);
@@ -498,43 +605,127 @@
     render();
   }
 
+  // Text and its state class live in separate spans so the language can change on its own.
+  function presence(state) {
+    var el = document.createElement('span'), dot = document.createElement('span'), label = document.createElement('span');
+    el.className = 'pres ' + state;
+    dot.className = 'dot';
+    setT(label, 'pres_' + state);
+    el.appendChild(dot); el.appendChild(label);
+    return el;
+  }
+  function consoleById(duid) {
+    var list = (S && S.consoles) || [], i;
+    for (i = 0; i < list.length; i++) { if (list[i].duid === duid) { return list[i]; } }
+    return null;
+  }
+  // Lights up the card that holds the selected button.
+  function markCard() {
+    var box = $('consoles'), el = focusables[focusIndex], i, card;
+    for (i = 0; i < box.children.length; i++) {
+      card = box.children[i];
+      card.className = card.className.replace(/\s*sel\b/g, '') + (el && el.parentNode === card ? ' sel' : '');
+    }
+  }
+  function canWake(c) { return !!c && isPaired(c.duid) && !!c.state && c.state !== 'ready'; }
+  function wakeSelected(duid) {
+    if (canWake(consoleById(duid)) && S.phase === 'idle') { post({ cmd: 'wake', duid: duid }); probeSoon(2000); }
+  }
+  // Removing a pairing takes two presses.
+  var removeArmed = null;
+  function removeConsole(el) {
+    var duid = el.getAttribute('data-card');
+    if (S.phase !== 'idle') { return; }
+    if (removeArmed && removeArmed.duid === duid && Date.now() - removeArmed.at < 5000) {
+      removeArmed = null;
+      post({ cmd: 'unpair', duid: duid });
+      return;
+    }
+    removeArmed = { duid: duid, at: Date.now() };
+    setT(el, 'remove_confirm');
+    el.className += ' armed';
+    setTimeout(function () {
+      setT(el, 'remove');
+      el.className = el.className.replace(/\s*armed/g, '');
+    }, 5000);
+  }
+  function cardButton(kind, duid, label) {
+    var el = document.createElement('div');
+    el.className = 'item cbtn ' + kind;
+    el.setAttribute('data-card', duid);
+    el.setAttribute('data-act', kind);
+    setT(el, label);
+    return el;
+  }
+  // Asks the module now and then whether the paired consoles are on; more often while one wakes up.
+  var probeTimer = null;
+  function probeSoon(ms) {
+    clearTimeout(probeTimer);
+    probeTimer = setTimeout(function () {
+      var list = (S && S.consoles) || [], waking = false, i;
+      if (!document.hidden && S && S.phase === 'idle' && !panel && !pairing) { post({ cmd: 'probe' }); }
+      for (i = 0; i < list.length; i++) { if (list[i].state === 'waking') { waking = true; } }
+      probeSoon(!S ? 1000 : (waking ? 3000 : 10000));  // soon after start-up, as soon as there is a state
+    }, ms);
+  }
+
   function buildConsoles() {
-    var box = $('consoles'), list = S.consoles || [], i, c, el, badge, text, name, sub, go;
-    var key = JSON.stringify([list, S.paired]), prev = focusables[focusIndex], prevDuid, n;
+    var box = $('consoles'), list = S.consoles || [], i, j, c, el, badge, text, name, sub, sep, tag, go, paired;
+    var key = JSON.stringify([list, S.paired]), prev = focusables[focusIndex], prevCard, prevAct, n;
     if (key === consolesKey) { return; }
     consolesKey = key;
-    prevDuid = prev ? prev.getAttribute('data-duid') : null;
+    removeArmed = null;
+    prevCard = prev ? prev.getAttribute('data-card') : null;
+    prevAct = prev ? prev.getAttribute('data-act') : null;
     while (box.firstChild) { box.removeChild(box.firstChild); }
     for (i = 0; i < list.length; i++) {
       c = list[i];
+      paired = isPaired(c.duid);
       el = document.createElement('div');
-      el.className = 'item console' + (c.remoteplay ? '' : ' disabled');
-      el.setAttribute('data-duid', c.duid);
-      el.setAttribute('data-ok', c.remoteplay ? '1' : '0');
+      el.className = 'console' + (c.ps4 ? ' ps4' : '') + (c.remoteplay ? '' : ' disabled');
       badge = document.createElement('div'); badge.className = 'cimg';
       text = document.createElement('div'); text.className = 'ctext';
       name = document.createElement('div'); name.className = 'console-name'; name.textContent = c.name || 'PS5';
       sub = document.createElement('div'); sub.className = 'console-sub';
-      setT(sub, isPaired(c.duid) ? 'rp_direct' : (c.remoteplay ? 'rp_on' : 'rp_off'));
-      go = document.createElement('div'); go.className = 'go'; setT(go, 'connect_go');
+      tag = document.createElement('span');
+      setT(tag, paired ? 'direct_on' : (c.remoteplay ? 'rp_on' : 'rp_off'));
+      if (paired && c.state) {
+        sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = '\u00b7';
+        sub.appendChild(presence(c.state)); sub.appendChild(sep);
+      }
+      sub.appendChild(tag);
       text.appendChild(name); text.appendChild(sub);
-      el.appendChild(badge); el.appendChild(text); el.appendChild(go);
+      el.appendChild(badge); el.appendChild(text);
+      // Same order as on newer TVs: Connect, Wake, Remove.
+      go = cardButton('go', c.duid, 'connect_go');
+      go.setAttribute('data-duid', c.duid);
+      go.setAttribute('data-ok', c.remoteplay ? '1' : '0');
+      el.appendChild(go);
+      if (canWake(c)) { el.appendChild(cardButton('wake', c.duid, 'wake')); }
+      if (paired) { el.appendChild(cardButton('del', c.duid, 'remove')); }
       box.appendChild(el);
     }
-    // odaklanabilir liste: konsollar + ayar kutulari
-    focusables = Array.prototype.slice.call(box.children).concat(HOME_IDS.map($));
+    // odaklanabilir liste: konsol dugmeleri + ayar kutulari
+    focusables = [];
+    for (i = 0; i < box.children.length; i++) {
+      el = box.children[i].querySelectorAll('.cbtn');
+      for (j = 0; j < el.length; j++) { focusables.push(el[j]); }
+    }
+    focusables = focusables.concat(HOME_IDS.map($));
     // Liste degisince odak ayni ogede kalsin: once ayni konsol, sonra ayni ayar kutusu, yoksa ilk oge.
     focusIndex = 0;
     if (!userMoved && list.length) {
       // Kullanici henuz gezinmedi: son baglanilan konsol (yoksa ilk konsol) hazir secili gelsin.
-      for (n = 0; n < list.length; n++) {
-        if (list[n].duid === S.lastDuid) { focusIndex = n; break; }
+      for (n = 0; n < focusables.length; n++) {
+        if (focusables[n].getAttribute('data-duid') === S.lastDuid) { focusIndex = n; break; }
       }
     } else {
+      // Same button of the same console; if it is gone, that console's Connect button.
       for (n = 0; n < focusables.length; n++) {
-        if ((prevDuid && focusables[n].getAttribute('data-duid') === prevDuid) || (prev && prev.id && focusables[n] === prev)) {
-          focusIndex = n;
-          break;
+        if (prev && prev.id && focusables[n] === prev) { focusIndex = n; break; }
+        if (prevCard && focusables[n].getAttribute('data-card') === prevCard) {
+          if (focusables[n].getAttribute('data-act') === 'go') { focusIndex = n; }
+          if (focusables[n].getAttribute('data-act') === prevAct) { focusIndex = n; break; }
         }
       }
     }
@@ -567,6 +758,7 @@
     if (!document.hidden) { return; }
     releaseHeld();
     down = {};
+    cancelRetry();
     if (streaming || (S && S.phase === 'connecting')) { post({ cmd: 'stop' }); }
   });
 
@@ -645,7 +837,7 @@
   function setClass(el, name, on) {
     el.className = el.className.replace(new RegExp('\\s*\\b' + name + '\\b', 'g'), '') + (on ? ' ' + name : '');
   }
-  function qr(data) { return 'https://api.qrserver.com/v1/create-qr-code/?size=390x390&margin=16&data=' + encodeURIComponent(data); }
+  function qr(data) { return window.ChiakiQR.dataUrl(data); }
 
   function render() {
     var i, busy, pad, url, empty = '';
@@ -690,13 +882,12 @@
     show($('banner'), !!S.error);
 
     setStreaming(S.phase === 'streaming');
-    $('busy-text').textContent = engineText(S.message);
-    show($('busy'), S.phase === 'connecting' && !S.needPin);
+    drawBusy();
     if (S.needPin && !pinShown) { pinValue = ''; pinFocus = 0; drawPin(); }
     pinShown = !!S.needPin;
     if (pinShown) { pairing = false; }
     setT($('pin-title'), pairing ? 'code_title' : 'pin_title');
-    setT($('pin-sub'), pairing ? 'code_sub' : (S.pinIncorrect ? 'pin_wrong' : 'pin_sub'));
+    setT($('pin-sub'), pairing ? (pairDuid.indexOf('ps4') === 0 ? 'code_sub_ps4' : 'code_sub') : (S.pinIncorrect ? 'pin_wrong' : 'pin_sub'));
     setT($('pin-hint'), pairing ? 'code_hint' : 'pin_hint');
     show($('pin'), pinShown || pairing);
   }
@@ -764,6 +955,11 @@
     else if (el.id === 'opt-rate') { s.bitrate = cycle(RATES, s.bitrate, dir); }
     else if (el.id === 'opt-lat') { s.lowLatency = !s.lowLatency; }
     else if (el.id === 'opt-lang') { s.lang = cycle(LANGS, s.lang, dir); }
+    else if (el.id === 'opt-for') {
+      s.target = cycle(drawFor(s), s.target, dir);
+      p = qualityFor(s.target);
+      s.resolution = p.resolution; s.fps = p.fps; s.bitrate = p.bitrate; s.lowLatency = p.lowLatency;
+    }
     else if (el.id === 'opt-preset') {
       i = ['fast', 'bal', 'max'].indexOf(presetOf(s));
       p = PRESETS[i < 0 ? 1 : (i + dir + PRESETS.length) % PRESETS.length];
@@ -774,8 +970,8 @@
 
   function saveSettings() {
     var s = draft;
-    post({ cmd: 'settings', resolution: s.resolution, fps: s.fps, bitrate: s.bitrate, lowLatency: s.lowLatency, lang: 'en' });
-    if (S) { S.settings = { resolution: s.resolution, fps: s.fps, bitrate: s.bitrate, lowLatency: s.lowLatency }; }
+    saveQuality(s.target, s);
+    sendQuality(s.target === 'all' ? s : qualityFor('all'));
     setLang(s.lang);
     closePanel();
     render();
@@ -788,9 +984,9 @@
   function panelItems() {
     var ids;
     if (panel === 'pad') { return byIds(['btn-pad-back', 'btn-pad-bt']); }
-    if (panel === 'add') { return byIds((S && S.loggedIn && targetConsole() ? ['btn-add-pair'] : []).concat(['btn-add-go', 'btn-add-cancel'])); }
+    if (panel === 'add') { return byIds((S && S.loggedIn && targetConsole() ? ['btn-add-pair'] : []).concat(S && S.loggedIn ? ['btn-add-ps4'] : [], ['btn-add-go', 'btn-add-cancel'])); }
     ids = ['tab-video', 'tab-psn', 'tab-maint'];
-    if (tab === 'video') { ids = ids.concat(['opt-lang', 'opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat', 'btn-save']); }
+    if (tab === 'video') { ids = ids.concat(['opt-lang'], S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat', 'btn-save']); }
     else if (tab === 'psn') { if (S && S.loggedIn) { ids.push('btn-logout'); } }
     else { ids = ids.concat(['btn-report', 'btn-wipe']); }
     return byIds(ids.concat(['btn-cancel']));
@@ -822,7 +1018,13 @@
     panel = name;
     for (k in PAGE_IDS) { if (PAGE_IDS.hasOwnProperty(k)) { show($(PAGE_IDS[k]), k === name); } }
     show($('pad-help'), false);
-    if (name === 'settings') { draft = currentSettings(); drawSettings(); showTab(which || 'video'); }
+    if (name === 'settings') {
+      draft = qualityFor('all');
+      draft.lang = lang;
+      draft.target = 'all';
+      drawSettings();
+      showTab(which || 'video');
+    }
     else { if (name === 'add' && S) { drawAdd(); } focusables = panelItems(); setFocus(0); }
   }
   function closePanel() {
@@ -847,7 +1049,8 @@
     if (!wipeArmed) { wipeArmed = true; setT($('btn-wipe'), 'wipe_again'); return; }
     wiping = true;
     post({ cmd: 'logout' });
-    try { localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(LANG_KEY); } catch (e) {}
+    try { localStorage.removeItem(CONFIG_KEY); localStorage.removeItem(LANG_KEY);
+      localStorage.removeItem(GLOBAL_KEY); localStorage.removeItem(PROFILES_KEY); } catch (e) {}
     setTimeout(function () { location.reload(); }, 800);
   }
   function openBluetooth() {
@@ -871,13 +1074,18 @@
     else if (id === 'btn-add-go') {
       if (S.loggedIn) { post({ cmd: 'refresh' }); closePanel(); } else { openPanel('settings', 'psn'); }
     }
+    else if (id === 'btn-add-ps4') {
+      if (S.phase === 'idle') { openCode('ps4'); }
+    }
     else if (id === 'btn-add-pair') {
       var c = targetConsole();
       if (!c || S.phase !== 'idle') { return; }
       if (isPaired(c.duid)) { post({ cmd: 'unpair', duid: c.duid }); } else { openCode(c.duid); }
     }
     else if (id.indexOf('opt-') === 0) { changeSetting(el, 1); }
-    else if (el.getAttribute('data-ok') === '1' && S.phase === 'idle') { post({ cmd: 'connect', duid: el.getAttribute('data-duid') }); }
+    else if (el.getAttribute('data-act') === 'wake') { wakeSelected(el.getAttribute('data-card')); }
+    else if (el.getAttribute('data-act') === 'del') { removeConsole(el); }
+    else if (el.getAttribute('data-ok') === '1' && S.phase === 'idle') { connectTo(el.getAttribute('data-duid')); }
   }
 
   // Moves the focus to the closest element in the direction of the arrow.
@@ -903,6 +1111,7 @@
     if (k === KEY.BACK) { if (panel) { closePanel(); } else { exitApp(); } return; }
     if (!panel && k === KEY.YELLOW) { openPanel('add'); return; }
     if (!panel && k === KEY.BLUE) { openPanel('settings'); return; }
+    if (!panel && k === KEY.GREEN) { wakeSelected(cardDuid); return; }
     if (!el) { return; }
     if (k === KEY.UP) { move(0, -1); }
     else if (k === KEY.DOWN) { move(0, 1); }
@@ -966,7 +1175,8 @@
     if (streaming && ignoreUntilUp[k] && !menuOpen) { return; }
     if (streaming && menuOpen && repeat && (k === KEY.OK || k === KEY.BACK || k === KEY.INFO)) { return; }
     if (streaming) { streamKeyDown(k); return; }
-    if (S.phase === 'connecting') { if (k === KEY.BACK) { post({ cmd: 'stop' }); } return; }
+    if (retry && retry.waiting) { if (k === KEY.BACK) { cancelRetry(); render(); } return; }
+    if (S.phase === 'connecting') { if (k === KEY.BACK) { cancelRetry(); post({ cmd: 'stop' }); } return; }
     homeKey(k);
   });
   document.addEventListener('keyup', function (e) {
@@ -989,6 +1199,7 @@
   buildKeypad();
   try { if (LANGS.indexOf(localStorage.getItem(LANG_KEY)) >= 0) { lang = localStorage.getItem(LANG_KEY); } } catch (e) {}
   applyI18n();
+  probeSoon(1500);
   focusables = HOME_IDS.map($);
   setFocus(0);
   if (isTizen) { registerKeys(); }

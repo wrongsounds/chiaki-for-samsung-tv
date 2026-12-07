@@ -84,6 +84,9 @@ Core::Core(Platform* platform)
       busy_(false),
       connecting_(false),
       streaming_(false),
+      probing_(false),
+      had_stream_(false),
+      dropped_(false),
       setup_port_(0),
       pair_fails_(0),
       pair_lock_level_(0),
@@ -253,6 +256,7 @@ void Core::Init(const std::string& local_ip, int setup_port, const std::string& 
           p.host = util::JStr(item, "host");
           p.regist_key = util::JStr(item, "registKey");
           p.rp_key = util::JStr(item, "rpKey");
+          p.ps4 = p.duid.compare(0, 4, "ps4:") == 0;
           if (!p.duid.empty() && p.regist_key.size() == 32 && p.rp_key.size() == 32) paired_.push_back(p);
         }
       }
@@ -299,6 +303,7 @@ std::string Core::StateJson(bool for_tv) {
   util::JAdd(root, "phase", phase);
   util::JAdd(root, "message", message_);
   util::JAdd(root, "error", error_);
+  util::JAddBool(root, "dropped", dropped_);
   util::JAdd(root, "ip", local_ip_);
   util::JAddInt(root, "port", setup_port_);
   if (for_tv) util::JAdd(root, "code", pair_code_);
@@ -312,7 +317,25 @@ std::string Core::StateJson(bool for_tv) {
   for (size_t i = 0; i < paired_.size(); i++)
     json_object_array_add(paired, json_object_new_string(paired_[i].duid.c_str()));
   json_object_object_add(root, "paired", paired);
-  json_object_object_add(root, "consoles", ConsolesJson(consoles_));
+  json_object* list = ConsolesJson(consoles_);
+  for (size_t i = 0; i < paired_.size(); i++) {
+    if (!paired_[i].ps4) continue;
+    json_object* item = json_object_new_object();
+    util::JAdd(item, "duid", paired_[i].duid);
+    util::JAdd(item, "name", paired_[i].name);
+    util::JAddBool(item, "remoteplay", true);
+    util::JAddBool(item, "ps4", true);
+    json_object_array_add(list, item);
+  }
+  for (size_t i = 0; i < static_cast<size_t>(json_object_array_length(list)); i++) {
+    json_object* item = json_object_array_get_idx(list, i);
+    std::map<std::string, std::string>::const_iterator seen = presence_.find(util::JStr(item, "duid"));
+    if (seen == presence_.end()) continue;
+    std::map<std::string, int64_t>::const_iterator wake = waking_.find(seen->first);
+    bool waking = wake != waking_.end() && util::NowMs() < wake->second && seen->second != "ready";
+    util::JAdd(item, "state", waking ? "waking" : seen->second.c_str());
+  }
+  json_object_object_add(root, "consoles", list);
   json_object* settings = json_object_new_object();
   util::JAddInt(settings, "resolution", resolution_);
   util::JAddInt(settings, "fps", fps_);
@@ -693,16 +716,37 @@ void Core::DoPairConsole(std::string duid, uint32_t pin) {
     EndJob("Sign in to PSN first.");
     return;
   }
-  std::vector<lan::Host> hosts = lan::Scan(ip, 2000);
-  const lan::Host* host = PickHost(hosts, name);
+  bool ps4 = duid.compare(0, 3, "ps4") == 0;
+  std::vector<lan::Host> hosts = lan::Scan(ip, ps4, 2000);
+  const lan::Host* host = NULL;
+  if (ps4) {
+    // The first one that is not paired yet.
+    Paired known;
+    for (size_t i = 0; i < hosts.size() && !host; i++)
+      if (!FindPaired("ps4:" + hosts[i].id, &known)) host = &hosts[i];
+    if (!host && !hosts.empty()) host = &hosts[0];
+  } else {
+    host = PickHost(hosts, name);
+  }
   if (!host) {
-    EndJob("No PS5 found on this network. Turn it on and try again.");
+    EndJob(ps4 ? "No PS4 found on this network. Turn it on and try again."
+               : "No PS5 found on this network. Turn it on and try again.");
     return;
+  }
+  ChiakiTarget target = CHIAKI_TARGET_PS5_1;
+  if (ps4) {
+    duid = "ps4:" + host->id;
+    long version = strtol(host->version.c_str(), NULL, 10);
+    if (version > 0 && version < 7000000) {
+      EndJob("This PS4 is too old. Update its system software first.");
+      return;
+    }
+    target = version > 0 && version < 8000000 ? CHIAKI_TARGET_PS4_9 : CHIAKI_TARGET_PS4_10;
   }
   BeginJob("Pairing with the console");
   ChiakiRegistInfo info;
   memset(&info, 0, sizeof(info));
-  info.target = CHIAKI_TARGET_PS5_1;
+  info.target = target;
   info.host = host->ip.c_str();
   memcpy(info.psn_account_id, account, sizeof(account));
   info.pin = pin;
@@ -715,11 +759,12 @@ void Core::DoPairConsole(std::string duid, uint32_t pin) {
   }
   chiaki_regist_fini(&regist);  // waits for the library thread, which has its own time limits
   if (!result.ok) {
-    EndJob("Pairing failed. Check the code on the PS5 and try again.");
+    EndJob("Pairing failed. Check the code on the console and try again.");
     return;
   }
   Paired p;
   p.duid = duid;
+  p.ps4 = ps4;
   p.name = name.empty() ? host->name : name;
   p.host = host->ip;
   p.regist_key = util::Hex(reinterpret_cast<const uint8_t*>(result.host.rp_regist_key), 16);
@@ -751,13 +796,75 @@ void Core::UnpairConsole(const std::string& duid) {
   Notify();
 }
 
+// The registration key is itself a hex string; the wake-up credential is its value.
+static bool WakeCredential(const std::string& regist_key, uint64_t* credential) {
+  std::vector<uint8_t> key;
+  if (!util::ParseHex(regist_key, &key)) return false;
+  std::string text(key.begin(), key.end());
+  *credential = strtoull(text.c_str(), NULL, 16);
+  return true;
+}
+
+void Core::ProbeConsoles() {
+  {
+    Lock l(&mu_);
+    if (!booted_ || probing_ || busy_ || connecting_ || streaming_ || paired_.empty()) return;
+    probing_ = true;
+  }
+  Enqueue([this]() { DoProbe(); });
+}
+
+void Core::DoProbe() {
+  std::vector<Paired> paired;
+  {
+    Lock l(&mu_);
+    paired = paired_;
+  }
+  for (size_t i = 0; i < paired.size(); i++) {
+    {
+      Lock l(&mu_);
+      if (connecting_ || streaming_) break;  // do not delay a connection
+    }
+    lan::Host host;
+    bool found = lan::Query(paired[i].host, paired[i].ps4, 600, &host);
+    Lock l(&mu_);
+    presence_[paired[i].duid] = !found ? "offline" : (host.standby ? "standby" : "ready");
+  }
+  {
+    Lock l(&mu_);
+    probing_ = false;
+  }
+  Notify();
+}
+
+void Core::WakeConsole(const std::string& duid) {
+  std::string id = duid;
+  Enqueue([this, id]() { DoWake(id); });
+}
+
+void Core::DoWake(std::string duid) {
+  Paired p;
+  uint64_t credential = 0;
+  if (!FindPaired(duid, &p) || !WakeCredential(p.regist_key, &credential)) return;
+  chiaki_discovery_wakeup(&log_, NULL, p.host.c_str(), credential, !p.ps4);
+  {
+    Lock l(&mu_);
+    waking_[duid] = util::NowMs() + 45000;
+    if (presence_[duid].empty()) presence_[duid] = "standby";
+  }
+  Notify();
+}
+
 bool Core::PrepareDirect(Paired* p) {
   ConnectStep("Looking for the console on your network");
   lan::Host host;
-  if (!lan::Query(p->host, 700, &host) && !lan::Query(p->host, 700, &host)) {
+  if (!lan::Query(p->host, p->ps4, 700, &host) && !lan::Query(p->host, p->ps4, 700, &host)) {
     // The router may have given it another address.
-    std::vector<lan::Host> hosts = lan::Scan(local_ip(), 1500);
-    const lan::Host* found = PickHost(hosts, p->name);
+    std::vector<lan::Host> hosts = lan::Scan(local_ip(), p->ps4, 1500);
+    const lan::Host* found = NULL;
+    for (size_t i = 0; p->ps4 && i < hosts.size(); i++)
+      if ("ps4:" + hosts[i].id == p->duid) found = &hosts[i];
+    if (!p->ps4) found = PickHost(hosts, p->name);
     if (!found) return false;
     host = *found;
     p->host = host.ip;
@@ -771,18 +878,15 @@ bool Core::PrepareDirect(Paired* p) {
   if (!host.standby) return true;
 
   ConnectStep("Waking the console");
-  std::vector<uint8_t> key;
-  if (!util::ParseHex(p->regist_key, &key)) return false;
-  // The registration key is itself a hex string; the wake-up credential is its value.
-  std::string text(key.begin(), key.end());
-  uint64_t credential = strtoull(text.c_str(), NULL, 16);
+  uint64_t credential = 0;
+  if (!WakeCredential(p->regist_key, &credential)) return false;
   int64_t deadline = util::NowMs() + 45000, next_wake = 0;
   while (util::NowMs() < deadline && !StopRequested()) {
     if (util::NowMs() >= next_wake) {
-      chiaki_discovery_wakeup(&log_, NULL, p->host.c_str(), credential, true);
+      chiaki_discovery_wakeup(&log_, NULL, p->host.c_str(), credential, !p->ps4);
       next_wake = util::NowMs() + 5000;
     }
-    if (lan::Query(p->host, 500, &host) && !host.standby) {
+    if (lan::Query(p->host, p->ps4, 500, &host) && !host.standby) {
       usleep(2000 * 1000);  // Remote Play needs a moment after waking
       return true;
     }
@@ -799,6 +903,8 @@ void Core::Connect(const std::string& duid) {
     connecting_ = true;
     stop_requested_ = false;
     stream_error_.clear();
+    had_stream_ = false;
+    dropped_ = false;
     message_ = L("Bağlantı hazırlanıyor");
     error_.clear();
   }
@@ -818,7 +924,8 @@ void Core::DoConnect(std::string duid) {
       return;
     }
   }
-  if (!util::ParseHex(duid, &duid_bytes) || duid_bytes.size() != 32) {
+  bool ps4 = duid.compare(0, 4, "ps4:") == 0;
+  if (!ps4 && (!util::ParseHex(duid, &duid_bytes) || duid_bytes.size() != 32)) {
     ConnectFailed(L("Geçersiz konsol kimliği."));
     return;
   }
@@ -826,6 +933,10 @@ void Core::DoConnect(std::string duid) {
   bool direct = FindPaired(duid, &paired) && PrepareDirect(&paired);
   if (StopRequested()) {
     ConnectFailed("");
+    return;
+  }
+  if (ps4 && !direct) {
+    ConnectFailed("PS4 not found on this network. Turn it on and try again.");
     return;
   }
   if (!direct) {
@@ -917,7 +1028,7 @@ void Core::DoConnect(std::string duid) {
   // 2) Oturumu baslat. Delik acma oturumunun sahipligi buradan sonra kutuphanededir.
   ChiakiConnectInfo info;
   memset(&info, 0, sizeof(info));
-  info.ps5 = true;
+  info.ps5 = !ps4;
   // Over PSN the address is not used, but it must still be a valid string.
   info.host = direct ? paired.host.c_str() : name.c_str();
   if (direct) {
@@ -1165,6 +1276,7 @@ void Core::EventCb(ChiakiEvent* event, void* user) {
         Lock l(&self->mu_);
         self->connecting_ = false;
         self->streaming_ = true;
+        self->had_stream_ = true;
         self->rtt_ms_ = static_cast<int>(self->session_.rtt_us / 1000);
         self->frames_lost_ = 0;
         self->bytes_window_ = 0;
@@ -1248,6 +1360,12 @@ void Core::DoCleanupSession(ChiakiQuitReason reason, std::string reason_str) {
     } else {
       error = QuitText(reason, reason_str);
     }
+    // Reconnecting only makes sense for a lost connection: not when someone ended it on purpose.
+    dropped_ = had_stream_ && !error.empty() && stream_error_.empty() && !stop_requested_ &&
+               reason != CHIAKI_QUIT_REASON_STREAM_CONNECTION_REMOTE_SHUTDOWN &&
+               reason != CHIAKI_QUIT_REASON_STREAM_CONNECTION_REMOTE_DISCONNECTED &&
+               reason != CHIAKI_QUIT_REASON_SESSION_REQUEST_RP_IN_USE;
+    had_stream_ = false;
     stream_error_.clear();
     streaming_ = false;
     connecting_ = false;

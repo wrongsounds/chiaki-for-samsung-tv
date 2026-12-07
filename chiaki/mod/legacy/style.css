@@ -54,17 +54,31 @@ body {
 .console { display: flex; align-items: center; position: relative; overflow: hidden; height: 360px; padding: 0 64px 0 524px; margin-bottom: 32px; border-radius: 40px; background: rgba(255,255,255,0.09); }
 .console:last-child { margin-bottom: 0; }
 .console .cimg { position: absolute; left: 0; top: 0; width: 480px; height: 360px; background: url("../img/ps5.png") 66px -425px / auto 850px no-repeat; opacity: 0.5; -webkit-mask-image: -webkit-linear-gradient(left, #000 35%, transparent); }
-.console.item.focus { background: linear-gradient(135deg, rgba(42,140,240,0.55), rgba(0,112,209,0.30)); box-shadow: 0 0 0 5px #53a8ff; -webkit-transform: none; transform: none; }
-.console.focus .cimg { opacity: 0.8; }
-.console-name { font-size: 72px; font-weight: 300; line-height: 1.15; }
+.console.ps4 .cimg { background: url("../img/ps4.png") 10px 20px / auto 380px no-repeat; }
+.console.sel { background: linear-gradient(135deg, rgba(120,160,220,0.22), rgba(255,255,255,0.09)); }
+.console.sel .cimg { opacity: 0.8; }
+.console .ctext { min-width: 0; margin-right: 24px; }
+.console-name { font-size: 72px; font-weight: 300; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .console-sub { font-size: 28px; color: #a4adc4; margin-top: 14px; }
-.console .go { margin-left: auto; flex-shrink: 0; height: 72px; line-height: 72px; padding: 0 40px; border-radius: 999px; font-size: 28px; font-weight: 500; background: #2a8cf0; }
+.console .cbtn.item { flex-shrink: 0; height: 72px; line-height: 72px; padding: 0 40px; margin-left: 16px; border-radius: 999px; font-size: 28px; font-weight: 500; white-space: nowrap; }
+.console .go.item { margin-left: auto; background: #2a8cf0; }
+.console .wake.item { background: #35c78f; color: #04271b; }
+.console .del.item { background: rgba(255,90,95,0.22); color: #ffb3b5; }
+.console .go.item.focus { background: #3d9bff; color: #fff; box-shadow: 0 0 0 5px #fff; }
+.console .wake.item.focus { background: #4fe0a8; color: #04271b; box-shadow: 0 0 0 5px #fff; }
+.console .del.item.focus, .console .del.item.armed { background: #ff5a5f; color: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,0.9); }
 .console.disabled { opacity: 0.55; }
 .empty { font-size: 30px; font-weight: 300; color: #a4adc4; }
 .banner { margin-bottom: 14px; padding: 22px 30px; border-radius: 22px; background: rgba(240,90,126,0.2); font-size: 28px; color: #ffd9e1; }
 .foot { display: flex; align-items: center; height: 36px; font-size: 23px; color: #a4adc4; }
 .rk { display: inline-block; width: 34px; height: 34px; line-height: 34px; margin-right: 14px; border-radius: 17px; background: rgba(255,255,255,0.2); color: #fff; font-size: 15px; font-weight: 700; text-align: center; }
 .rk.yellow { background: #f2c94c; }
+.rk.green { background: #36c691; }
+.dot { display: inline-block; width: 14px; height: 14px; margin-right: 12px; border-radius: 50%; background: #7f89aa; }
+.pres { letter-spacing: 2px; text-transform: uppercase; color: #7f89aa; }
+.console-sub .sep { margin: 0 14px; color: rgba(255,255,255,0.4); }
+.pres.ready { color: #36c691; } .pres.ready .dot { background: #36c691; }
+.pres.standby, .pres.waking { color: #e0ab4f; } .pres.standby .dot, .pres.waking .dot { background: #f2c94c; }
 .hgap { width: 56px; }
 .ver { margin-left: auto; font-size: 20px; color: #6b7390; }
 .key { display: inline-block; padding: 4px 18px; border-radius: 999px; background: rgba(255,255,255,0.2); color: #fff; margin-right: 14px; font-weight: 600; }
@@ -82,7 +96,12 @@ body {
 .prow.last, #page-video .prow { border-bottom: 0; }
 .prow.item { background: none; border-radius: 22px; }
 .prow.item.focus { background: rgba(255,255,255,0.1); box-shadow: 0 0 0 3px rgba(255,255,255,0.85); -webkit-transform: none; transform: none; }
-#page-video .prow { min-height: 94px; padding-top: 4px; padding-bottom: 4px; }
+#page-video .prow { min-height: 83px; padding-top: 1px; padding-bottom: 1px; }
+#page-video .ptext h4 { font-size: 31px; }
+#page-video .ptext p { margin-top: 3px; font-size: 20px; }
+#page-video .seg { padding: 5px; }
+#page-video .seg span { padding-top: 9px; padding-bottom: 9px; }
+#seg-for span { max-width: 250px; padding-left: 30px; padding-right: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .section { margin: 6px 6px 2px; font-size: 22px; letter-spacing: 4px; color: #7f89aa; }
 .ptext h4 { margin: 0; font-size: 34px; font-weight: 500; }
 .ptext p { margin: 6px 0 0; font-size: 22px; font-weight: 300; color: #a4adc4; }

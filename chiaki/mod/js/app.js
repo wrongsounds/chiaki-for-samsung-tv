@@ -2291,8 +2291,7 @@ function renderPadQr(url, code) {
   var urlEl = document.getElementById('pad-url');
   if (qr) {
     qr.classList.toggle('hidden', !url);
-    if (url) qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=390x390&margin=16&data='
-      + encodeURIComponent(url + '/pad');
+    if (url) qr.src = window.ChiakiQR.dataUrl(url + '/pad');
   }
   if (urlEl) urlEl.textContent = url ? '(' + url.replace('http://', '') + '/pad)' : '';
   var digits = document.querySelectorAll('#pad-code b');
@@ -2345,8 +2344,7 @@ function renderPsnLoginHelper(phoneUrl, code) {
   var sonyUrl = window.ChiakiPSN.loginUrl();
   var target = phoneUrl || sonyUrl;
   if (qr)
-    qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=390x390&margin=16&data='
-      + encodeURIComponent(target);
+    qr.src = window.ChiakiQR.dataUrl(target);
   if (steps) steps.classList.toggle('hidden', !phoneUrl);
   if (tip) {
     tip.classList.toggle('hidden', !!phoneUrl);

@@ -5,8 +5,8 @@ Samsung TVs from 2016 onwards. Models from 2020 (Tizen 5.5) use the main engine;
 limits. Only one 2021 and one 2018 model have been tested; see the [tested TVs](../README.md#tested-tvs) table.
 
 ## What is different on a 2016 to 2019 TV?
-PS5 only, 720p at 60 fps or 1080p at 30 fps, no rumble, no DualSense extras, no automatic reconnection and no per-console
-profiles. You sign in to PSN first; pairing with the 8-digit code (**Add console**) is then what makes connecting fast.
+720p at 60 fps or 1080p at 30 fps, no rumble and no DualSense extras. Version 0.3.0 is also PS5 only, without automatic
+reconnection or per-console settings; the 0.4.0 beta adds both, and experimental PS4 support. You sign in to PSN first; pairing with the 8-digit code (**Add console**) is then what makes connecting fast.
 
 ## Connecting takes a long time on my older TV
 The console is not paired for the direct connection. Press **Add console → Pair with code**.

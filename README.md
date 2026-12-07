@@ -11,7 +11,13 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 > [Tested TVs](#tested-tvs)) with **one** PS5 on a local network. PS4 has not been tested. I don't know whether it works
 > on your model. If you try it, please report the result in the issues (TV model, year, outcome).
 
-## New in 0.3.0: older TVs (2016 to 2019)
+## 0.4.0 beta
+A pre-release with more for [older TVs](#older-tvs-2016-to-2019): console status with a **Wake** button, automatic
+reconnection, separate settings per console and **experimental PS4 support** (never tried with a real PS4). QR codes are
+now made by the TV itself, on every model, instead of by an online service. Download it from
+[Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases); the stable version is still 0.3.0.
+
+## Older TVs (2016 to 2019)
 The same app now also runs on older Samsung TVs. It checks what the TV can do and starts the matching engine, so there is
 nothing to choose. On these TVs it is built on [chiaki-tv](https://github.com/MuratDugan/chiaki-tv) by MuratDugan, adapted to
 this project: the same look, and a **direct connection at home** instead of going through PSN every time.
@@ -20,8 +26,8 @@ this project: the same look, and a **direct connection at home** instead of goin
 - Pair it once with the console's 8-digit code to connect directly, which takes a couple of seconds on the tested TV.
   Without pairing, or if the console is not found at home, it connects through PSN (slower).
 
-The older engine has limits: PS5 only, 720p at 60 fps or 1080p at 30 fps, no rumble, no DualSense touchpad or gyroscope,
-no automatic reconnection and no per-console profiles. I am working on bringing over as much as possible.
+The older engine has limits: 720p at 60 fps or 1080p at 30 fps, no rumble, and no DualSense touchpad or gyroscope. In
+0.3.0 it is also PS5 only, with no automatic reconnection and no per-console settings.
 
 ## Screenshots
 <p align="center">

@@ -188,6 +188,10 @@ class ChiakiInstance : public pp::Instance, public Platform {
       core_->Connect(util::JStr(msg, "duid"));
     } else if (cmd == "pair") {
       core_->PairConsole(util::JStr(msg, "duid"), util::JStr(msg, "pin"));
+    } else if (cmd == "probe") {
+      core_->ProbeConsoles();
+    } else if (cmd == "wake") {
+      core_->WakeConsole(util::JStr(msg, "duid"));
     } else if (cmd == "unpair") {
       core_->UnpairConsole(util::JStr(msg, "duid"));
     } else if (cmd == "stop") {

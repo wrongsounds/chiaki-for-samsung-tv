@@ -37,7 +37,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
+          # Notes that start with "Beta" are published as a pre-release.
+          pre=""
+          if head -n 1 "docs/release-notes/$GITHUB_REF_NAME.md" | grep -q "^Beta"; then pre="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" $pre \
             --title "Chiaki for Samsung TV $GITHUB_REF_NAME" \
             --notes-file "docs/release-notes/$GITHUB_REF_NAME.md" \
             chiaki-for-samsung-tv-installer-*.zip ChiakiForSamsungTV-*.wgt DsInputBridge-prebuilt.zip
