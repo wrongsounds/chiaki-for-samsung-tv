@@ -6,7 +6,8 @@ limits. Very few models have been tried so far; see the [tested TVs](../README.m
 
 ## What is different on a 2016 to 2020 TV?
 720p at 60 fps or 1080p at 30 fps, no rumble and no DualSense extras. PS4 support is experimental. 2020 TVs need
-version 0.4.1 or newer. You sign in to PSN first; pairing with the 8-digit code (**Add console**) is then what makes connecting fast.
+version 0.4.1 or newer. You sign in to PSN first (except for a PS4 with the 0.5.0 beta, see below); pairing with the 8-digit code
+(**Add console**) is then what makes connecting fast.
 
 ## Why do I only get 720p?
 A standard or Slim PS4 streams up to 720p; only the PS4 Pro and the PS5 reach 1080p. On a 2016 to 2020 TV, choose 720p

@@ -19,7 +19,8 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 
 ## 0.5.0 beta
 A pre-release to try: pairing a PS4 without a PSN sign-in on older TVs, typing on your phone when the console asks for
-text, an optional network test and a clearer weak-connection notice. Most of it has only been checked in a simulator.
+text, an optional network test and a clearer weak-connection notice. Little of it has been tried on real hardware so
+far; one user reports that the PS4 pairing works.
 Download it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases), or turn on **Show beta
 versions** in Apps2Samsung; the stable version is still 0.4.1.
 
@@ -34,7 +35,7 @@ nothing to choose. On these TVs it is built on [chiaki-tv](https://github.com/Mu
 this project: the same look, and a **direct connection at home** instead of going through PSN every time.
 
 - Sign in to PSN once (from your phone). Your PS5 appears by itself; a PS4 (experimental) is added with
-  **Add console → Pair a PS4**.
+  **Add console → Pair a PS4**. In the 0.5.0 beta a PS4 can also be paired without signing in.
 - Pair it once with the console's 8-digit code to connect directly, which takes a couple of seconds on the tested TV.
   Without pairing, or if the console is not found at home, it connects through PSN (slower).
 
