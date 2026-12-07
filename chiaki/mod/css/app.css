@@ -522,7 +522,7 @@ h2 { font-size: 52px; font-weight: 300; margin-bottom: 16px; letter-spacing: 0.0
   z-index: 4;
   margin: 0;
 }
-.settings-panel.psn-page > .settings-actions { display: none; }
+/* actions row stays visible on every tab */
 .settings-panel .tv-input,
 .settings-panel .tv-select-wrap,
 #regist-form .tv-select-wrap { width: 360px; }
@@ -732,3 +732,14 @@ h2 { font-size: 52px; font-weight: 300; margin-bottom: 16px; letter-spacing: 0.0
 }
 .hud-hint { margin-top: 20px; font-size: 20px; color: var(--text-faint); }
 
+
+/* ---------- shortcut notice at the start of a stream ---------- */
+.stream-tip {
+  position: absolute; left: 0; right: 0; top: 124px; z-index: 3;
+  text-align: center; font-size: 28px; color: #e2e8f0; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s ease-out;
+}
+.stream-tip.show { opacity: 1; }
+.stream-tip .tip-pill { display: inline-block; padding: 14px 32px; border-radius: 44px; background: rgba(8,12,26,0.86); }
+.stream-tip b { display: inline-block; padding: 4px 18px; border-radius: 999px; background: rgba(255,255,255,0.2); color: #fff; font-weight: 600; }
+.stream-tip i { margin: 0 8px; font-style: normal; color: #53a8ff; }

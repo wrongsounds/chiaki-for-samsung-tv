@@ -99,6 +99,16 @@
 #define CT_DISPATCH_TO_WORKER(trampoline, argsPtr) (trampoline)((void *)(argsPtr))
 #endif
 
+// Phone sign-in server (httpd.cc)
+namespace httpd
+{
+void Start(int port, const std::string &code, const std::function<void(const std::string &)> &on_redirect,
+	const std::function<void(const std::string &)> &on_state,
+	const std::function<void(const std::string &)> &on_pad);
+void SetInfo(const std::string &json);
+void Stop();
+}
+
 namespace
 {
 
@@ -174,9 +184,9 @@ void EmitEvent(const char *type, const std::string &payload_json_fields = "")
 	EmitJson(json);
 }
 
-// DualSense haptics audio cannot be played on the gamepad over
-// Bluetooth from the TV; it is reduced to a rumble intensity (0-255 per
-// side) as chiaki-ng does for gamepads without a haptic speaker.
+// El audio de hápticos del DualSense no se puede reproducir en el mando por
+// Bluetooth desde la tele; se resume a una intensidad de vibración (0-255 por
+// lado) como hace chiaki-ng con mandos sin altavoz háptico.
 static void HapticsFrameCb(uint8_t *buf, size_t buf_size, void *user)
 {
 	static uint64_t last_emit = 0;
@@ -245,8 +255,8 @@ struct BridgeState
 	unsigned stream_w = 0, stream_h = 0, stream_fps = 0;
 	bool stream_hdr = false;
 	uint64_t stat_bytes = 0, stat_frames = 0;
-	// Fine measurements (per ~1 s interval): gaps between received frames,
-	// lost/recovered frames reported by the video receiver.
+	// Mediciones finas (por intervalo de ~1 s): huecos entre fotogramas recibidos,
+	// fotogramas perdidos/recuperados que informa el receptor de vídeo.
 	std::chrono::steady_clock::time_point stat_last_frame;
 	bool stat_have_last = false;
 	double stat_gap_sum = 0, stat_gap_sq = 0, stat_gap_max = 0;
@@ -291,17 +301,17 @@ void DispatchToWorker(std::function<void()> fn)
 	CT_DISPATCH_TO_WORKER(ClosureTrampoline, new std::function<void()>(std::move(fn)));
 }
 
-// Network recovery counters (read by the streamStats event).
+// Contadores de recuperación de red (los lee el evento streamStats).
 static std::atomic<unsigned> g_cnt_resend{0}, g_cnt_fec{0}, g_cnt_idr{0};
 
-// Audio measurements (read and reset on every streamStats).
+// Medidas del audio (se leen y reinician en cada streamStats).
 static std::atomic<unsigned> g_audio_plc{0};
 static std::atomic<long long> g_audio_gap_max_us{0}, g_audio_last_us{0};
 static std::atomic<unsigned> g_audio_gaps40{0};
 static ChiakiAudioSinkFrame g_orig_audio_frame_cb = nullptr;
 static void *g_orig_audio_user = nullptr;
-// Counts the "reconstructed" audio frames (the receiver delivers size 0 when a packet
-// is missing and the Opus decoder conceals it) and the gaps between frames.
+// Cuenta las tramas de audio "reconstruidas" (el receptor entrega tamaño 0 cuando falta
+// un paquete y el decodificador Opus lo oculta) y los huecos entre tramas.
 static void CountingAudioCb(uint8_t *buf, size_t buf_size, void *user)
 {
 	(void)user;
@@ -550,9 +560,9 @@ void OpusSettingsCb(uint32_t channels, uint32_t rate, void *user)
 		}
 		case CHIAKI_EVENT_TRIGGER_EFFECTS:
 		{
-			// The console sends, already encoded, the same "mode + parameters" bytes
-			// that the DualSense itself expects in its output HID report (type + 10 bytes
-			// per trigger); here they are only turned into hex to cross over to JS, without interpreting them.
+			// La consola manda, ya codificados, los mismos bytes de "modo + parámetros"
+			// que el propio DualSense espera en su HID report de salida (tipo+10 bytes
+			// por gatillo); aquí solo se pasan a hex para cruzar a JS, sin interpretarlos.
 			static const char *hexd = "0123456789abcdef";
 			char left_hex[23], right_hex[23];
 			auto encode11 = [&](char *out, uint8_t type, const uint8_t *params)
@@ -1150,9 +1160,9 @@ namespace
 	// which case chiaki connects to `host` directly (unchanged behavior).
 	connect_info.holepunch_session = holepunch;
 	connect_info.enable_keyboard = false;
-	// Without this the PS5 never sends advanced haptics or adaptive triggers
-	// (CTRL_MESSAGE_TYPE_ENABLE_DUALSENSE_FEATURES in ctrl.c): only the PS5 has a
-	// DualSense, so it makes no sense on the path to a PS4.
+	// Sin esto la PS5 nunca manda hápticos avanzados ni gatillos adaptativos
+	// (CTRL_MESSAGE_TYPE_ENABLE_DUALSENSE_FEATURES en ctrl.c): solo PS5 tiene
+	// DualSense, así que no tiene sentido en el camino a una PS4.
 	connect_info.enable_dualsense = connect_info.ps5;
 	connect_info.rudp_sock = nullptr;
 	connect_info.packet_loss_max = 0.05;
@@ -1552,6 +1562,30 @@ CT_EXPORT void ct_psn_ws_close()
 		if(g_state->psn_ws_thread.joinable())
 			g_state->psn_ws_thread.detach(); // ws_recv unblocks and the thread exits
 	});
+}
+
+// Phone sign-in: start the local web server (port, 4-digit code), update the
+// info the phone page shows (JSON object), and stop it.
+CT_EXPORT int ct_httpd_start(int port, const char *code)
+{
+	std::string c = code ? code : "";
+	DispatchToWorker([port, c]() {
+		httpd::Start(port, c,
+			[](const std::string &url) { EmitEvent("psnRedirect", "\"url\":\"" + JsonEscape(url.c_str()) + "\""); },
+			[](const std::string &fields) { EmitEvent("httpdState", fields); },
+			[](const std::string &fields) { EmitEvent("phonePad", fields); });
+	});
+	return 0;
+}
+
+CT_EXPORT void ct_httpd_info(const char *json)
+{
+	httpd::SetInfo(json ? json : "{}");
+}
+
+CT_EXPORT void ct_httpd_stop()
+{
+	httpd::Stop();
 }
 
 // Discover our public IP:port mappings (candidates) via STUN, retaining the

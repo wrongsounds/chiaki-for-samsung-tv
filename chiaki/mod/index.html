@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Older TVs (2016-2019) cannot run the WebAssembly core: use the legacy engine (chiaki-tv). */
+(function () {
+  var wasmOk = typeof WebAssembly !== 'undefined' && typeof SharedArrayBuffer !== 'undefined' && typeof Atomics !== 'undefined';
+  // Tizen 5.0 may have shared memory but lacks Samsung's sockets, which the main engine needs (5.5 and up).
+  var tizenVersion = /Tizen (\d+\.\d+)/.exec(navigator.userAgent);
+  if (tizenVersion && parseFloat(tizenVersion[1]) < 5.5) wasmOk = false;
+  if (!wasmOk && location.search.indexOf('engine=wasm') < 0) location.replace('legacy/index.html');
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920, height=1080">
 <title>Chiaki for Samsung TV</title>
@@ -226,7 +236,7 @@
   <div class="actions">
     <div class="status-stack">
       <div class="status-col">
-        <button type="button" id="pad-chip" class="status-badge" data-nav tabindex="0" aria-label="Mando detectado en la tele. Pulsa para conectar un mando" title="Mando detectado en la tele. Pulsa para conectar un mando"><i class="qi qi-pad"></i></button>
+        <button type="button" id="pad-chip" class="status-badge" data-nav tabindex="0" aria-label="Mando. Pulsa para conectar un mando o usar el móvil" title="Mando. Pulsa para conectar un mando o usar el móvil"><i class="qi qi-pad"></i></button>
         <span id="local-network-chip" class="status-badge" role="img" aria-label="Red local" title="Red local"><i class="qi qi-wifi"></i></span>
       </div>
       <div class="status-col">
@@ -234,7 +244,6 @@
         <span id="nat-status-chip" class="status-badge hidden" role="img" aria-label="NAT" title="NAT"><i class="qi qi-globe"></i></span>
       </div>
     </div>
-    <button id="btn-add-account" aria-label="Añadir cuenta" title="Añadir cuenta" class="tv-btn hidden" data-nav><i class="qi qi-user"></i><span class="lbl">Añadir cuenta</span></button>
     <button id="btn-add-manual" aria-label="Añadir consola" title="Añadir consola" class="tv-btn" data-nav><i class="qi qi-plus"></i><span class="lbl">Añadir consola</span></button>
     <button id="btn-settings" aria-label="Ajustes" title="Ajustes" class="tv-btn" data-nav><i class="qi qi-gear"></i><span class="lbl">Ajustes</span></button>
   </div>
@@ -253,17 +262,14 @@
       <span><i class="glyph moon small"></i> Salir</span>
     </div>
   </footer>
-  <span class="app-version">v0.2.57</span>
+  <span class="app-version">v0.3.0</span>
 </section>
 
 <!-- ======================= Pairing ======================= -->
 <section id="screen-regist" class="screen">
   <h2>Vincular con la consola</h2>
-  <p class="explain">
-    En tu PlayStation, con la cuenta que quieras vincular: Ajustes &rsaquo; Sistema &rsaquo;
-    Uso a distancia &rsaquo; Vincular dispositivo. Escribe abajo el código de 8 cifras.
-  </p>
   <form id="regist-form" onsubmit="return false;">
+    <div id="regist-picker" class="regist-picker hidden"></div>
     <label>IP de la consola <input id="regist-host" class="tv-input" data-nav inputmode="numeric" placeholder="192.168.1.20"></label>
     <label>Tipo de consola
       <div class="tv-select-wrap">
@@ -275,17 +281,55 @@
         <div id="regist-target-menu" class="tv-select-menu hidden"></div>
       </div>
     </label>
+    <div id="regist-account-ok" class="regist-account-ok hidden">
+      <span>Cuenta PSN: <b id="regist-account-name"></b> ✓</span>
+      <button id="btn-regist-account-change" type="button" class="tv-btn subtle" data-nav>Cambiar</button>
+    </div>
+    <div id="regist-account-none" class="regist-account-none hidden">
+      <button id="btn-regist-login" type="button" class="tv-btn secondary" data-nav>Iniciar sesión PSN con el móvil</button>
+    </div>
+    <div id="regist-account-manual">
     <label>Account ID de PSN (base64) <input id="regist-account" class="tv-input" data-nav placeholder="código de la cuenta, no el nombre"></label>
     <p id="regist-account-hint" class="field-hint"></p>
+    </div>
     <label>Nombre para mostrar (opcional) <input id="regist-label" class="tv-input" data-nav placeholder="p. ej. TV"></label>
     <label>Código de vinculación <input id="regist-pin" class="tv-input" data-nav inputmode="numeric" maxlength="8" placeholder="00000000"></label>
-    <button id="btn-regist-auto" class="tv-btn secondary hidden" type="button" data-nav>Vincular automáticamente</button>
+    <p class="regist-howto">El código de 8 cifras sale en tu PlayStation, con la cuenta que quieras vincular: Ajustes &rsaquo; Sistema &rsaquo; Uso a distancia &rsaquo; Vincular dispositivo.</p>
     <div class="actions">
       <button id="btn-regist-go" class="tv-btn primary" data-nav>Vincular</button>
+      <button id="btn-regist-auto" class="tv-btn secondary hidden" type="button" data-nav>Vincular automáticamente</button>
       <button id="btn-regist-cancel" class="tv-btn" data-nav>Cancelar</button>
     </div>
   </form>
   <p id="regist-status" class="status" role="status"></p>
+</section>
+
+<!-- ======================= Controller ======================= -->
+<section id="screen-pad" class="screen">
+  <h2>Mando</h2>
+  <div class="pad-panel">
+    <div class="ps5-row">
+      <div class="ps5-row-text">
+        <h4>Usar el móvil como mando</h4>
+        <p>El móvil tiene que estar en la misma red Wi-Fi que la tele.</p>
+      </div>
+      <span id="pad-phone-state" class="psn-pill">Esperando al móvil</span>
+    </div>
+    <div class="psn-login-helper pad-helper">
+      <img id="pad-qr" class="psn-login-qr hidden" alt="QR">
+      <ol class="psn-phone-steps">
+        <li><span>Escanea el QR con el móvil</span> <em id="pad-url" class="psn-phone-url"></em></li>
+        <li><span>Escribe este código</span>
+          <div id="pad-code" class="psn-code"><b></b><b></b><b></b><b></b></div></li>
+        <li><span>Pon el móvil en horizontal y juega</span></li>
+      </ol>
+    </div>
+    <div class="actions">
+      <button id="btn-pad-back" class="tv-btn primary" data-nav>Listo</button>
+      <button id="btn-pad-bluetooth" class="tv-btn" data-nav>Conectar mando Bluetooth</button>
+      <button id="btn-pad-disconnect" class="tv-btn danger hidden" data-nav>Desconectar móvil</button>
+    </div>
+  </div>
 </section>
 
 <!-- ======================= Settings ======================= -->
@@ -295,6 +339,7 @@
     <div class="settings-tabs">
       <button id="btn-settings-video-tab" class="tv-btn settings-tab active" data-nav>Vídeo</button>
       <button id="btn-settings-psn-tab" class="tv-btn settings-tab" data-nav>Sesión PSN</button>
+      <button id="btn-settings-maint-tab" class="tv-btn settings-tab" data-nav>Mantenimiento</button>
     </div>
   </div>
   <div class="settings-panel">
@@ -359,58 +404,79 @@
     </div>
 
     <div id="settings-page-psn" class="settings-page">
-      <div class="psn-page-grid">
-        <div class="psn-login-column">
-          <div id="setting-psn-auth-row" class="psn-auth">
-            <label>Sesión PSN activa
-              <div class="tv-select-wrap">
-                <select id="setting-psn-profile" class="native-select-source" tabindex="-1" aria-hidden="true">
-                  <option value="">No hay sesiones guardadas</option>
-                </select>
-                <button id="setting-psn-profile-button" type="button" class="tv-input tv-select" data-nav data-select-for="setting-psn-profile"></button>
-                <div id="setting-psn-profile-menu" class="tv-select-menu hidden"></div>
-              </div>
-            </label>
-            <label>URL de redirección de PSN
-              <input id="setting-psn-redirect" class="tv-input" data-nav placeholder="pega la URL o el código de Sony">
-            </label>
-            <div class="actions compact psn-login-actions">
-              <button id="btn-psn-login" class="tv-btn" data-nav>Ver QR de inicio de sesión</button>
-              <button id="btn-psn-save" class="tv-btn" data-nav>Guardar sesión</button>
-              <button id="btn-psn-clear" class="tv-btn danger" data-nav>Cerrar sesión</button>
-            </div>
-            <div id="psn-login-helper" class="psn-login-helper hidden">
-              <img id="psn-login-qr" class="psn-login-qr" alt="PSN login QR code">
-              <div class="psn-login-details">
-                <p class="psn-login-tip">
-                  Escanea el QR con otro dispositivo. El teclado de SmartThings facilita copiar y pegar la URL de redirección.
-                </p>
-                <button id="btn-psn-show-link" type="button" class="tv-btn compact-btn" data-nav>Ver enlace</button>
-                <textarea id="psn-login-url" class="psn-login-url hidden" readonly data-nav></textarea>
-              </div>
-            </div>
+      <div id="setting-psn-auth-row" class="psn-auth">
+        <div class="ps5-row">
+          <div class="ps5-row-text">
+            <h4>Sesión PSN</h4>
+            <p>Sirve para jugar desde fuera de casa y para rellenar tu cuenta al vincular una consola.</p>
           </div>
-          <label id="setting-psn-token-row" class="hidden">PSN token (for remote play over the internet &middot; experimental)
-            <input id="setting-psn-token" class="tv-input" data-nav placeholder="paste PSN OAuth token">
-          </label>
+          <span id="psn-session-pill" class="psn-pill">Sin sesión</span>
         </div>
 
-        <div class="psn-side-column">
-          <div class="psn-side-actions">
-            <button id="btn-psn-debug-report" class="tv-btn" data-nav>Enviar informe</button>
-            <button id="btn-psn-reset-data" class="tv-btn danger" data-nav>Borrar todos los datos</button>
-            <button id="btn-psn-cancel-settings" class="tv-btn" data-nav>Cancelar</button>
+        <div id="psn-state-out">
+          <div id="psn-login-helper" class="psn-login-helper">
+            <img id="psn-login-qr" class="psn-login-qr" alt="PSN login QR code">
+            <div class="psn-login-details">
+              <ol id="psn-phone-steps" class="psn-phone-steps hidden">
+                <li><span>Escanea el QR con el móvil</span> <em id="psn-phone-url" class="psn-phone-url"></em></li>
+                <li><span>Escribe este código</span>
+                  <div id="psn-code" class="psn-code"><b></b><b></b><b></b><b></b></div></li>
+                <li><span>Inicia sesión en Sony y pega la dirección que te da</span></li>
+              </ol>
+              <p class="psn-login-tip hidden" id="psn-login-tip"></p>
+            </div>
           </div>
-          <div class="psn-side-space"></div>
+          <button id="btn-psn-advanced" class="tv-btn subtle psn-manual-toggle" data-nav>¿Sin móvil a mano? Pegar la dirección aquí ▾</button>
+          <div id="psn-advanced" class="psn-advanced hidden">
+            <button id="btn-psn-show-link" type="button" class="tv-btn compact-btn" data-nav>Ver enlace de Sony</button>
+            <textarea id="psn-login-url" class="psn-login-url hidden" readonly data-nav></textarea>
+            <input id="setting-psn-redirect" class="tv-input" data-nav placeholder="pega la URL o el código de Sony">
+            <div class="actions compact psn-login-actions">
+              <button id="btn-psn-save" class="tv-btn" data-nav>Guardar sesión</button>
+            </div>
+          </div>
         </div>
+
+        <div id="psn-state-in" class="psn-state-in hidden">
+          <div class="ps5-row">
+            <div class="ps5-row-text">
+              <h4>Cuenta: <span id="psn-account-label"></span></h4>
+              <p>Se usa al vincular consolas y para jugar por internet.</p>
+            </div>
+            <button id="btn-psn-clear" class="tv-btn danger" data-nav>Cerrar sesión</button>
+          </div>
+        </div>
+
+        <div class="hidden" aria-hidden="true">
+          <select id="setting-psn-profile" class="native-select-source" tabindex="-1">
+            <option value="">No hay sesiones guardadas</option>
+          </select>
+          <button id="setting-psn-profile-button" type="button" class="tv-input tv-select" tabindex="-1" data-select-for="setting-psn-profile"></button>
+          <div id="setting-psn-profile-menu" class="tv-select-menu hidden"></div>
+        </div>
+      </div>
+      <label id="setting-psn-token-row" class="hidden">PSN token
+        <input id="setting-psn-token" class="tv-input" placeholder="paste PSN OAuth token">
+      </label>
+    </div>
+
+    <div id="settings-page-maint" class="settings-page">
+      <div class="maint-list">
+        <div class="ps5-row">
+          <div class="ps5-row-text"><h4>Informe técnico</h4><p>Muestra en pantalla datos del sistema para diagnosticar fallos. No se envía a ningún sitio.</p></div>
+          <button id="btn-psn-debug-report" class="tv-btn" data-nav>Ver informe</button>
+        </div>
+        <div class="ps5-row">
+          <div class="ps5-row-text"><h4>Borrar todos los datos</h4><p>Elimina consolas vinculadas, sesión PSN y ajustes.</p></div>
+          <button id="btn-psn-reset-data" class="tv-btn danger" data-nav>Borrar todos los datos</button>
+        </div>
+        <p class="maint-version">Chiaki for Samsung TV</p>
       </div>
     </div>
 
     <div class="actions settings-actions">
       <button id="btn-settings-save" class="tv-btn primary video-settings-only" data-nav>Guardar</button>
       <button id="btn-settings-cancel" class="tv-btn" data-nav>Cancelar</button>
-      <button id="btn-debug-report" class="tv-btn subtle" data-nav>Enviar informe</button>
-      <button id="btn-reset-data" class="tv-btn danger subtle" data-nav>Borrar todos los datos</button>
     </div>
     <textarea id="debug-report" class="debug-report hidden" readonly data-nav></textarea>
   </div>
@@ -432,7 +498,12 @@
     <button id="btn-login-pin" class="tv-btn primary" data-nav>Enviar</button>
   </div>
 
-  <!-- Stream HUD: toggled by the yellow (C) remote key during streaming -->
+  <!-- Shortcut notice shown for a few seconds when the stream starts -->
+  <div id="stream-tip" class="stream-tip" aria-live="polite"><div class="tip-pill">
+    <span>Pulsa</span> <b>L1</b><i>+</i><b>R1</b><i>+</i><b>L3</b><i>+</i><b>R3</b> <span>para abrir el menú</span>
+  </div></div>
+
+  <!-- Stream HUD: toggled by the yellow (C) remote key or L1+R1+L3+R3 -->
   <div id="stream-hud" class="hud hidden" role="dialog" aria-label="Stream stats">
     <div class="hud-panel">
       <h3>Datos de la conexión</h3>
@@ -454,7 +525,7 @@
         <button id="hud-exit" class="tv-btn danger" data-hud-nav>Salir de la partida</button>
         <button id="hud-close" class="tv-btn" data-hud-nav>Cerrar</button>
       </div>
-      <p class="hud-hint">Amarillo abre y cierra este panel &middot; Cruceta para moverte &middot; OK para elegir</p>
+      <p class="hud-hint">Amarillo o L1+R1+L3+R3 abren y cierran este panel &middot; Cruceta para moverte &middot; OK o ✕ para elegir</p>
     </div>
   </div>
 </section>

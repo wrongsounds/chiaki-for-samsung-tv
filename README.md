@@ -11,6 +11,18 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 > on a local network. I don't know whether it works on your model. If you try it, please report the result in the
 > issues (TV model, year, outcome).
 
+## New in 0.3.0: older TVs (2016 to 2019)
+The same app now also runs on older Samsung TVs. It checks what the TV can do and starts the matching engine, so there is
+nothing to choose. On these TVs it is built on [chiaki-tv](https://github.com/MuratDugan/chiaki-tv) by MuratDugan, adapted to
+this project: the same look, and a **direct connection at home** instead of going through PSN every time.
+
+- Sign in to PSN once (from your phone). Your PS5 appears by itself.
+- Pair it once with the console's 8-digit code to connect directly, which takes a couple of seconds on the tested TV.
+  Without pairing, or if the console is not found at home, it connects through PSN (slower).
+
+The older engine has limits: PS5 only, 720p at 60 fps or 1080p at 30 fps, no rumble, no DualSense touchpad or gyroscope,
+no automatic reconnection and no per-console profiles. I am working on bringing over as much as possible.
+
 ## Screenshots
 <p align="center">
   <img src="docs/images/demo.gif" alt="Navigating the console list and settings with the remote" width="70%">
@@ -25,7 +37,9 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 - A TV- and gamepad-friendly interface: console list, PIN pairing, wake-up from rest mode.
 - Quality settings with presets and a **separate profile per console**.
 - Gamepad connected to the TV over Bluetooth (Samsung Gamepad API): buttons, sticks, triggers and adjustable rumble.
-- Automatic reconnection after a drop or a short suspend, and a quick menu during play.
+- Automatic reconnection after a drop or a short suspend.
+- A menu during play with connection details: **L1 + R1 + L3 + R3** on the gamepad, or the yellow button on the remote.
+- Your phone as a controller, and PSN sign-in from your phone with a QR code.
 - Diagnostic report and network/video/audio statistics for recent sessions.
 - Interface in English and Spanish (follows the TV language, switchable in Settings).
 
@@ -61,12 +75,13 @@ Here is who did what, in plain terms.
   does not include any way to obtain that access. Without it, the gamepad's PS button opens Samsung's own menu.
 
 ## Install
-You need a Samsung TV with Tizen 5.5 or newer (2020 models onwards; only a 2021 TV has been tested so far) in **Developer Mode**, Tizen Studio and a
+You need a Samsung TV from 2016 or newer in **Developer Mode**, Tizen Studio and a
 Samsung certificate. Step-by-step guide: **[INSTALL.md](INSTALL.md)**.
 
 ## Build the core
 Only needed if you want to modify the WebAssembly core: see [docs/BUILD_CORE.md](docs/BUILD_CORE.md).
-The app (`chiaki/mod/`) already ships a compiled core; its source code is in `core-source/`.
+The app (`chiaki/mod/`) already ships a compiled core; its source code is in `core-source/`. The engine for older TVs
+(`chiaki/mod/legacy/`) is built from `legacy-source/`.
 
 ## DualSense touchpad and gyroscope (optional)
 They need a helper that runs on the TV with administrator rights (not provided). See
@@ -85,11 +100,23 @@ They need a helper that runs on the TV with administrator rights (not provided).
 | TV | Year | Console | Result |
 |----|------|---------|--------|
 | Samsung UE65AU9075 | 2021 | PS5 | Works (reference TV) |
-| Samsung UE32N4300 (Tizen 4.0) | 2018 | — | Does not work: the TV has no WebAssembly or threads |
+| Samsung UE32N4300 (Tizen 4.0) | 2018 | PS5 | Works with the older-TV engine |
 
-Minimum is Tizen 5.5 (2020 models): older TVs lack the WebAssembly support the app needs. Models from 2022 to 2024 are expected to work but are untested.
+Models from 2020 onwards use the main engine; 2016 to 2019 use the older-TV one. Only the two TVs above have been tested.
 
 Tried it on another TV? [Open a test report](../../issues/new?template=tv-test-report.yml) and it will be added here.
+
+## Other devices
+This app is for Samsung TVs. For anything else, these are separate community projects. They are not affiliated with this
+one and have not been tested here.
+
+| Device | Option |
+|---|---|
+| LG webOS TV | [chiaki-lg](https://github.com/TacticalBill/chiaki-lg) and forks (need the Homebrew Channel) |
+| Android TV, Google TV | Sony's official [PS Remote Play](https://www.playstation.com/en-us/support/games/remote-play-android-tv/) app (Android TV OS 12 or later) |
+| Fire TV | [akichi](https://vargasvini.github.io/akichi/) |
+| Apple TV | Third-party apps such as [Asobi](https://www.pocket-lint.com/ps5-game-streaming-apple-tv/) |
+| PC, Mac, Linux, Steam Deck, Switch, Android | [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) |
 
 ## Reporting problems
 Common questions are answered in the [FAQ](docs/FAQ.md); for questions and ideas, use [Discussions](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions). In the app: Settings → "Send report". Paste the report into an issue and say which TV you have.

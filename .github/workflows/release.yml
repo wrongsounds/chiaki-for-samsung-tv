@@ -27,6 +27,9 @@ jobs:
           cp -r chiaki install INSTALL.md LICENSE NOTICE.md "pkg/$name/"
           (cd pkg && zip -qr "../$name-installer-$GITHUB_REF_NAME.zip" "$name")
 
+      - name: Build app package (.wgt)
+        run: (cd chiaki/mod && zip -qr "../../ChiakiForSamsungTV-$GITHUB_REF_NAME.wgt" . -x "*.DS_Store")
+
       - name: Build bridge package
         run: (cd dualsense-bridge/prebuilt && zip -q ../../DsInputBridge-prebuilt.zip DsInputBridge.dll DsInputBridge.deps.json DsInputBridge.runtimeconfig.json SHA256.txt)
 
@@ -36,5 +39,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" \
             --title "Chiaki for Samsung TV $GITHUB_REF_NAME" \
-            --notes "Experimental release. Download the installer zip, unzip it and follow INSTALL.md. The DualSense helper zip is optional." \
-            chiaki-for-samsung-tv-installer-*.zip DsInputBridge-prebuilt.zip
+            --notes-file "docs/release-notes/$GITHUB_REF_NAME.md" \
+            chiaki-for-samsung-tv-installer-*.zip ChiakiForSamsungTV-*.wgt DsInputBridge-prebuilt.zip

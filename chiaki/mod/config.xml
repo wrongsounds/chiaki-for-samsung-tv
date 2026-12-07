@@ -2,8 +2,8 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="http://chiaki-tizen.example/chiaki-tizen-es"
-        version="0.2.57" viewmodes="maximized">
-    <tizen:application id="ChIaKiTiZ1.ChiakiTizen" package="ChIaKiTiZ1" required_version="5.5"/>
+        version="0.3.0" viewmodes="maximized">
+    <tizen:application id="ChIaKiTiZ1.ChiakiTizen" package="ChIaKiTiZ1" required_version="2.3"/>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>
     <icon src="icon.png"/>
@@ -19,6 +19,8 @@
     <!-- Register TV remote keys beyond the default set -->
     <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
     <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <!-- Used by the legacy engine for 2016-2019 TVs (legacy/) -->
+    <tizen:privilege name="http://tizen.org/privilege/system"/>
 
     <!-- WARP: allow the JS signaling layer (fetch) to reach Sony's PSN REST
          endpoints for over-the-internet Remote Play. A packaged Tizen app with

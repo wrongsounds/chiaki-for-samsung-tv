@@ -73,10 +73,10 @@ public:
 
 	// Called from chiaki's audio thread with interleaved S16 PCM.
 	void PushAudioPcm(const int16_t *pcm, size_t samples_per_channel);
-	// A/V sync measurement: how far ahead (+) or behind (-) each track's
-	// timestamp clock runs relative to the real clock, and the start
-	// offset between the first audio and the first video. Returns false if either is missing.
-	// Audio packets that the TV's player rejected (cumulative).
+	// Medición de sincronía A/V: cuánto se adelanta (+) o atrasa (-) el reloj de
+	// marcas de tiempo de cada pista respecto al reloj real, y el desfase de
+	// arranque entre el primer audio y el primer vídeo. Devuelve false si falta alguno.
+	// Paquetes de audio que el reproductor de la tele rechazó (acumulado).
 	uint64_t audio_append_failures() const { return audio_append_failures_.load(); }
 	bool GetAvClocks(double *video_vs_audio_ms, double *audio_vs_wall_ms, double *start_offset_ms);
 
@@ -141,10 +141,10 @@ private:
 	uint64_t audio_sample_index_ = 0;
 	std::chrono::steady_clock::time_point first_video_t_, first_audio_t_;
 	bool have_first_video_ = false, have_first_audio_ = false;
-	// A/V sync: common time origin and video clock adjustment.
-	// The video clock (index/fps + bias) is gradually moved towards the audio
-	// clock (samples/frequency), which is the master; this way the offset does not accumulate
-	// even if the PS5 sends at 59.94 fps or frames are lost.
+	// Sincronía A/V: origen común de tiempo y ajuste del reloj de vídeo.
+	// El reloj de vídeo (índice/fps + sesgo) se acerca poco a poco al reloj de
+	// audio (muestras/frecuencia), que es el maestro; así el desfase no se acumula
+	// aunque la PS5 envíe a 59,94 fps o se pierdan fotogramas.
 	std::atomic<uint64_t> audio_append_failures_{0};
 	std::chrono::steady_clock::time_point origin_t_, last_audio_t_;
 	bool origin_set_ = false;

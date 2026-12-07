@@ -4,7 +4,8 @@
 > scratch on another TV or another computer**: if a step fails, open an issue with the exact message.
 
 ## What you need
-- A Samsung TV with Tizen 5.5 or newer (2020 models onwards; older TVs are not supported), on the same network as your computer and your console.
+- A Samsung TV from 2016 or newer, on the same network as your computer and your console. Older models (2016 to 2019) have only
+  been tested on one 2018 TV, with a package signed using an Apps2Samsung certificate.
 - A computer with [Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html) and the **TV Extensions** package.
 - A (free) Samsung account to create the developer certificate.
 
@@ -38,9 +39,19 @@ The script connects to the TV, packages and signs the app, installs it and launc
 The Bash script runs on macOS and Linux (and Git Bash / WSL on Windows).
 To do it by hand instead: open the `chiaki/mod/` folder as a project in Tizen Studio, "Build Signed Package" and "Run on TV".
 
+### Without creating a certificate (Apps2Samsung)
+[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) is a separate desktop app that reads your TV's DUID, signs
+a package for it and installs it, so you don't need Tizen Studio or a Samsung certificate. Download
+`ChiakiForSamsungTV-<version>.wgt` from the [latest release](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases/latest),
+open Apps2Samsung, add your TV by its IP address and use **Install a file**. This route has installed a package of this app
+on a TV in testing, but it has not been checked with the released package yet: please report how it goes.
+
 ## 4. Pair the console
 On the PS5: **Settings → System → Remote Play → Link Device**. It shows an 8-digit PIN that you enter in the app.
 The console must be on or in rest mode, with Remote Play enabled.
+
+On a **2016 to 2019 TV**, first sign in to PSN (Settings → PSN session, from your phone). Then **Add console → Pair with
+code** to connect directly at home.
 
 ## Common problems
 - **The TV doesn't show up:** check that Developer Mode is on and that the saved IP is this computer's.

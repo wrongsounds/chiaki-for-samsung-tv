@@ -1,13 +1,21 @@
 # Frequently asked questions
 
 ## Which TVs work?
-Samsung TVs with Tizen 5.5 or newer (2020 models onwards). Only a 2021 model has been tested so far; see the
-[tested TVs](../README.md#tested-tvs) table. Older TVs lack the WebAssembly support the app needs.
+Samsung TVs from 2016 onwards. Models from 2020 (Tizen 5.5) use the main engine; older ones use a second engine with some
+limits. Only one 2021 and one 2018 model have been tested; see the [tested TVs](../README.md#tested-tvs) table.
+
+## What is different on a 2016 to 2019 TV?
+PS5 only, 720p at 60 fps or 1080p at 30 fps, no rumble, no DualSense extras, no automatic reconnection and no per-console
+profiles. You sign in to PSN first; pairing with the 8-digit code (**Add console**) is then what makes connecting fast.
+
+## Connecting takes a long time on my older TV
+The console is not paired for the direct connection. Press **Add console → Pair with code**.
 
 ## Is there a ready-made package I can install?
 No. Samsung requires every app to be signed with a certificate tied to your own TV, so you build and sign the
 package yourself. The [installer zip](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases/latest) does it
-for you with one command; see [INSTALL.md](../INSTALL.md).
+for you with one command; see [INSTALL.md](../INSTALL.md). If you would rather not create a certificate, INSTALL.md also describes a
+route with Apps2Samsung.
 
 ## The installer cannot find my TV
 - Developer Mode must be on (Apps, type 12345) and the IP in that window must be your computer's current IP.

@@ -9,6 +9,9 @@ or Samsung. "PlayStation", "PS4" and "PS5" are trademarks of Sony; "Samsung" and
 - **chiaki** (original, Florian Märkl, "thestr4ng3r") — the basis of chiaki-ng, AGPL-3.0.
 - **chiaki-tizen** by trent407 (https://github.com/trent407/chiaki-tizen) — the first port of chiaki to Tizen
   through WebAssembly; this project starts from its code (`core-source/` and the web app). AGPL-3.0.
+- **chiaki-tv** by MuratDugan (https://github.com/MuratDugan/chiaki-tv), release 0.1.1, AGPL-3.0 — the engine for 2016 to
+  2019 TVs (`chiaki/mod/legacy/`). Modified: own interface, direct local connection with pairing by code, wake-up from rest
+  mode and phone page changes. Modified source in `legacy-source/`; its dependencies are listed in `legacy-source/THIRD-PARTY.md`.
 - **Opus**, **mbedTLS**, **nanopb**, **jerasure/gf-complete** — chiaki-ng dependencies, each under its own license.
 - **Samsung Emscripten SDK / Tizen TV extensions** — used to build; their files are not redistributed.
 

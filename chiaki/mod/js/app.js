@@ -765,6 +765,9 @@ window.ChiakiTizen = {
          'number', 'number', 'number', 'number', 'string', 'number']),
       psnWsOpen: Module.cwrap('ct_psn_ws_open', 'number', ['string', 'string']),
       psnWsClose: Module.cwrap('ct_psn_ws_close', null, []),
+      httpdStart: Module.cwrap('ct_httpd_start', 'number', ['number', 'string']),
+      httpdInfo: Module.cwrap('ct_httpd_info', null, ['string']),
+      httpdStop: Module.cwrap('ct_httpd_stop', null, []),
       psnStunGather: Module.cwrap('ct_psn_stun_gather', 'number', ['string', 'string']),
       psnPunch: Module.cwrap('ct_psn_punch', 'number',
         ['string', 'number', 'string', 'string', 'number', 'number'])
@@ -855,6 +858,15 @@ window.ChiakiTizen = {
         if (ev.type === 'psnStun') onNatProbeStun(ev);
         if (window.ChiakiPSN && window.ChiakiPSN.onTransportEvent)
           window.ChiakiPSN.onTransportEvent(ev);
+        break;
+      case 'psnRedirect':
+        onPhoneRedirect(ev.url);
+        break;
+      case 'phonePad':
+      onPhonePad(ev);
+      break;
+    case 'httpdState':
+        onPhoneServerState(ev);
         break;
       case 'psnPunch':
         if (window.ChiakiPSN && window.ChiakiPSN.onTransportEvent)
@@ -954,6 +966,11 @@ function computeBroadcastAddr(cb) {
 // Screens & focus (D-pad navigation)
 // ---------------------------------------------------------------------------
 function show(screenId) {
+  if (screenId !== 'settings') stopPhoneLogin();
+  if (screenId !== 'pad' && screenId !== 'stream' && !phonePad.paired && phonePad.wanted) {
+    phonePad.wanted = false; // left the controller screen without pairing a phone
+    stopPhoneServerIfIdle();
+  }
   document.querySelectorAll('.screen').forEach(function(s) {
     s.classList.remove('active');
   });
@@ -990,27 +1007,26 @@ function handleSettingsDirectionalFocus(code) {
   if (state.screen !== 'settings') return false;
   var el = document.activeElement;
   if (!el) return false;
+  var tabs = ['btn-settings-video-tab', 'btn-settings-psn-tab', 'btn-settings-maint-tab'];
+  var ti = tabs.indexOf(el.id);
 
+  if (ti >= 0) {
+    if (code === KEY.RIGHT && ti < tabs.length - 1) return focusById(tabs[ti + 1]);
+    if (code === KEY.LEFT && ti > 0) return focusById(tabs[ti - 1]);
+    if (code === KEY.DOWN) {
+      var firstEl = document.querySelector('#settings-page-' + ['video', 'psn', 'maint'][ti] + ' [data-nav]');
+      if (ti === 0) return focusById('setting-resolution-button');
+      if (firstEl && firstEl.offsetParent !== null) { firstEl.focus(); return true; }
+      return focusById('btn-settings-cancel');
+    }
+  }
   if (code === KEY.UP) {
-    if (el.id === 'setting-resolution-button')
-      return focusById('btn-settings-video-tab');
-    if (el.id === 'setting-psn-redirect')
+    if (el.id === 'setting-resolution-button') return focusById('btn-settings-video-tab');
+    if (settingsPage === 'psn' && (el.id === 'btn-psn-advanced' || el.id === 'btn-psn-clear'))
       return focusById('btn-settings-psn-tab');
+    if (settingsPage === 'maint' && el.id === 'btn-psn-debug-report')
+      return focusById('btn-settings-maint-tab');
   }
-
-  if (code === KEY.DOWN) {
-    if (el.id === 'btn-settings-video-tab')
-      return focusById('setting-resolution-button');
-    if (el.id === 'btn-settings-psn-tab')
-      return focusById('setting-psn-redirect');
-  }
-
-  if (code === KEY.RIGHT && el.id === 'btn-settings-video-tab')
-    return focusById('btn-settings-psn-tab');
-
-  if (code === KEY.LEFT && el.id === 'btn-settings-psn-tab')
-    return focusById('btn-settings-video-tab');
-
   return false;
 }
 
@@ -1318,7 +1334,6 @@ function renderConsoleList() {
   updatePsnStatusChip();
   var listEl = document.getElementById('console-list');
   var saved = loadConsoles();
-  document.getElementById('btn-add-account').classList.toggle('hidden', !saved.length);
   var savedHosts = {};
   var entries = [];
   var groupsByKey = {};
@@ -1660,6 +1675,9 @@ function openRegist(host, ps5, account, label) {
   document.getElementById('regist-status').textContent = '';
   updateAccountHint();
   updateAutoRegistButton();
+  state.registManualAccount = false;
+  updateRegistAccountView();
+  renderRegistPicker();
   show('regist');
 }
 
@@ -2013,28 +2031,102 @@ function updatePsnStatusChip() {
     chip.title = text;
     chip.setAttribute('aria-label', text);
   }
+  var pill = document.getElementById('psn-session-pill');
+  if (pill) {
+    pill.classList.toggle('on', signedIn);
+    pill.textContent = signedIn ? 'Sesión iniciada' : 'Sin sesión';
+  }
+  updatePsnSessionView();
+  pushPhoneInfo();
 }
 
 function showSettingsPage(page, focusPanel) {
-  settingsPage = page === 'psn' ? 'psn' : 'video';
-  var videoPage = document.getElementById('settings-page-video');
-  var psnPage = document.getElementById('settings-page-psn');
-  var videoTab = document.getElementById('btn-settings-video-tab');
-  var psnTab = document.getElementById('btn-settings-psn-tab');
+  settingsPage = (page === 'psn' || page === 'maint') ? page : 'video';
+  var pages = ['video', 'psn', 'maint'];
+  pages.forEach(function(p) {
+    var pg = document.getElementById('settings-page-' + p);
+    var tab = document.getElementById('btn-settings-' + p + '-tab');
+    if (pg) pg.classList.toggle('active', settingsPage === p);
+    if (tab) tab.classList.toggle('active', settingsPage === p);
+  });
   var panel = document.querySelector('#screen-settings .settings-panel');
   var screen = document.getElementById('screen-settings');
-  if (videoPage) videoPage.classList.toggle('active', settingsPage === 'video');
-  if (psnPage) psnPage.classList.toggle('active', settingsPage === 'psn');
-  if (videoTab) videoTab.classList.toggle('active', settingsPage === 'video');
-  if (psnTab) psnTab.classList.toggle('active', settingsPage === 'psn');
-  if (panel) panel.classList.toggle('psn-page', settingsPage === 'psn');
-  if (screen) screen.classList.toggle('psn-page-active', settingsPage === 'psn');
+  if (panel) panel.classList.toggle('psn-page', settingsPage !== 'video');
+  if (screen) screen.classList.toggle('psn-page-active', settingsPage !== 'video');
+  var saveBtn = document.getElementById('btn-settings-save');
+  if (saveBtn) saveBtn.classList.toggle('hidden', settingsPage !== 'video');
   document.getElementById('debug-report').classList.add('hidden');
   document.getElementById('settings-status').textContent = '';
+  if (settingsPage === 'psn') updatePsnSessionView(); else stopPhoneLogin();
   if (focusPanel) {
     var first = document.querySelector('#settings-page-' + settingsPage + ' [data-nav]');
-    if (first) first.focus();
+    if (first && first.offsetParent !== null) first.focus();
+    else {
+      var tab2 = document.getElementById('btn-settings-' + settingsPage + '-tab');
+      if (tab2) tab2.focus();
+    }
   }
+}
+
+// Two states: signed out -> QR + code always visible (phone server on);
+// signed in -> account card with "Cerrar sesión" only (server off).
+function updatePsnSessionView() {
+  var out = document.getElementById('psn-state-out');
+  var inn = document.getElementById('psn-state-in');
+  if (!out || !inn) return;
+  var signedIn = hasPsnRemoteLogin();
+  out.classList.toggle('hidden', signedIn);
+  inn.classList.toggle('hidden', !signedIn);
+  var lbl = document.getElementById('psn-account-label');
+  if (lbl) lbl.textContent = signedIn ? (currentPsnRemoteLabel() || 'PSN') : '';
+  if (settingsPage !== 'psn' || state.screen !== 'settings') return;
+  if (signedIn) {
+    setTimeout(function() { if (hasPsnRemoteLogin()) stopPhoneLogin(); }, 4000);
+  } else if (!phoneLogin.started && window.ChiakiPSN && window.ChiakiPSN.loginUrl) {
+    openPsnLogin();
+  }
+}
+
+function updateRegistAccountView() {
+  var signedIn = hasPsnRemoteLogin();
+  var manual = !!state.registManualAccount;
+  var okEl = document.getElementById('regist-account-ok');
+  var noneEl = document.getElementById('regist-account-none');
+  var manEl = document.getElementById('regist-account-manual');
+  if (okEl) okEl.classList.toggle('hidden', !(signedIn && !manual));
+  if (noneEl) noneEl.classList.toggle('hidden', signedIn || manual);
+  if (manEl) manEl.classList.toggle('hidden', signedIn && !manual);
+  var nm = document.getElementById('regist-account-name');
+  if (nm) nm.textContent = signedIn ? (currentPsnRemoteLabel() || 'PSN') : '';
+  if (!signedIn && !manual && noneEl) {
+    // keep the manual field reachable below the login button
+    if (manEl) manEl.classList.remove('hidden');
+  }
+}
+
+function renderRegistPicker() {
+  var box = document.getElementById('regist-picker');
+  if (!box) return;
+  box.innerHTML = '';
+  var hosts = Object.keys(state.discovered || {});
+  box.classList.toggle('hidden', !hosts.length);
+  hosts.forEach(function(h) {
+    var d = state.discovered[h];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tv-btn regist-pick';
+    b.setAttribute('data-nav', '');
+    b.textContent = (d.hostName || h) + ' · ' + h;
+    b.addEventListener('click', function() {
+      document.getElementById('regist-host').value = h;
+      var ps5 = /ps5/i.test((d.hostType || '') + ' ' + (d.hostName || ''));
+      document.getElementById('regist-target').value = ps5 ? 'ps5' : 'ps4';
+      syncTvSelect('regist-target');
+      updateAutoRegistButton();
+      document.getElementById('regist-pin').focus();
+    });
+    box.appendChild(b);
+  });
 }
 
 function fillSettingsFields() {
@@ -2057,8 +2149,8 @@ function openSettings() {
   if (authRow) authRow.classList.toggle('hidden', !PSN_AUTH_ENABLED || !window.ChiakiPSN);
   var redirectEl = document.getElementById('setting-psn-redirect');
   if (redirectEl) redirectEl.value = '';
-  var loginHelper = document.getElementById('psn-login-helper');
-  if (loginHelper) loginHelper.classList.add('hidden');
+  var adv = document.getElementById('psn-advanced');
+  if (adv) adv.classList.add('hidden');
   hidePsnLoginLink();
   var tokenRow = document.getElementById('setting-psn-token-row');
   if (tokenRow) tokenRow.classList.toggle('hidden', !PSN_RAW_TOKEN_FIELD_ENABLED);
@@ -2078,23 +2170,211 @@ function setSettingsStatus(message, cls) {
   status.className = 'status' + (cls ? ' ' + cls : '');
 }
 
+// ---------------------------------------------------------------------------
+// PSN sign-in from a phone: the module runs a tiny web server on the TV
+// (port 8730). The phone opens it, types the 4-digit code shown here, signs in
+// at Sony and pastes the redirect address; it arrives as a 'psnRedirect' event.
+// ---------------------------------------------------------------------------
+var phoneLogin = { started: false, code: '', seq: 0, result: null, port: 8730, url: '' };
+
+function getLocalIp(cb) {
+  if (!(window.tizen && tizen.systeminfo && tizen.systeminfo.getPropertyValue)) { cb(''); return; }
+  var nets = ['WIFI_NETWORK', 'ETHERNET_NETWORK'], i = 0;
+  (function tryNext() {
+    if (i >= nets.length) { cb(''); return; }
+    var key = nets[i++];
+    try {
+      tizen.systeminfo.getPropertyValue(key, function(info) {
+        var ip = info && info.ipAddress;
+        if (ip && /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) && ip !== '0.0.0.0') cb(ip); else tryNext();
+      }, function() { tryNext(); });
+    } catch (e) { tryNext(); }
+  })();
+}
+
+function phoneInfoJson() {
+  var url = '';
+  try { url = window.ChiakiPSN && window.ChiakiPSN.loginUrl ? window.ChiakiPSN.loginUrl() : ''; } catch (e) {}
+  return JSON.stringify({ loggedIn: hasPsnRemoteLogin(), psnUrl: url, seq: phoneLogin.seq, result: phoneLogin.result });
+}
+
+function pushPhoneInfo() {
+  if (phoneLogin.started && C && C.httpdInfo) C.httpdInfo(phoneInfoJson());
+}
+
+// One web server for both phone pages (sign-in and controller). It runs while
+// either of them needs it and keeps the same code in the meantime.
+function ensurePhoneServer(cb) {
+  if (!C || !C.httpdStart) { cb('', ''); return; }
+  if (!phoneLogin.code) phoneLogin.code = String(1000 + Math.floor(Math.random() * 9000));
+  C.httpdInfo(phoneInfoJson());
+  C.httpdStart(phoneLogin.port, phoneLogin.code);
+  getLocalIp(function(ip) {
+    phoneLogin.url = ip ? ('http://' + ip + ':' + phoneLogin.port) : '';
+    cb(phoneLogin.url, phoneLogin.code);
+  });
+}
+
+function startPhoneLogin(cb) {
+  phoneLogin.started = !!(C && C.httpdStart);
+  ensurePhoneServer(cb);
+}
+
+function stopPhoneServerIfIdle() {
+  if (phoneLogin.started || phonePad.wanted || !phoneLogin.code) return;
+  phoneLogin.code = '';
+  phoneLogin.url = '';
+  if (C && C.httpdStop) C.httpdStop();
+}
+
+function stopPhoneLogin() {
+  if (!phoneLogin.started) return;
+  phoneLogin.started = false;
+  stopPhoneServerIfIdle();
+}
+
+// ---------------------------------------------------------------------------
+// Phone as controller: the page at /pad sends its state over a WebSocket and
+// it arrives here as 'phonePad' events. It is merged with the real gamepad
+// while playing, and drives the menus like one (see ps5-ui.js).
+// ---------------------------------------------------------------------------
+var phonePad = { wanted: false, paired: false, connected: false, s: [0, 0, 0, 0, 0, 0, 0], tapped: 0, at: 0 };
+
+function onPhonePad(ev) {
+  if (typeof ev.connected === 'boolean') {
+    phonePad.connected = ev.connected;
+    if (ev.connected) phonePad.wanted = phonePad.paired = true; // keep serving so it can reconnect
+    phonePad.s = [0, 0, 0, 0, 0, 0, 0];
+    phonePad.tapped = 0;
+    updatePadChip();
+    updatePadScreen();
+    return;
+  }
+  if (!ev.s || ev.s.length !== 7) return;
+  phonePad.s = ev.s;
+  phonePad.tapped |= ev.s[0]; // a tap shorter than one poll must not get lost
+  phonePad.at = Date.now();
+}
+
+function readPhonePad() {
+  if (!phonePad.connected || Date.now() - phonePad.at > 800) return null;
+  var s = phonePad.s;
+  var out = { buttons: s[0] | phonePad.tapped, l2: s[1], r2: s[2], lx: s[3], ly: s[4], rx: s[5], ry: s[6] };
+  phonePad.tapped = 0;
+  return out;
+}
+
+// The same state shaped like a standard Gamepad, for the menu navigation.
+window.ChiakiPhonePad = function() {
+  var p = readPhonePad();
+  if (!p) return null;
+  var order = [BTN.CROSS, BTN.MOON, BTN.BOX, BTN.PYRAMID, BTN.L1, BTN.R1, 0, 0, BTN.SHARE, BTN.OPTIONS,
+    BTN.L3, BTN.R3, BTN.DPAD_UP, BTN.DPAD_DOWN, BTN.DPAD_LEFT, BTN.DPAD_RIGHT, BTN.PS, BTN.TOUCHPAD];
+  return {
+    connected: true,
+    buttons: order.map(function(bit) { var on = !!(p.buttons & bit); return { pressed: on, value: on ? 1 : 0 }; }),
+    axes: [p.lx / 32767, p.ly / 32767, p.rx / 32767, p.ry / 32767]
+  };
+};
+
+function updatePadScreen() {
+  var st = document.getElementById('pad-phone-state');
+  if (!st) return;
+  st.classList.toggle('on', phonePad.connected);
+  st.textContent = phonePad.connected ? 'Móvil conectado' : 'Esperando al móvil';
+  var off = document.getElementById('btn-pad-disconnect');
+  if (off) off.classList.toggle('hidden', !phonePad.connected);
+}
+
+function renderPadQr(url, code) {
+  var qr = document.getElementById('pad-qr');
+  var urlEl = document.getElementById('pad-url');
+  if (qr) {
+    qr.classList.toggle('hidden', !url);
+    if (url) qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=390x390&margin=16&data='
+      + encodeURIComponent(url + '/pad');
+  }
+  if (urlEl) urlEl.textContent = url ? '(' + url.replace('http://', '') + '/pad)' : '';
+  var digits = document.querySelectorAll('#pad-code b');
+  for (var i = 0; i < digits.length; i++) digits[i].textContent = (code || '').charAt(i) || '–';
+}
+
+function openPadScreen() {
+  phonePad.wanted = true;
+  show('pad');
+  renderPadQr('', '');
+  updatePadScreen();
+  ensurePhoneServer(renderPadQr);
+}
+
+function disconnectPhonePad() {
+  phonePad.wanted = phonePad.paired = false;
+  phonePad.connected = false;
+  phoneLogin.code = '';
+  if (C && C.httpdStop) C.httpdStop();
+  updatePadChip();
+  show('consoles');
+}
+
+function onPhoneRedirect(url) {
+  if (!phoneLogin.started) return;
+  var redirectEl = document.getElementById('setting-psn-redirect');
+  if (redirectEl) redirectEl.value = url || '';
+  setSettingsStatus('Recibida la dirección desde el móvil…', '');
+  savePsnLogin();
+}
+
+function reportPhoneResult(ok, msg) {
+  if (!phoneLogin.started) return;
+  phoneLogin.seq++;
+  phoneLogin.result = { ok: !!ok, msg: msg || '' };
+  pushPhoneInfo();
+}
+
+function onPhoneServerState(ev) {
+  if (ev && ev.listening === false && ev.error && ev.error !== 'stopped' && phoneLogin.started) {
+    phoneLogin.started = false;
+    renderPsnLoginHelper('');
+  }
+}
+
+function renderPsnLoginHelper(phoneUrl, code) {
+  var qr = document.getElementById('psn-login-qr');
+  var tip = document.getElementById('psn-login-tip');
+  var steps = document.getElementById('psn-phone-steps');
+  var sonyUrl = window.ChiakiPSN.loginUrl();
+  var target = phoneUrl || sonyUrl;
+  if (qr)
+    qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=390x390&margin=16&data='
+      + encodeURIComponent(target);
+  if (steps) steps.classList.toggle('hidden', !phoneUrl);
+  if (tip) {
+    tip.classList.toggle('hidden', !!phoneUrl);
+    tip.textContent = 'Escanea el QR con otro dispositivo. El teclado de SmartThings facilita copiar y pegar la URL de redirección.';
+  }
+  if (phoneUrl) {
+    var urlEl = document.getElementById('psn-phone-url');
+    if (urlEl) urlEl.textContent = '(' + phoneUrl.replace('http://', '') + ')';
+    var digits = document.querySelectorAll('#psn-code b');
+    for (var i = 0; i < digits.length; i++) digits[i].textContent = (code || '').charAt(i) || '–';
+  }
+}
+
 function openPsnLogin() {
   if (!window.ChiakiPSN || !window.ChiakiPSN.loginUrl) {
     setSettingsStatus('PSN login is not available in this build.', 'err');
     return;
   }
   var url = window.ChiakiPSN.loginUrl();
-  var qr = document.getElementById('psn-login-qr');
   var urlEl = document.getElementById('psn-login-url');
   var helper = document.getElementById('psn-login-helper');
-  if (qr)
-    qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=390x390&margin=16&data='
-      + encodeURIComponent(url);
   if (urlEl)
     urlEl.value = url;
+  renderPsnLoginHelper('');
+  startPhoneLogin(function(phoneUrl, code) {
+    if (phoneUrl) renderPsnLoginHelper(phoneUrl, code);
+  });
   hidePsnLoginLink();
-  if (helper)
-    helper.classList.remove('hidden');
   setSettingsStatus('', '');
 }
 
@@ -2102,7 +2382,7 @@ function hidePsnLoginLink() {
   var urlEl = document.getElementById('psn-login-url');
   var button = document.getElementById('btn-psn-show-link');
   if (urlEl) urlEl.classList.add('hidden');
-  if (button) button.textContent = 'Ver enlace';
+  if (button) button.textContent = 'Ver enlace de Sony';
 }
 
 function togglePsnLoginLink() {
@@ -2111,7 +2391,7 @@ function togglePsnLoginLink() {
   if (!urlEl || !button) return;
   var show = urlEl.classList.contains('hidden');
   urlEl.classList.toggle('hidden', !show);
-  button.textContent = show ? 'Ocultar enlace' : 'Ver enlace';
+  button.textContent = show ? 'Ocultar enlace de Sony' : 'Ver enlace de Sony';
   if (show) urlEl.focus();
 }
 
@@ -2132,8 +2412,10 @@ function savePsnLogin() {
     updatePsnStatusChip();
     startNatProbe(true);
     setSettingsStatus('PSN login saved: ' + currentPsnRemoteLabel(), 'ok');
+    reportPhoneResult(true, '');
   }).catch(function(err) {
     setSettingsStatus(err && err.message ? err.message : 'PSN login failed.', 'err');
+    reportPhoneResult(false, err && err.message ? err.message : 'PSN login failed.');
   });
 }
 
@@ -2141,13 +2423,12 @@ function clearPsnLogin() {
   if (window.ChiakiPSN && window.ChiakiPSN.clearTokens)
     window.ChiakiPSN.clearTokens();
   populatePsnProfileSelect();
-  var helper = document.getElementById('psn-login-helper');
-  if (helper) helper.classList.add('hidden');
   hidePsnLoginLink();
   var redirectEl = document.getElementById('setting-psn-redirect');
   if (redirectEl) redirectEl.value = '';
   var tokenEl = document.getElementById('setting-psn-token');
   if (tokenEl) tokenEl.value = '';
+  stopPhoneLogin();
   updatePsnStatusChip();
   resetNatProbe();
   schedulePersistentBackup();
@@ -2310,29 +2591,9 @@ function appendSystemInfo(reportLines, render, done) {
 }
 
 function sendDebugReportText(report, status) {
-  if (navigator.share) {
-    navigator.share({ title: 'Chiaki for Samsung TV debug report', text: report }).then(function() {
-      status.textContent = 'Debug report shared.';
-      status.className = 'status ok';
-    }, function() {
-      status.textContent = 'Debug report shown below.';
-      status.className = 'status ok';
-    });
-    return;
-  }
-
-  var body = encodeURIComponent(report.slice(0, 6000));
-  var url = 'https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new?title=' +
-    encodeURIComponent('TV debug report') + '&body=' + body;
-  try {
-    status.textContent = 'Opening issue page; report also shown below.';
-    status.className = 'status ok';
-    var w = window.open(url, '_blank');
-    if (!w) location.href = url;
-  } catch (e) {
-    status.textContent = 'Debug report shown below.';
-    status.className = 'status ok';
-  }
+  // The report is only shown on screen; nothing is sent anywhere.
+  status.textContent = 'Informe generado. No se envía a ningún sitio.';
+  status.className = 'status ok';
 }
 
 function showDebugReport() {
@@ -2511,6 +2772,7 @@ function stopStream() {
 
 function onStreamConnected() {
   document.getElementById('stream-overlay').classList.add('hidden');
+  showStreamTip();
   // After 60 s of stability, automatic retries become available again
   // (before, they were used up for the whole session).
   if (state.retryResetTimer) clearTimeout(state.retryResetTimer);
@@ -2647,6 +2909,7 @@ function cycleRumbleLevel() {
 }
 
 function openHud() {
+  hideStreamTip();
   state.hudOpen = true;
   updateRumbleButton();
   document.getElementById('stream-hud').classList.remove('hidden');
@@ -2659,6 +2922,7 @@ function closeHud() {
   document.getElementById('stream-hud').classList.add('hidden');
 }
 function resetHud() {
+  hideStreamTip();
   state.lastStats = null;
   closeHud();
 }
@@ -2768,7 +3032,7 @@ function updatePadChip() {
   var chip = document.getElementById('pad-chip');
   if (!chip) return;
   var pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  chip.classList.toggle('on', !!pickGamepad(pads));
+  chip.classList.toggle('on', !!pickGamepad(pads) || phonePad.connected);
 }
 // Gamepad battery (the bridge reads it from the gamepad itself and serves it in /state).
 var lastBatteryWarn = 0;
@@ -2829,25 +3093,73 @@ function openBluetoothSettings() {
 }
 var padChipEl = document.getElementById('pad-chip');
 if (padChipEl) {
-  padChipEl.addEventListener('click', openBluetoothSettings);
+  padChipEl.addEventListener('click', openPadScreen);
   padChipEl.addEventListener('keydown', function(e) {
-    if (e.keyCode === 13) { e.preventDefault(); if (!e.repeat) openBluetoothSettings(); }
+    if (e.keyCode === 13) { e.preventDefault(); if (!e.repeat) openPadScreen(); }
   });
 }
 window.addEventListener('gamepadconnected', updatePadChip);
 window.addEventListener('gamepaddisconnected', updatePadChip);
+
+// L1 + R1 + L3 + R3 opens and closes the in-game panel (same shortcut as the old-TV mode).
+var MENU_COMBO = BTN.L1 | BTN.R1 | BTN.L3 | BTN.R3;
+
+// Returns a function that takes the gamepad buttons and says whether the panel
+// is using them; in that case nothing from the gamepad goes to the console.
+function createPadMenu() {
+  var previous = 0, comboHeld = false, waitRelease = false;
+  return function(buttons) {
+    var fresh = buttons & ~previous;
+    previous = buttons;
+    var combo = (buttons & MENU_COMBO) === MENU_COMBO;
+    if (combo && !comboHeld) {
+      if (state.hudOpen) closeHud(); else openHud();
+      waitRelease = true;
+    }
+    comboHeld = combo;
+    if (state.hudOpen) {
+      waitRelease = true;
+      if (!combo) {
+        if (fresh & (BTN.DPAD_LEFT | BTN.DPAD_UP)) hudMoveFocus(-1);
+        if (fresh & (BTN.DPAD_RIGHT | BTN.DPAD_DOWN)) hudMoveFocus(1);
+        if (fresh & BTN.CROSS) hudActivate();
+        else if (fresh & BTN.MOON) closeHud();
+      }
+      return true;
+    }
+    // The press that closed the panel must not reach the game.
+    if (waitRelease && buttons) return true;
+    waitRelease = false;
+    return false;
+  };
+}
+
+function showStreamTip() {
+  var tip = document.getElementById('stream-tip');
+  if (!tip) return;
+  hideStreamTip();
+  tip.classList.add('show');
+  state.tipTimer = setTimeout(hideStreamTip, 7000);
+}
+function hideStreamTip() {
+  if (state.tipTimer) clearTimeout(state.tipTimer);
+  state.tipTimer = null;
+  var tip = document.getElementById('stream-tip');
+  if (tip) tip.classList.remove('show');
+}
 
 function startGamepadLoop() {
   setScreenSaver(false);
   startDsBridgeLoop();
   var AXIS = 32767;
   var lastPadSig = '', lastPadSend = 0;
+  var padMenu = createPadMenu();
   function poll() {
     if (!state.streaming) return;
     var pads = navigator.getGamepads ? navigator.getGamepads() : [];
     var gp = pickGamepad(pads);
 
-    var buttons = state.remoteButtons;
+    var buttons = 0;
     var l2 = 0, r2 = 0, lx = 0, ly = 0, rx = 0, ry = 0;
 
     if (gp) {
@@ -2878,7 +3190,20 @@ function startGamepadLoop() {
       ry = Math.round((gp.axes[3] || 0) * AXIS);
     }
 
-    buttons = applyCombos(buttons);
+    var phone = readPhonePad();
+    if (phone) {
+      var far = function(a, b) { return Math.abs(b) > Math.abs(a) ? b : a; };
+      buttons |= phone.buttons;
+      l2 = Math.max(l2, phone.l2); r2 = Math.max(r2, phone.r2);
+      lx = far(lx, phone.lx); ly = far(ly, phone.ly);
+      rx = far(rx, phone.rx); ry = far(ry, phone.ry);
+    }
+
+    if (padMenu(buttons)) {
+      buttons = 0; l2 = r2 = lx = ly = rx = ry = 0;
+      if (!state.streaming) return;   // "leave game" or "reconnect" was chosen
+    }
+    buttons = applyCombos(buttons | state.remoteButtons);
     var sig = (buttons >>> 0) + ',' + l2 + ',' + r2 + ',' + lx + ',' + ly + ',' + rx + ',' + ry;
     var nowMs = Date.now();
     if (sig !== lastPadSig || nowMs - lastPadSend > 100) {
@@ -3271,7 +3596,7 @@ document.addEventListener('keydown', function(e) {
     }
     case KEY.BACK:
       e.preventDefault();
-      if (state.screen === 'regist' || state.screen === 'settings') show('consoles');
+      if (state.screen === 'regist' || state.screen === 'settings' || state.screen === 'pad') show('consoles');
       else if (window.tizen && tizen.application)
         tizen.application.getCurrentApplication().exit();
       break;
@@ -3289,7 +3614,6 @@ document.addEventListener('keyup', function(e) {
 document.getElementById('btn-add-manual').addEventListener('click', function() {
   openRegist('', true); // blank IP; default to PS5
 });
-document.getElementById('btn-add-account').addEventListener('click', openAddAccount);
 document.addEventListener('visibilitychange', function() {
   if (document.hidden) {
     // The TV turns off, the app is switched or minimised: the session cannot continue.
@@ -3322,6 +3646,22 @@ document.getElementById('btn-settings-video-tab').addEventListener('click', func
 document.getElementById('btn-settings-psn-tab').addEventListener('click', function() {
   showSettingsPage('psn', true);
 });
+document.getElementById('btn-pad-bluetooth').addEventListener('click', openBluetoothSettings);
+document.getElementById('btn-pad-disconnect').addEventListener('click', disconnectPhonePad);
+document.getElementById('btn-pad-back').addEventListener('click', function() { show('consoles'); });
+document.getElementById('btn-settings-maint-tab').addEventListener('click', function() {
+  showSettingsPage('maint', true);
+});
+document.getElementById('btn-regist-login').addEventListener('click', function() {
+  C && C.registStop && C.registStop();
+  openSettings();
+  showSettingsPage('psn', true);
+});
+document.getElementById('btn-regist-account-change').addEventListener('click', function() {
+  state.registManualAccount = true;
+  updateRegistAccountView();
+  document.getElementById('regist-account').focus();
+});
 document.getElementById('btn-regist-go').addEventListener('click', submitRegist);
 document.getElementById('btn-regist-auto').addEventListener('click', submitAutoRegist);
 document.getElementById('btn-regist-cancel').addEventListener('click', function() {
@@ -3330,17 +3670,17 @@ document.getElementById('btn-regist-cancel').addEventListener('click', function(
   show('consoles');
 });
 document.getElementById('btn-settings-save').addEventListener('click', saveSettings);
-document.getElementById('btn-debug-report').addEventListener('click', showDebugReport);
-document.getElementById('btn-reset-data').addEventListener('click', resetSavedData);
 document.getElementById('btn-settings-cancel').addEventListener('click', function() {
   show('consoles');
 });
 document.getElementById('btn-psn-debug-report').addEventListener('click', showDebugReport);
 document.getElementById('btn-psn-reset-data').addEventListener('click', resetSavedData);
-document.getElementById('btn-psn-cancel-settings').addEventListener('click', function() {
-  show('consoles');
+document.getElementById('btn-psn-advanced').addEventListener('click', function() {
+  var adv = document.getElementById('psn-advanced');
+  var open = adv.classList.contains('hidden');
+  adv.classList.toggle('hidden', !open);
+  this.textContent = open ? '¿Sin móvil a mano? Pegar la dirección aquí ▴' : '¿Sin móvil a mano? Pegar la dirección aquí ▾';
 });
-document.getElementById('btn-psn-login').addEventListener('click', openPsnLogin);
 document.getElementById('setting-psn-profile').addEventListener('change', activateSelectedPsnProfile);
 document.getElementById('btn-psn-show-link').addEventListener('click', togglePsnLoginLink);
 document.getElementById('btn-psn-save').addEventListener('click', savePsnLogin);

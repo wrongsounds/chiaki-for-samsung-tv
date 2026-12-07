@@ -255,7 +255,7 @@ body.perf-ui .screen.active { animation: ps5-in 240ms ease-out both; }
 .hud-nav-focus { background: #fff !important; color: #0a0f1c !important; box-shadow: var(--focus-glow) !important; border-color: #fff; }
 
 /* ======== Pass 2: fondo completo, espaciado, cabecera, leyenda doble ======== */
-html { background: #02040a url("../bg.png") 0 0 / 1920px 1080px no-repeat; }
+html { background: #02040a url("../bg.jpg") 0 0 / 1920px 1080px no-repeat; }
 html, body { background-color: transparent; }
 body { background: none; }
 .screen { padding: 64px 120px 56px; }
@@ -436,7 +436,9 @@ body.perf-ui .screen.active { animation: ps5-fade 160ms linear backwards; }
 }
 .settings-topbar { flex: 0 0 auto; display: block; margin: 0 0 16px; }
 .settings-topbar h2 { margin: 0; font-size: 56px; }
-.settings-tabs { display: none; }
+.settings-tabs { display: flex; flex-direction: row; gap: 18px; margin-top: 14px; }
+.settings-tab, .settings-tab.active { width: auto; padding: 14px 40px; font-size: 26px; }
+html.no-flex-gap .settings-tabs > *:not(:last-child) { margin-right: 18px; margin-bottom: 0; }
 .settings-panel { flex: 1 1 auto; width: 100%; padding: 18px 64px 22px; }
 .ps5-preset-title { font-size: 22px; padding: 4px 6px 6px; }
 .ps5-row { padding: 12px 6px; gap: 48px; }
@@ -477,7 +479,7 @@ body.perf-ui #screen-consoles .console-card:focus {
 
 /* ======== Pass 6: start screen = a single image (logo + title + background) ======== */
 .app-splash {
-  background: #02040a url("../splash-bg.png") 0 0 / 1920px 1080px no-repeat;
+  background: #02040a url("../splash-bg.jpg") 0 0 / 1920px 1080px no-repeat;
   justify-content: flex-end; padding-bottom: 120px;
 }
 
@@ -584,3 +586,115 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 #screen-consoles > .actions #pad-chip.low::after { color: #ffb347; }
 #screen-consoles > .actions #pad-chip.low .qi { background-color: #ffb347; }
 #screen-consoles > .actions #pad-chip:focus[data-bat]::after { color: #05070f; }
+
+/* ======== Sesión PSN: rediseño (código grande, pasos claros) ======== */
+.psn-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.psn-title { margin: 0; font-size: 40px; font-weight: 300; }
+.psn-why { margin: 8px 0 0; max-width: 900px; font-size: 24px; line-height: 1.4; color: var(--text-dim); }
+.psn-pill { flex: 0 0 auto; margin-left: 40px; padding: 10px 28px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 24px; color: var(--text-dim); }
+.psn-pill.on { background: rgba(53,199,143,0.2); color: #35c78f; }
+.psn-login-actions { margin-top: 26px; }
+.psn-login-helper { margin-top: 30px; align-items: center; }
+.settings-panel.psn-page .psn-login-qr { width: 340px; height: 340px; flex: 0 0 auto; margin-right: 56px; }
+.psn-phone-steps { list-style: none; margin: 0; padding: 0; counter-reset: ps; }
+.psn-phone-steps li { counter-increment: ps; position: relative; padding-left: 64px; margin-bottom: 26px; font-size: 28px; line-height: 1.35; color: #e4e9f7; min-height: 48px; }
+.psn-phone-steps li::before { content: counter(ps); position: absolute; left: 0; top: -2px; width: 46px; height: 46px; line-height: 46px; text-align: center; border-radius: 50%; background: #0070d1; color: #fff; font-size: 26px; font-weight: 600; }
+.psn-phone-url { font-style: normal; color: #53a8ff; font-size: 24px; }
+.psn-code { display: flex; margin-top: 14px; }
+.psn-code b { display: block; width: 104px; height: 128px; line-height: 128px; margin-right: 16px; text-align: center; font-size: 88px; font-weight: 300; color: #fff; background: rgba(255,255,255,0.12); border-radius: 26px; box-shadow: 0 0 0 3px rgba(83,168,255,0.55); }
+.psn-advanced { margin-top: 30px; }
+.psn-advanced.hidden { display: none; }
+
+/* Sesión PSN: dos estados + Mantenimiento */
+#settings-page-psn .psn-auth { max-width: 1500px; }
+.psn-manual-toggle { margin-top: 26px; font-size: 22px; height: 60px; padding: 0 28px; }
+.psn-state-in { margin-top: 28px; }
+.psn-account-label { font-size: 38px; margin: 0 0 8px; color: #fff; }
+.psn-account-label b { font-weight: 600; color: #53a8ff; }
+.psn-account-note { font-size: 24px; margin: 0; color: #aeb7d4; }
+.psn-advanced .tv-input, .psn-advanced textarea { margin-top: 14px; }
+.maint-list { max-width: 1300px; padding-top: 10px; }
+.maint-row { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.maint-row .psn-why { margin: 6px 0 0; }
+.maint-row .tv-btn { flex: 0 0 auto; margin-left: 40px; }
+.maint-version { margin-top: 26px; font-size: 20px; color: #7f89aa; }
+.regist-picker { display: flex; flex-wrap: wrap; margin-bottom: 14px; }
+.regist-picker .tv-btn { margin: 0 14px 14px 0; font-size: 24px; }
+.regist-account-ok { display: flex; align-items: center; font-size: 28px; margin: 10px 0 18px; }
+.regist-account-ok b { color: #53a8ff; font-weight: 600; margin: 0 6px; }
+.regist-account-ok .tv-btn { margin-left: 24px; }
+.regist-account-none { margin: 10px 0; }
+
+/* Armonía con la pestaña Vídeo */
+#settings-page-psn .psn-auth, .maint-list { max-width: none; }
+.psn-state-in { margin-top: 0; }
+.psn-state-in .ps5-row { border-bottom: 0; }
+#psn-account-label { color: #53a8ff; }
+.psn-pill { flex: 0 0 auto; }
+#psn-state-out .psn-login-helper { margin-top: 18px; }
+.maint-list { padding-top: 0; }
+.maint-row { display: none; }
+.maint-list .ps5-row { padding: 26px 6px; }
+.maint-list .tv-btn { min-width: 360px; margin: 0 6px 0 0; justify-content: center; text-align: center; }
+.maint-version { padding-left: 6px; }
+
+/* Sin barra de desplazamiento visible en Ajustes (se sigue desplazando con el mando) */
+.settings-page { scrollbar-width: none; -ms-overflow-style: none; }
+.settings-page::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Vincular: compacto para que quepa entero en 1080p */
+#screen-regist { padding-top: 48px; padding-bottom: 32px; }
+#screen-regist h2 { margin-bottom: 8px; }
+#screen-regist .explain { margin-bottom: 18px; line-height: 1.4; }
+#regist-form { padding-top: 22px; padding-bottom: 22px; }
+#regist-form label { margin-top: 0; margin-bottom: 12px; }
+#regist-form .tv-input, #regist-form .tv-select { height: 62px; min-height: 0; padding-top: 0; padding-bottom: 0; }
+#regist-form .field-hint { display: none; }
+#regist-form .actions { margin-top: 16px; }
+#regist-form > .tv-btn { margin-top: 4px; }
+.regist-picker { margin-bottom: 4px; }
+.regist-picker .tv-btn { margin-bottom: 10px; padding-top: 12px; padding-bottom: 12px; }
+.regist-account-ok { margin: 0 0 12px; }
+.regist-account-none { margin: 0 0 12px; }
+.regist-account-none .tv-btn { padding-top: 14px; padding-bottom: 14px; }
+#regist-form label { padding-top: 8px; padding-bottom: 8px; margin-bottom: 0; }
+#regist-form .regist-account-ok, #regist-form .regist-account-none { padding-top: 10px; margin-bottom: 4px; }
+
+/* Mismas medidas en las tres pestañas (modelo: Vídeo) */
+#settings-page-psn .psn-auth { padding-top: 0; }
+#settings-page-psn .ps5-row, #settings-page-maint .ps5-row { padding: 12px 6px; min-height: 103px; }
+#settings-page-psn .ps5-row > .tv-btn, #settings-page-maint .ps5-row > .tv-btn {
+  font-size: 28px; height: 78px; padding: 0 42px; margin: 0 6px 0 0; border-radius: 999px; }
+.maint-list .ps5-row > .tv-btn { min-width: 420px; }
+#settings-page-psn .psn-pill { font-size: 28px; height: 78px; line-height: 78px; padding: 0 42px; margin-right: 6px; border-radius: 999px; }
+#settings-page-psn .psn-manual-toggle { font-size: 28px; height: 78px; padding: 0 42px; margin-top: 18px; }
+#settings-page-psn .psn-login-tip, #settings-page-psn .psn-phone-url, .maint-version { font-size: 23px; font-weight: 300; }
+#settings-page-psn .psn-phone-steps li { font-size: 28px; }
+#psn-state-out { padding-left: 6px; }
+
+/* Vincular: mismo ancho y escala que Ajustes */
+#regist-form { width: 1680px; max-width: 100%; box-sizing: border-box; padding: 18px 64px 24px; }
+#screen-regist .explain { max-width: 1680px; }
+#regist-form label { font-size: 32px; min-height: 92px; box-sizing: border-box; }
+#regist-form .tv-input, #regist-form .tv-select-wrap, #regist-form .tv-select { width: 760px; }
+#regist-form .tv-input, #regist-form .tv-select { height: 72px; font-size: 28px; }
+#regist-form .tv-select-wrap { height: 72px; }
+#regist-form .tv-btn { font-size: 28px; height: 78px; padding-top: 0; padding-bottom: 0; border-radius: 999px; }
+#regist-form .actions { margin-top: 22px; }
+
+/* Vincular: la instrucción va bajo el código; la caja crece */
+#screen-regist h2 { margin-bottom: 24px; }
+.regist-howto { margin: 14px 0 0; font-size: 23px; font-weight: 300; line-height: 1.4; color: #aeb7d4; }
+#regist-form { padding-top: 28px; padding-bottom: 32px; }
+#regist-form label { min-height: 98px; }
+
+/* Pantalla del mando */
+#screen-pad.active { display: block; }
+#screen-pad h2 { margin-bottom: 24px; }
+.pad-panel { width: 1680px; box-sizing: border-box; padding: 28px 64px 32px; border-radius: 32px; background: rgba(255,255,255,0.05); }
+.pad-panel .ps5-row { padding: 12px 6px; min-height: 103px; }
+.pad-panel .psn-pill { font-size: 28px; height: 78px; line-height: 78px; padding: 0 42px; border-radius: 999px; flex: 0 0 auto; }
+.pad-helper { display: flex; align-items: center; margin: 24px 0 0 6px; min-height: 340px; }
+.pad-helper .psn-login-qr { width: 340px; height: 340px; margin-right: 56px; flex: 0 0 auto; }
+.pad-panel .actions { display: flex; margin-top: 28px; }
+.pad-panel .actions .tv-btn { font-size: 28px; height: 78px; padding: 0 42px; border-radius: 999px; margin-right: 20px; }

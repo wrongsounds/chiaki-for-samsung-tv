@@ -9,3 +9,4 @@ tools/toolchain-local/
 dualsense-bridge/bin/
 dualsense-bridge/obj/
 *.orig
+!legacy-source/chiaki-tv/native/compat/extra_ca.pem

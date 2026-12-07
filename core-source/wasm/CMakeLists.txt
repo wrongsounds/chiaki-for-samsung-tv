@@ -155,6 +155,7 @@ target_compile_options(chiaki-core PRIVATE
 add_executable(chiaki-tizen
 	src/bridge.cc
 	src/emss_player.cc
+	src/httpd.cc
 	# Real holepunch adapter (replaces holepunch_stub.c). Provides the same
 	# holepunch API surface backed by sockets the WASM transport punches; the
 	# PSN signaling runs in JS. Local play is unaffected (holepunch_session is
@@ -177,7 +178,7 @@ if(EMSCRIPTEN)
 	target_link_options(chiaki-tizen PRIVATE
 		"SHELL:-s ENVIRONMENT_MAY_BE_TIZEN"
 		"SHELL:-s USE_PTHREADS=1"
-		"SHELL:-s PTHREAD_POOL_SIZE=12"
+		"SHELL:-s PTHREAD_POOL_SIZE=14"
 		"SHELL:-s PROXY_TO_PTHREAD"
 		# TEMPORARY: default is 64KB. If a worker's thread-local storage
 		# block (mbedTLS/opus context structs, chiaki's own thread-local

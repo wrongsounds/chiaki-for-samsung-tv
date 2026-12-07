@@ -358,6 +358,7 @@
       var pads = navigator.getGamepads ? navigator.getGamepads() : [];
       var p = null;
       for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { p = pads[i]; break; }
+      if (!p && window.ChiakiPhonePad) p = window.ChiakiPhonePad();
       if (p) {
         var now = Date.now();
         MAP.forEach(function(m) {

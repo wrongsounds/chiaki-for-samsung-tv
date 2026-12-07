@@ -346,13 +346,13 @@ bool EmssPlayer::PushVideoAccessUnit(const uint8_t *buf, size_t buf_size, int32_
 		}
 		else if(!have_first_video_)
 		{
-			// The audio arrived first: video starts at its real instant.
+			// El audio llegó antes: el vídeo empieza en su instante real.
 			video_bias_ = std::chrono::duration<double>(now_t - origin_t_).count();
 		}
 		else
 		{
-			// Moves the video clock towards the audio clock (or the real one if there is no recent
-			// audio), by at most 0.5 ms per frame: no jumps.
+			// Acerca el reloj de vídeo al de audio (o al real si no hay audio
+			// reciente), como mucho 0,5 ms por fotograma: sin saltos.
 			bool audio_flowing = have_first_audio_ && audio_config_.sample_rate &&
 				std::chrono::duration<double>(now_t - last_audio_t_).count() < 0.3;
 			double target = audio_flowing
