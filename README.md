@@ -85,6 +85,7 @@ They need a helper that runs on the TV with administrator rights (not provided).
 | TV | Year | Console | Result |
 |----|------|---------|--------|
 | Samsung UE65AU9075 | 2021 | PS5 | Works (reference TV) |
+| Samsung UE32N4300 (Tizen 4.0) | 2018 | — | Does not work: the TV has no WebAssembly or threads |
 
 Minimum is Tizen 5.5 (2020 models): older TVs lack the WebAssembly support the app needs. Models from 2022 to 2024 are expected to work but are untested.
 
