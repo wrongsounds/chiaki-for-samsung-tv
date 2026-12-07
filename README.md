@@ -7,9 +7,9 @@
 **PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish and English interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
-> ⚠️ **Status: experimental.** So far it has only been tested on **one** TV (Samsung UE65AU9075, 2021) with **one** PS5
-> on a local network. I don't know whether it works on your model. If you try it, please report the result in the
-> issues (TV model, year, outcome).
+> ⚠️ **Status: experimental.** So far it has only been tested on **two** TVs (a 2021 and a 2018 model, see
+> [Tested TVs](#tested-tvs)) with **one** PS5 on a local network. PS4 has not been tested. I don't know whether it works
+> on your model. If you try it, please report the result in the issues (TV model, year, outcome).
 
 ## New in 0.3.0: older TVs (2016 to 2019)
 The same app now also runs on older Samsung TVs. It checks what the TV can do and starts the matching engine, so there is
@@ -33,7 +33,8 @@ no automatic reconnection and no per-console profiles. I am working on bringing 
 </p>
 
 ## What it does
-- PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio.
+- PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio (PS4 not tested yet; on 2016 to
+  2019 TVs see the limits above).
 - A TV- and gamepad-friendly interface: console list, PIN pairing, wake-up from rest mode.
 - Quality settings with presets and a **separate profile per console**.
 - Gamepad connected to the TV over Bluetooth (Samsung Gamepad API): buttons, sticks, triggers and adjustable rumble.
