@@ -85,7 +85,7 @@ Here is who did what, in plain terms.
 
 > This list compares against the chiaki-tizen code this project started from. chiaki-tizen may have gained some of these since.
 
-## What it does NOT do (yet)
+## What it does NOT do
 - It is not an official product and is not endorsed by Sony or Samsung.
 - Remote Play over the Internet (away from home): there is experimental code, **not reliable**.
 - DualSense touchpad, gyroscope, adaptive triggers, battery level and a "clean" PS button need an auxiliary service
