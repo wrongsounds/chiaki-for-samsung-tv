@@ -60,4 +60,4 @@ body:
     id: notes
     attributes:
       label: Notes
-      description: What worked, what did not. If you attach the app's "Send report" text, review it first and remove any network addresses from your home.
+      description: What worked, what did not. If you attach a photo of the app's report (Settings → Maintenance), hide any network addresses from your home.

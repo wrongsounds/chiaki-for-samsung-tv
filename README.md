@@ -18,8 +18,9 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 
 ## 0.5.0 beta
 A pre-release to try: pairing a PS4 without a PSN sign-in on older TVs, typing on your phone when the console asks for
-text, an optional network test and a clearer weak-connection notice. Download it from
-[Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases); the stable version is still 0.4.1.
+text, an optional network test and a clearer weak-connection notice. Most of it has only been checked in a simulator.
+Download it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases), or turn on **Show beta
+versions** in Apps2Samsung; the stable version is still 0.4.1.
 
 ## New in 0.4.1
 **2020 TVs now work with the app**: they could not load it before, and now start the older-TV engine (not yet tried on a
@@ -32,7 +33,8 @@ The same app now also runs on older Samsung TVs. It checks what the TV can do an
 nothing to choose. On these TVs it is built on [chiaki-tv](https://github.com/MuratDugan/chiaki-tv) by MuratDugan, adapted to
 this project: the same look, and a **direct connection at home** instead of going through PSN every time.
 
-- Sign in to PSN once (from your phone). Your PS5 appears by itself.
+- Sign in to PSN once (from your phone). Your PS5 appears by itself; a PS4 (experimental) is added with
+  **Add console → Pair a PS4**.
 - Pair it once with the console's 8-digit code to connect directly, which takes a couple of seconds on the tested TV.
   Without pairing, or if the console is not found at home, it connects through PSN (slower).
 
@@ -145,7 +147,7 @@ one and have not been tested here.
 | PC, Mac, Linux, Steam Deck, Switch, Android | [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) |
 
 ## Reporting problems
-Common questions are answered in the [FAQ](docs/FAQ.md); for questions and ideas, use [Discussions](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions). In the app: Settings → "Send report". Paste the report into an issue and say which TV you have.
+Common questions are answered in the [FAQ](docs/FAQ.md); for questions and ideas, use [Discussions](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions). In the app: Settings → Maintenance → **View report**. Attach a photo of it to an issue and say which TV you have.
 The report may contain network addresses from your home: **review it before posting**.
 
 ## License and credits

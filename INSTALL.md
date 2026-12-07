@@ -51,8 +51,9 @@ The Bash script runs on macOS and Linux (and Git Bash / WSL on Windows).
 To do it by hand instead: open the `chiaki/mod/` folder as a project in Tizen Studio, "Build Signed Package" and "Run on TV".
 
 ## 4. Pair the console
-On the PS5: **Settings → System → Remote Play → Link Device**. It shows an 8-digit PIN that you enter in the app.
-The console must be on or in rest mode, with Remote Play enabled.
+On the PS5: **Settings → System → Remote Play → Link Device**. On a PS4: **Settings → Remote Play Connection Settings →
+Add Device**. It shows an 8-digit PIN that you enter in the app.
+The console must be on, with Remote Play enabled.
 
 On a **2016 to 2020 TV**, first sign in to PSN (Settings → PSN session, from your phone). Then **Add console → Pair with
 code** to connect directly at home.
@@ -63,4 +64,4 @@ code** to connect directly at home.
   installed version; uninstall the app from the TV and install again.
 - **`sdb devices` shows the TV as `offline` or `unauthorized`:** restart the TV after setting Developer Mode, and make sure the IP
   in the Developer Mode window is this computer's current IP.
-- **Video doesn't start:** open Settings → "Send report" and describe it in an issue, with your TV model.
+- **Video doesn't start:** open Settings → Maintenance → **View report** and describe it in an issue, with your TV model.

@@ -1,4 +1,4 @@
-> **Modified copy** of chiaki-tv 0.1.1 by MuratDugan, used by Chiaki for Samsung TV on 2016 to 2019 TVs (December 2026):
+> **Modified copy** of chiaki-tv 0.1.1 by MuratDugan, used by Chiaki for Samsung TV on 2016 to 2020 TVs (December 2026):
 > direct local connection with pairing by code and wake-up (`native/app/lan.cc`, `core.cc`), and new phone pages. The TV
 > interface used here is in `../chiaki/mod/legacy/`. The text below is the original README.
 

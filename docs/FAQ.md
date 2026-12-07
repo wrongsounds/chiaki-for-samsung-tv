@@ -8,6 +8,10 @@ limits. Only one 2021 and one 2018 model have been tested; see the [tested TVs](
 720p at 60 fps or 1080p at 30 fps, no rumble and no DualSense extras. PS4 support is experimental. 2020 TVs need
 version 0.4.1 or newer. You sign in to PSN first; pairing with the 8-digit code (**Add console**) is then what makes connecting fast.
 
+## Can I pair without signing in to PSN?
+On TVs from 2021, yes: **Add console** also lets you type your Account ID (base64) by hand. On 2016 to 2020 TVs it needs
+the 0.5.0 beta and works for a PS4 only: **Add console → Pair a PS4 without PSN**.
+
 ## Connecting takes a long time on my older TV
 The console is not paired for the direct connection. Press **Add console → Pair with code**.
 
@@ -57,5 +61,6 @@ Known and under investigation. It is infrequent and mild; Bluetooth or Wi‑Fi i
 In [Discussions](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions). Use issues for bugs and TV test reports.
 
 ## How do I report a problem?
-In the app: Settings → "Send report". Open an [issue](https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new/choose)
-and say which TV you have. The report may contain network addresses from your home: review it before posting.
+In the app: Settings → Maintenance → **View report** (**Show report** on older TVs). Open an
+[issue](https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new/choose), attach a photo of it and say which TV
+you have. The report may contain network addresses from your home: review it before posting.

@@ -2,7 +2,7 @@
 
 ## Status icons on the main screen
 
-Four small icons sit at the bottom left of the home screen. Two are always shown, two only appear when you are signed in to PSN.
+Four small icons sit at the top right of the home screen. Two are always shown, two only appear when you are signed in to PSN.
 
 | Icon | Meaning |
 | --- | --- |
@@ -20,11 +20,11 @@ Open **Settings** from the home screen. It has three tabs:
   - Signed out: a QR code and a 4-digit code are shown. Scan the QR with your phone, type the code, sign in at Sony and paste the address you are given. The TV saves the session automatically. If you have no phone at hand, open "No phone handy?" to paste the address with the TV keyboard.
   - Signed in: shows the active account and a **Sign out** button.
   - The session is used to fill in your account when adding a console, and for playing over the internet (experimental).
-- **Maintenance**: **Technical report** shows system information on screen to help diagnose problems (nothing is sent anywhere), and **Delete all data** removes paired consoles, the PSN session and settings.
+- **Maintenance**: **Technical report** (button **View report**) shows system information on screen to help diagnose problems (nothing is sent anywhere), and **Delete all data** removes paired consoles, the PSN session and settings.
 
 ## Adding a console
 
-Press **Add console**. Consoles found on your network are listed so you can pick one. If you are signed in to PSN, your account is used automatically and you only need to enter the 8-digit code from the console (Settings > System > Remote Play > Link Device). If you are not signed in, a button takes you to the PSN session tab first.
+Press **Add console**. Consoles found on your network are listed so you can pick one. If you are signed in to PSN, your account is used automatically and you only need to enter the 8-digit code from the console (Settings > System > Remote Play > Link Device). If you are not signed in, you can either sign in from your phone or type your Account ID (base64) by hand.
 
 ## Using your phone as a controller
 
@@ -41,4 +41,14 @@ button on the TV remote) to open the menu with connection details. Move with the
 2. Press **Add console → Pair with code** and type the 8 digits from the PS5 (Settings > System > Remote Play > Link Device).
    The console card then says "Direct connection at home".
 
-Without step 2 it connects through PSN, which is much slower. The stream menu (L1 + R1 + L3 + R3) shows speed and delay.
+For a PS4 (experimental) press **Add console → Pair a PS4**; it only works on your home network. In the 0.5.0 beta you can
+also pair a PS4 without signing in (**Pair a PS4 without PSN**), typing its Account ID with the TV keyboard.
+
+Without step 2 a PS5 connects through PSN, which is much slower. The stream menu (L1 + R1 + L3 + R3) shows speed and delay.
+
+## In the 0.5.0 beta
+
+- **Typing on your phone:** if the phone is connected as a controller before the game starts, the text fields of the
+  console can be filled in from it.
+- **Network test:** Settings → Video. It suggests a quality for your network.
+- **Weak connection:** a short notice appears during play and says what to try.
