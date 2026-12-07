@@ -12,7 +12,7 @@ reconnection or per-console settings; the 0.4 betas add both, and experimental P
 The console is not paired for the direct connection. Press **Add console → Pair with code**.
 
 ## Is there a ready-made package I can install?
-Yes, through [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung): pick **PS Remote Play → wrongsounds · 2016 and newer** and press **Install**. Samsung
+Yes, through [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung): pick **Chiaki for Samsung TV** and press **Install**. Samsung
 requires every app to be signed for your own TV; Apps2Samsung does that for you after a Samsung sign-in. If you would
 rather use Tizen Studio and your own certificate, see [INSTALL.md](../INSTALL.md).
 

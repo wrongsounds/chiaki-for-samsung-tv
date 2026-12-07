@@ -9,8 +9,7 @@ its catalog. It finds your TV, signs the app for it and installs it: no Tizen St
 
 1. [Turn on Developer Mode](#1-turn-on-developer-mode-on-the-tv), with the IP address of the computer or phone you will use.
 2. [Download Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/releases), open it and pick your TV.
-3. Pick **PS Remote Play**, choose **wrongsounds · 2016 and newer** and press **Install**. The other choice in that
-   entry is the original chiaki-tizen, a different app.
+3. Pick **Chiaki for Samsung TV** and press **Install**.
 4. The first time, sign in with your Samsung account when it asks.
 
 Then go to [Pair the console](#4-pair-the-console). The rest of this page is the manual way, with Tizen Studio.
