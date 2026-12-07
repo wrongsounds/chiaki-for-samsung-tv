@@ -12,9 +12,10 @@
 **PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish and English interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
-> ⚠️ **Status: experimental.** So far it has only been tested on **two** TVs (a 2021 and a 2018 model, see
-> [Tested TVs](#tested-tvs)) with **one** PS5 on a local network. PS4 has not been tested. I don't know whether it works
-> on your model. If you try it, please report the result in the issues (TV model, year, outcome).
+> ⚠️ **Status: experimental.** I have only tested it on **two** TVs (a 2021 and a 2018 model, see
+> [Tested TVs](#tested-tvs)) with **one** PS5 on a local network. I have no PS4; one user reports that it pairs and
+> connects on a 2020 TV. I don't know whether it works on your model. If you try it, please report the result in the
+> issues (TV model, year, outcome).
 
 ## 0.5.0 beta
 A pre-release to try: pairing a PS4 without a PSN sign-in on older TVs, typing on your phone when the console asks for
@@ -23,9 +24,8 @@ Download it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv
 versions** in Apps2Samsung; the stable version is still 0.4.1.
 
 ## New in 0.4.1
-**2020 TVs now work with the app**: they could not load it before, and now start the older-TV engine (not yet tried on a
-real 2020 TV). [Older TVs](#older-tvs-2016-to-2020) also get console status with a **Wake** button, automatic
-reconnection, separate settings per console and **experimental PS4 support** (never tried with a real PS4). QR codes are
+**2020 TVs now work with the app**: they could not load it before, and now start the older-TV engine. [Older TVs](#older-tvs-2016-to-2020) also get console status with a **Wake** button, automatic
+reconnection, separate settings per console and **experimental PS4 support**. QR codes are
 now made by the TV itself, on every model, instead of by an online service.
 
 ## Older TVs (2016 to 2020)
@@ -38,7 +38,8 @@ this project: the same look, and a **direct connection at home** instead of goin
 - Pair it once with the console's 8-digit code to connect directly, which takes a couple of seconds on the tested TV.
   Without pairing, or if the console is not found at home, it connects through PSN (slower).
 
-The older engine has limits: 720p at 60 fps or 1080p at 30 fps, no rumble, and no DualSense touchpad or gyroscope.
+The older engine has limits: 720p at 60 fps or 1080p at 30 fps, H.264 only, no rumble, and no DualSense touchpad or
+gyroscope. A standard or Slim PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-to-expect)).
 
 ## Screenshots
 <p align="center">
@@ -50,8 +51,8 @@ The older engine has limits: 720p at 60 fps or 1080p at 30 fps, no rumble, and n
 </p>
 
 ## What it does
-- PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio (PS4 not tested yet; on 2016 to
-  2020 TVs see the limits above).
+- PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio (a standard or Slim PS4 reaches
+  720p; on 2016 to 2020 TVs see the limits above).
 - A TV- and gamepad-friendly interface: console list, PIN pairing, wake-up from rest mode.
 - Quality settings with presets and a **separate profile per console**.
 - Gamepad connected to the TV over Bluetooth (Samsung Gamepad API): buttons, sticks, triggers and adjustable rumble.
@@ -129,8 +130,9 @@ They need a helper that runs on the TV with administrator rights (not provided).
 |----|------|---------|--------|
 | Samsung UE65AU9075 | 2021 | PS5 | Works (reference TV) |
 | Samsung UE32N4300 (Tizen 4.0) | 2018 | PS5 | Works with the older-TV engine |
+| Samsung UA43T5300 (Tizen 5.5) | 2020 | PS4 | Pairs and connects with 0.5.0 beta (user report) |
 
-Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one. Only the two TVs above have been tested.
+Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one. Only the TVs above have been tried.
 
 Tried it on another TV? [Open a test report](../../issues/new?template=tv-test-report.yml) and it will be added here.
 

@@ -22,6 +22,22 @@ Open **Settings** from the home screen. It has three tabs:
   - The session is used to fill in your account when adding a console, and for playing over the internet (experimental).
 - **Maintenance**: **Technical report** (button **View report**) shows system information on screen to help diagnose problems (nothing is sent anywhere), and **Delete all data** removes paired consoles, the PSN session and settings.
 
+## Picture quality: what to expect
+
+The most you can get depends on the console and on the TV:
+
+| | PS5 | PS4 Pro | PS4 and PS4 Slim |
+| --- | --- | --- | --- |
+| TV from 2021 | up to 1080p at 60 fps | up to 1080p | up to 720p |
+| TV from 2016 to 2020 | 720p at 60 fps, or 1080p at 30 fps | 720p at 60 fps, or 1080p at 30 fps | 720p |
+
+- **PS4 or PS4 Slim:** choose **720p**. Choosing 1080p does not improve the picture, and on a 2016 to 2020 TV it also
+  lowers the stream to 30 fps.
+- **Frame rate** is also limited by the game: a game that runs at 30 fps stays at 30.
+- **Bitrate** is a maximum. The console decides how much of it to use.
+- **H.265 and HDR** are for a PS5 on a TV from 2021. Older TVs and the PS4 use H.264.
+- If you gave a console its own settings, change them there: they replace the general ones.
+
 ## Adding a console
 
 Press **Add console**. Consoles found on your network are listed so you can pick one. If you are signed in to PSN, your account is used automatically and you only need to enter the 8-digit code from the console (Settings > System > Remote Play > Link Device). If you are not signed in, you can either sign in from your phone or type your Account ID (base64) by hand.
