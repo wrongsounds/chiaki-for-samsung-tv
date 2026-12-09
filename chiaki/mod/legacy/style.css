@@ -278,10 +278,14 @@ body {
 .wl-presets .pbtn small { display: block; font-size: 22px; font-weight: 300; margin-top: 8px; opacity: .8; }
 .wl-presets .pbtn.on { box-shadow: inset 0 0 0 3px #53a8ff; }
 .wl-row .pbtn[data-lang].on { box-shadow: inset 0 0 0 3px #53a8ff; }
-.maint-kv { align-items: center; padding: 18px 0; }
-.maint-kv > div:first-child { flex: 1; padding-right: 24px; }
-.maint-kv h4 { margin: 0; font-size: 26px; font-weight: 500; color: #fff; }
-.maint-kv p { margin: 6px 0 0; font-size: 20px; font-weight: 300; color: #9aa3c0; }
-.maint-kv .pbtn { margin: 0; padding: 0 36px; }
-.about-support p { max-width: 340px; }
-.maint-card { display: flex; flex-direction: column; justify-content: center; }
+.maint-qrcard { flex: 0 0 600px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.maint-qrcard h4 { margin: 26px 0 0; font-size: 34px; font-weight: 500; color: #fff; }
+.maint-qrcard p { margin: 8px 0 0; max-width: 460px; font-size: 22px; font-weight: 300; color: #9aa3c0; }
+.maint-stack { flex: 1; display: flex; flex-direction: column; margin-left: 24px; }
+.maint-stack .maint-act + .maint-act { margin-top: 24px; }
+.maint-act { flex: 1; display: flex; align-items: center; justify-content: space-between; margin: 0; }
+.maint-act > div:first-child { flex: 1; padding-right: 24px; }
+.maint-act h4 { margin: 0; font-size: 30px; font-weight: 500; color: #fff; }
+.maint-act p { margin: 8px 0 0; font-size: 22px; font-weight: 300; color: #9aa3c0; }
+.maint-act .pbtn { flex: 0 0 auto; margin: 0; padding: 0 36px; }
+.maint-stack { margin-left: 0; } .maint-qrcard { margin-right: 24px; }

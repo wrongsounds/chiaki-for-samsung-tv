@@ -118,20 +118,20 @@
       </div>
       <div id="page-maint" class="hidden">
         <div class="about-grid">
-          <div class="about-card about-app maint-card">
-            <div class="about-head"><img src="../icon_small.png" width="72" height="72" alt=""><h3 data-i18n="tab_maint">Mantenimiento</h3></div>
-            <div class="about-kv maint-kv">
+          <div class="about-card maint-qrcard">
+            <img id="issue-qr" class="support-qr-img" width="380" height="380" alt="">
+            <h4 data-i18n="issue_title">Informar de un problema</h4>
+            <p data-i18n="issue_scan3">Escanea el QR con el móvil: se abre el formulario con tu versión y modelo ya puestos.</p>
+          </div>
+          <div class="maint-stack">
+            <div class="about-card maint-act">
               <div><h4 data-i18n="report_title">Informe técnico</h4><p data-i18n="report_short">Datos del sistema en pantalla. No se envía a ningún sitio.</p></div>
               <div class="pbtn item" id="btn-report" data-i18n="report_btn">Ver informe</div>
             </div>
-            <div class="about-kv maint-kv" id="wipe-card">
+            <div class="about-card maint-act" id="wipe-card">
               <div><h4 data-i18n="wipe">Borrar todos los datos</h4><p data-i18n="wipe_short">Consolas, sesión PSN y ajustes.</p></div>
               <div class="pbtn danger item" id="btn-wipe" data-i18n="wipe_btn">Borrar</div>
             </div>
-          </div>
-          <div class="about-card about-support">
-            <img id="issue-qr" class="support-qr-img" width="380" height="380" alt="">
-            <div><h4 data-i18n="issue_title">Informar de un problema</h4><p data-i18n="issue_scan2">Escanea el QR: se abre el formulario con tu versión y modelo ya puestos.</p></div>
           </div>
         </div>
         <pre id="report" class="hidden"></pre>
