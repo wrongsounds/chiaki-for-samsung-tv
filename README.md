@@ -13,9 +13,11 @@
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
 ## Versions
-The stable version is **0.5.2**. Among other things, it adds a compatible video mode and putting the console to rest
-(newer TVs), gamepad combos for PS and the touchpad click (older TVs), connecting by itself on start, pairing a PS4
-without a PSN sign-in (older TVs), phone typing when the console asks for text and an optional network test.
+The stable version is **0.5.3**. It adds a short welcome the first time you open the app (language, how to get the
+console ready, picture quality), a new **About** tab with a notice when a newer version exists, a redesigned
+**Maintenance** tab with a QR code to report a problem, and clearer messages when a connection fails (newer TVs).
+Since 0.5.2 it also has a compatible video mode and putting the console to rest (newer TVs), gamepad combos for PS and
+the touchpad click (older TVs), connecting by itself on start, phone typing and an optional network test.
 Get it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases) or through Apps2Samsung. What
 changed in each version is in [docs/release-notes](docs/release-notes/).
 

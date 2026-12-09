@@ -17,6 +17,8 @@
 
   // español -> inglés (textos exactos)
   var ES2EN = {
+    'Escanea el QR con el móvil.': 'Scan the QR with your phone.',
+    'Datos del sistema en pantalla.': 'System data on screen.',
     'Escanea el QR con el móvil: se abre el formulario con tu versión y modelo ya puestos.': 'Scan the QR with your phone: the form opens with your version and model already filled in.',
     'Escanea el QR: se abre el formulario con tu versión y modelo ya puestos.': 'Scan the QR: the form opens with your version and model already filled in.',
     'Borrar': 'Delete',

@@ -25,7 +25,7 @@ Open **Settings** from the home screen. It has four tabs:
   - Signed in: shows the active account and a **Sign out** button.
   - The session is used to fill in your account when adding a console, and for playing over the internet (experimental).
 - **Maintenance**: **View report** shows system information on screen to help diagnose problems (nothing is sent anywhere). Next to it, a QR code opens the GitHub problem form on your phone with the app version and TV model already filled in. **Delete all data** removes paired consoles, the PSN session and settings.
-- **About** (versions after 0.5.2): the app version, license and credits, a QR code to support the project on Ko-fi, and a notice when a newer stable version exists. The notice is checked only when you open this tab, by asking GitHub for the latest release; nothing else is sent, and nothing is shown if you are up to date or offline. Updating is still done with Apps2Samsung or by installing the new package yourself.
+- **About** (version 0.5.3 or newer): the app version, license and credits, a QR code to support the project on Ko-fi, and a notice when a newer stable version exists. The notice is checked only when you open this tab, by asking GitHub for the latest release; nothing else is sent, and nothing is shown if you are up to date or offline. Updating is still done with Apps2Samsung or by installing the new package yourself.
 
 ## Picture quality: what to expect
 

@@ -168,7 +168,7 @@
       issue_title: 'Report a problem',
       issue_desc: 'Scan the QR with your phone: the GitHub form opens with the app version and your TV model already filled in. Nothing is sent from the TV.',
       help_title: 'If something goes wrong', help_desc: 'Show report puts system data on screen to diagnose the problem; nothing is sent anywhere. Then scan the QR with your phone: the GitHub form opens with the app version and your TV model already filled in.', issue_scan: 'Scan the QR',
-      issue_scan3: 'Scan the QR with your phone: the form opens with your version and model already filled in.',
+      issue_scan4: 'Scan the QR with your phone.', report_short2: 'System data on screen.',
       report_short: 'System data on screen. Nothing is sent anywhere.', wipe_short: 'Consoles, PSN session and settings.', wipe_btn: 'Delete', issue_scan2: 'Scan the QR: the form opens with your version and model already filled in.',
       update_title: 'A new version is available:', update_hint: 'Update it with Apps2Samsung or from GitHub.',
       cancel: 'Cancel', about_version: 'Version', about_license: 'License', about_based: 'Based on', about_credits: 'Based on chiaki-ng and chiaki-tv · AGPL-3.0 license',
@@ -308,7 +308,7 @@
       issue_title: 'Informar de un problema',
       issue_desc: 'Escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados. No se envía nada desde la tele.',
       help_title: 'Si algo falla', help_desc: 'Ver informe muestra en pantalla datos del sistema para diagnosticar el fallo; no se envía a ningún sitio. Después, escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados.', issue_scan: 'Escanea el QR',
-      issue_scan3: 'Escanea el QR con el móvil: se abre el formulario con tu versión y modelo ya puestos.',
+      issue_scan4: 'Escanea el QR con el móvil.', report_short2: 'Datos del sistema en pantalla.',
       report_short: 'Datos del sistema en pantalla. No se envía a ningún sitio.', wipe_short: 'Consolas, sesión PSN y ajustes.', wipe_btn: 'Borrar', issue_scan2: 'Escanea el QR: se abre el formulario con tu versión y modelo ya puestos.',
       update_title: 'Hay una versión nueva:', update_hint: 'Actualízala con Apps2Samsung o desde GitHub.',
       cancel: 'Cancelar', about_version: 'Versión', about_license: 'Licencia', about_based: 'Basado en', about_credits: 'Basado en chiaki-ng y chiaki-tv · Licencia AGPL-3.0',
@@ -1401,6 +1401,7 @@
     show($('btn-cancel'), name === 'video');
     show($('report'), false);
     show($('wipe-card'), true);
+    setClass($('page-maint'), 'rep', false);
     wipeArmed = false;
     setT($('btn-wipe'), 'wipe_btn');
     focusables = panelItems();
@@ -1443,6 +1444,7 @@
       .replace(/[A-Za-z0-9+\/]{28,}={0,2}/g, '<oculto>');
     show($('report'), true);
     show($('wipe-card'), false);
+    setClass($('page-maint'), 'rep', true);
     refocus();
   }
   function wipe() {
