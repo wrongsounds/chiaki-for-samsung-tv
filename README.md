@@ -2,6 +2,12 @@
 
 # Chiaki for Samsung TV
 
+<p align="center">
+  <a href="https://github.com/wrongsounds/chiaki-for-samsung-tv/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/wrongsounds/chiaki-for-samsung-tv"></a>
+  <a href="https://github.com/wrongsounds/chiaki-for-samsung-tv/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/wrongsounds/chiaki-for-samsung-tv/total"></a>
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/github/license/wrongsounds/chiaki-for-samsung-tv"></a>
+</p>
+
 **Project page:** https://wrongsounds.pages.dev/chiaki/en/ · [Español](https://wrongsounds.pages.dev/chiaki/es/)
 
 > ## 🎮 Now on Apps2Samsung
@@ -93,6 +99,11 @@ Here is who did what, in plain terms.
 - Remote Play over the Internet (away from home): there is experimental code, **not reliable**.
 - DualSense touchpad, gyroscope, adaptive triggers and battery level only work with an optional helper that needs administrator
   rights on the TV, which this project does not provide (see [DualSense](#dualsense-touchpad-and-gyroscope-optional)).
+
+## Privacy
+Everything stays on your TV: paired consoles, the PSN session and settings. The app talks to your console over your
+network and, if you use PSN sign-in, to Sony's servers. It contacts GitHub only to check for a newer version, when you
+open the About tab, and sends no usage statistics. See [SECURITY.md](SECURITY.md).
 
 ## Install
 You need a Samsung TV from 2016 or newer in **Developer Mode**.
