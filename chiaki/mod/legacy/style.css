@@ -270,8 +270,8 @@ body {
 .wl-step h2 { font-size: 56px; font-weight: 400; margin: 0 0 18px; }
 .wl-lead { font-size: 30px; font-weight: 300; color: #b4bbd4; margin: 0 0 34px; max-width: 980px; }
 .wl-logo { border-radius: 34px; margin-bottom: 30px; }
-.wl-row { display: flex; justify-content: center; margin-bottom: 34px; }
-.wl-row .pbtn { margin: 0 10px; }
+.wl-row { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: 34px; }
+.wl-row .pbtn { margin: 6px 8px; }
 .wl-list { list-style: none; margin: 10px 0 40px; padding: 0; text-align: left; }
 .wl-list li { display: flex; align-items: flex-start; font-size: 30px; font-weight: 300; color: #e4e9f7; margin-bottom: 22px; line-height: 1.35; }
 .wl-list i { flex: 0 0 46px; width: 46px; height: 46px; line-height: 46px; border-radius: 23px; margin-right: 22px; text-align: center; background: #0070d1; font-style: normal; font-weight: 600; font-size: 26px; }

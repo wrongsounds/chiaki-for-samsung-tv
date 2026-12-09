@@ -115,7 +115,7 @@
 
     var lr = row('Idioma / Language', null);
     var lseg = el('div', 'ps5-seg');
-    [['es', 'Español'], ['en', 'English']].forEach(function(l) {
+    ((window.I18N && window.I18N.langs) || [['es', 'Español'], ['en', 'English']]).forEach(function(l) {
       var b = el('button', l[0] === (window.I18N ? window.I18N.lang : 'es') ? 'on' : null, l[1]);
       b.type = 'button';
       b.setAttribute('data-nav', '');

@@ -1,6 +1,6 @@
-/* Chiaki for Samsung TV - UI language (English or Spanish).
+/* Chiaki for Samsung TV - UI language (English, Spanish, French, German or Portuguese).
  * Default: the saved choice, otherwise the TV/browser language
- * (Spanish if it starts with "es", English for everything else).
+ * (es, fr, de or pt if it starts with that code, English for everything else).
  * The UI strings in the source are Spanish; in EN mode the DOM text
  * (text nodes and attributes) is translated with a dictionary and rules.
  * Changing the language stores the preference and reloads the app. */
@@ -8,11 +8,15 @@
   'use strict';
 
   var KEY = 'uiLang';
-  var lang = /^es/i.test(navigator.language || '') ? 'es' : 'en';
+  var SUPPORTED = ['es', 'en', 'fr', 'de', 'pt'];
+  var guess = ((navigator.language || '').slice(0, 2) || 'en').toLowerCase();
+  var lang = SUPPORTED.indexOf(guess) >= 0 ? guess : 'en';
   try {
     var saved = localStorage.getItem(KEY);
-    if (saved === 'en' || saved === 'es') lang = saved;
+    if (SUPPORTED.indexOf(saved) >= 0) lang = saved;
   } catch (e) {}
+  var EXTRA = (window.I18N_LANGS && window.I18N_LANGS[lang]) || null;
+  if (lang !== 'es' && lang !== 'en' && !EXTRA) lang = 'en';
   document.documentElement.setAttribute('lang', lang);
 
   // español -> inglés (textos exactos)
@@ -227,8 +231,20 @@
   };
 
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
-  var table = lang === 'en' ? ES2EN : EN2ES;
-  var rules = lang === 'en' ? RULES : [];
+  var table = lang === 'es' ? EN2ES : ES2EN;
+  var rules = lang === 'es' ? [] : RULES;
+  if (EXTRA) {
+    // French, German, Portuguese: own texts first, English for anything missing
+    table = {};
+    Object.keys(ES2EN).forEach(function(k) { table[k] = ES2EN[k]; });
+    Object.keys(EXTRA.t).forEach(function(k) { table[k] = EXTRA.t[k]; });
+    rules = RULES.map(function(r, i) {
+      if (i === RULES.length - 1) {
+        return [r[0], function(m, rest) { return EXTRA.disc + (Object.prototype.hasOwnProperty.call(table, rest) ? table[rest] : rest); }];
+      }
+      return [r[0], EXTRA.r[i]];
+    });
+  }
   var rules2 = [
     [/^Active PSN login: (.*)$/, 'Sesión PSN activa: $1'],
     [/^PSN login saved: (.*)$/, 'Sesión PSN guardada: $1']
@@ -248,7 +264,7 @@
       }
     }
     if (out == null || out === core) {
-      if (lang === 'en' && /[áéíóúñ¿¡]/i.test(core)) {
+      if (lang !== 'es' && /[áéíóúñ¿¡]/i.test(core)) {
         (window.__i18nMissing = window.__i18nMissing || {})[core] = 1;
       }
       return s;
@@ -300,11 +316,17 @@
     });
   }
 
+  var LANG_LIST = [['es', 'Español'], ['en', 'English']];
+  ['fr', 'de', 'pt'].forEach(function(c) {
+    if (window.I18N_LANGS && window.I18N_LANGS[c]) LANG_LIST.push([c, window.I18N_LANGS[c].name]);
+  });
+
   window.I18N = {
     lang: lang,
+    langs: LANG_LIST,
     t: tr,
     set: function(l) {
-      l = l === 'en' ? 'en' : 'es';
+      l = SUPPORTED.indexOf(l) >= 0 && (l === 'es' || l === 'en' || (window.I18N_LANGS && window.I18N_LANGS[l])) ? l : 'en';
       try { localStorage.setItem(KEY, l); } catch (e) {}
       if (window.schedulePersistentBackup) { try { window.schedulePersistentBackup(); } catch (e) {} }
       setTimeout(function() { location.reload(); }, 150);

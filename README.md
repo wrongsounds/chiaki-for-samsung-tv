@@ -15,7 +15,7 @@
 > [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/releases), pick your TV, then **Chiaki for Samsung TV**.
 > [Steps](#install)
 
-**PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish and English interface.** Unofficial community project
+**PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish, English, French, German and Portuguese interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
 ## Versions
@@ -70,7 +70,7 @@ PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-
 - A menu during play with connection details: **L1 + R1 + L3 + R3** on the gamepad, or the yellow button on the remote.
 - Your phone as a controller, and PSN sign-in from your phone with a QR code.
 - Diagnostic report and network/video/audio statistics for recent sessions.
-- Interface in English and Spanish (follows the TV language, switchable in Settings).
+- Interface in Spanish, English, French, German and Portuguese (follows the TV language, switchable in Settings). The French, German and Portuguese texts are machine-assisted and not yet checked by native speakers: corrections are welcome.
 
 ## What's new compared to chiaki-tizen
 This project starts from [chiaki-tizen](https://github.com/trent407/chiaki-tizen) by trent407, which already proved that
@@ -84,7 +84,7 @@ Here is who did what, in plain terms.
 - Local-network streaming of PS5/PS4 to a Samsung TV, with hardware video decoding, audio, a console list, PIN pairing and a debug overlay.
 
 **New in this project**
-- **A new look, made for the TV:** a PS5-style interface, driven by the remote or a gamepad, in English and Spanish.
+- **A new look, made for the TV:** a PS5-style interface, driven by the remote or a gamepad, in five languages.
 - **Audio and video stay in sync:** a drift between sound and picture was found and fixed.
 - **Gamepad improvements:** adjustable rumble strength, the PS button only for the PS5 (it opens the TV's own menu), and the gamepad icon opens the TV menu to pair a controller.
 - **DualSense extras (optional helper):** touchpad, gyroscope and battery level, with a fallback for when the TV's system reports the gyroscope as dead, and a warning in the app if it still does.

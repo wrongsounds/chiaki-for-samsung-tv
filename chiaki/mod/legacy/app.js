@@ -333,7 +333,18 @@
       retry: 'Reintentar'
     }
   };
-  var lang = /^es/i.test(navigator.language || '') ? 'es' : 'en';
+  // Extra languages (French, German, Portuguese) come from langs.js; missing texts fall back to English.
+  var EXTRA_E = {};
+  if (window.LEGACY_LANGS) {
+    ['fr', 'de', 'pt'].forEach(function (c) {
+      var X = window.LEGACY_LANGS[c];
+      if (X) { I18N[c] = X.i; EXTRA_E[c] = X.e; LANGS.push(c); LANG_NAMES[c] = X.name; }
+    });
+  }
+  var lang = (function () {
+    var g = ((navigator.language || '').slice(0, 2) || 'en').toLowerCase();
+    return LANGS.indexOf(g) >= 0 ? g : 'en';
+  })();
 
   // t('anahtar', deger0, deger1...): metindeki {0}, {1} yerlerine degerler konur.
   // Messages written by the engine (always in English) shown in Spanish.
@@ -377,8 +388,9 @@
   function engineText(s) {
     var i;
     s = s || '';
-    if (lang !== 'es') { return s; }
-    for (i = 0; i < ENGINE_ES.length; i++) { s = s.split(ENGINE_ES[i][0]).join(ENGINE_ES[i][1]); }
+    var table = lang === 'es' ? ENGINE_ES : EXTRA_E[lang];
+    if (!table) { return s; }
+    for (i = 0; i < table.length; i++) { s = s.split(table[i][0]).join(table[i][1]); }
     return s;
   }
 
