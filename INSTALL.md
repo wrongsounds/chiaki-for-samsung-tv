@@ -56,7 +56,7 @@ Add Device**. It shows an 8-digit PIN that you enter in the app.
 The console must be on, with Remote Play enabled.
 
 On a **2016 to 2020 TV**, first sign in to PSN (Settings → PSN session, from your phone). Then **Add console → Pair with
-code** to connect directly at home. With the 0.5.0 beta, a PS4 can skip the sign-in: **Add console → Pair a PS4 without
+code** to connect directly at home. A PS4 can skip the sign-in: **Add console → Pair a PS4 without
 PSN**.
 
 ## Common problems

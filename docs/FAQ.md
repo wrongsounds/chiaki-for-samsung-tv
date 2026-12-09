@@ -6,13 +6,13 @@ limits. See the [tested TVs](../README.md#tested-tvs) table for what has been tr
 
 ## What is different on a 2016 to 2020 TV?
 720p at 60 fps or 1080p at 30 fps, no rumble and no DualSense extras. PS4 support is experimental. 2020 TVs need
-version 0.4.1 or newer. You sign in to PSN first (except for a PS4 with the 0.5.0 beta, see below); pairing with the 8-digit code
+version 0.4.1 or newer. You sign in to PSN first (except for a PS4, see below); pairing with the 8-digit code
 (**Add console**) is then what makes connecting fast.
 
 ## Why do I only get 720p?
 A standard or Slim PS4 streams up to 720p; only the PS4 Pro and the PS5 reach 1080p. On a 2016 to 2020 TV, choose 720p
 with a standard PS4 to keep 60 fps. See [what to expect](USER_GUIDE.md#picture-quality-what-to-expect).
-If you think your PS4 can send more, the 0.5.1 beta has an experimental option for 2016 to 2020 TVs (**Settings → Advanced →
+If you think your PS4 can send more, there is an experimental option for 2016 to 2020 TVs (**Settings → Advanced →
 Try 1080p on PS4**). It is not confirmed to work, and 1080p on those TVs stays at 30 fps.
 
 ## Can I get H.265 or HDR on a 2020 TV?
@@ -20,8 +20,7 @@ Not for now. The screen supports them, but the browser inside 2020 TVs is too ol
 uses the older one, which only does H.264.
 
 ## Can I pair without signing in to PSN?
-On TVs from 2021, yes: **Add console** also lets you type your Account ID (base64) by hand. On 2016 to 2020 TVs it needs
-the 0.5.0 beta and works for a PS4 only: **Add console → Pair a PS4 without PSN**. The Account ID is the base64 form
+On TVs from 2021, yes: **Add console** also lets you type your Account ID (base64) by hand. On 2016 to 2020 TVs it works for a PS4 only: **Add console → Pair a PS4 without PSN**. The Account ID is the base64 form
 (12 characters ending in `=`), and the PS4 needs system software 7.00 or newer.
 
 ## Connecting takes a long time on my older TV

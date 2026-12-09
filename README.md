@@ -13,11 +13,11 @@
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
 ## Versions
-The stable version is 0.4.1. The 0.5.2 beta is a pre-release to try, with a compatible video mode and putting the
-console to rest (newer TVs), gamepad combos for PS and the touchpad click (older TVs), connecting by itself on start,
-phone typing when the console asks for text, an optional network test and more.
-Get either one from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases), or turn on **Show beta
-versions** in Apps2Samsung. What changed in each version is in [docs/release-notes](docs/release-notes/).
+The stable version is **0.5.2**. Among other things, it adds a compatible video mode and putting the console to rest
+(newer TVs), gamepad combos for PS and the touchpad click (older TVs), connecting by itself on start, pairing a PS4
+without a PSN sign-in (older TVs), phone typing when the console asks for text and an optional network test.
+Get it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases) or through Apps2Samsung. What
+changed in each version is in [docs/release-notes](docs/release-notes/).
 
 ## Newer TVs (2021 and later)
 They use the main engine: up to 1080p at 60 fps, H.265 and HDR with a PS5, rumble, and the DualSense touchpad and
@@ -31,7 +31,7 @@ nothing to choose. On these TVs it is built on [chiaki-tv](https://github.com/Mu
 this project: the same look, and a **direct connection at home** instead of going through PSN every time.
 
 - Sign in to PSN once (from your phone). Your PS5 appears by itself; a PS4 (experimental) is added with
-  **Add console → Pair a PS4**. In the 0.5.0 beta a PS4 can also be paired without signing in.
+  **Add console → Pair a PS4**. A PS4 can also be paired without signing in.
 - Pair it once with the console's 8-digit code to connect directly, which takes a couple of seconds on the tested TV.
   Without pairing, or if the console is not found at home, it connects through PSN (slower).
 
@@ -124,7 +124,7 @@ gamepad's PS button opens Samsung's own menu. See [dualsense-bridge/README.md](d
 |----|------|---------|--------|
 | Samsung UE65AU9075 | 2021 | PS5 | Works (reference TV) |
 | Samsung UE32N4300 (Tizen 4.0) | 2018 | PS5 | Works with the older-TV engine |
-| Samsung UA43T5300 (Tizen 5.5) | 2020 | PS4 | Pairs and connects with 0.5.0 beta (user report) |
+| Samsung UA43T5300 (Tizen 5.5) | 2020 | PS4 | Pairs and connects with 0.5.0 (user report) |
 | Samsung UE65RU8005 (Tizen 5.0) | 2019 | PS5 | Works with the older-TV engine, about 10 seconds to settle, then stable (user report) |
 
 Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one.

@@ -39,7 +39,7 @@ The most you can get depends on the console and on the TV:
   choosing 1080p also puts the bitrate back to 10, so choose 720p if you want more.
 - **H.265 and HDR** are for a PS5 on a TV from 2021. Older TVs and the PS4 use H.264.
 - If you gave a console its own settings, change them there: they replace the general ones.
-- **Try 1080p on PS4** (older TVs, 0.5.1 beta, under Advanced) stops the app dropping to 720p and 10 Mbit/s by itself.
+- **Try 1080p on PS4** (older TVs, under Advanced) stops the app dropping to 720p and 10 Mbit/s by itself.
   It is experimental: if the console will not connect, turn it off.
 
 ## Adding a console
@@ -64,7 +64,7 @@ Wi-Fi close to the router helps too.
 
 ## Connect on start
 
-In the 0.5.1 beta, **Settings → Video → Connect on start** makes the app connect by itself when there is only one
+**Settings → Video → Connect on start** makes the app connect by itself when there is only one
 console. It waits a few seconds first: press any key to stop it. It is off unless you turn it on.
 
 ## During play
@@ -94,12 +94,12 @@ pressed, so swipes without a click are not sent.
 2. Press **Add console → Pair with code** and type the 8 digits from the PS5 (Settings > System > Remote Play > Link Device).
    The console card then says "Direct connection at home".
 
-For a PS4 (experimental) press **Add console → Pair a PS4**; it only works on your home network. In the 0.5.0 beta you can
+For a PS4 (experimental) press **Add console → Pair a PS4**; it only works on your home network. You can
 also pair a PS4 without signing in (**Pair a PS4 without PSN**), typing its Account ID with the TV keyboard.
 
 Without step 2 a PS5 connects through PSN, which is much slower. The stream menu (L1 + R1 + L3 + R3) shows speed and delay.
 
-## In the 0.5.0 beta
+## More options
 
 - **Typing on your phone:** if the phone is connected as a controller before the game starts, the text fields of the
   console can be filled in from it.
