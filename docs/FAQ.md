@@ -2,7 +2,7 @@
 
 ## Which TVs work?
 Samsung TVs from 2016 onwards. Models from 2021 (Tizen 6.0) use the main engine; older ones use a second engine with some
-limits. Very few models have been tried so far; see the [tested TVs](../README.md#tested-tvs) table.
+limits. See the [tested TVs](../README.md#tested-tvs) table for what has been tried.
 
 ## What is different on a 2016 to 2020 TV?
 720p at 60 fps or 1080p at 30 fps, no rumble and no DualSense extras. PS4 support is experimental. 2020 TVs need

@@ -12,23 +12,18 @@
 **PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish and English interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
-> ℹ️ **Tried on only a few TVs.** It works on my two (a 2021 and a 2018 model, see [Tested TVs](#tested-tvs)) with a
-> PS5 on a local network, and one user connects to their PS4 on a 2020 TV. I have no PS4, so PS4 support is still
-> experimental. If you try it on another TV, please report the model, year and outcome in the issues.
+## Versions
+The stable version is 0.4.1. The 0.5.2 beta is a pre-release to try, with a compatible video mode and putting the
+console to rest (newer TVs), gamepad combos for PS and the touchpad click (older TVs), connecting by itself on start,
+phone typing when the console asks for text, an optional network test and more.
+Get either one from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases), or turn on **Show beta
+versions** in Apps2Samsung. What changed in each version is in [docs/release-notes](docs/release-notes/).
 
-## 0.5.2 beta
-A pre-release to try: a compatible video mode and putting the console to rest (newer TVs), gamepad combos for PS and
-the touchpad click (older TVs), connecting by itself on start, an experimental option to try 1080p on a PS4 (older TVs),
-pairing a PS4 without a PSN sign-in on older TVs, typing on your phone when the console asks for
-text, an optional network test and a clearer weak-connection notice. Little of it has been tried on real hardware so
-far; one user reports that the PS4 pairing works.
-Download it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases), or turn on **Show beta
-versions** in Apps2Samsung; the stable version is still 0.4.1.
-
-## New in 0.4.1
-**2020 TVs now work with the app**: they could not load it before, and now start the older-TV engine. [Older TVs](#older-tvs-2016-to-2020) also get console status with a **Wake** button, automatic
-reconnection, separate settings per console and **experimental PS4 support**. QR codes are
-now made by the TV itself, on every model, instead of by an online service.
+## Newer TVs (2021 and later)
+They use the main engine: up to 1080p at 60 fps, H.265 and HDR with a PS5, rumble, and the DualSense touchpad and
+gyroscope with the optional helper. Only one TV from this range has been tried so far (a 2021 model); nothing from
+2022 to 2025 yet. On 2025 models a compatible video mode is used automatically; it is not confirmed on a real TV.
+If you have one, a [test report](../../issues/new?template=tv-test-report.yml) helps a lot.
 
 ## Older TVs (2016 to 2020)
 The same app now also runs on older Samsung TVs. It checks what the TV can do and starts the matching engine, so there is
@@ -40,8 +35,8 @@ this project: the same look, and a **direct connection at home** instead of goin
 - Pair it once with the console's 8-digit code to connect directly, which takes a couple of seconds on the tested TV.
   Without pairing, or if the console is not found at home, it connects through PSN (slower).
 
-The older engine has limits: 720p at 60 fps or 1080p at 30 fps, H.264 only, no rumble, and no DualSense touchpad or
-gyroscope. A standard or Slim PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-to-expect)).
+Limits: 720p at 60 fps or 1080p at 30 fps, H.264 only, no rumble, no DualSense touchpad or gyroscope. A standard or Slim
+PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-to-expect)).
 
 ## Screenshots
 <p align="center">
@@ -53,8 +48,8 @@ gyroscope. A standard or Slim PS4 only reaches 720p ([what to expect](docs/USER_
 </p>
 
 ## What it does
-- PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio (a standard or Slim PS4 reaches
-  720p; on 2016 to 2020 TVs see the limits above).
+- PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio (limits on older TVs and the PS4:
+  see [what to expect](docs/USER_GUIDE.md#picture-quality-what-to-expect)).
 - A TV- and gamepad-friendly interface: console list, PIN pairing, wake-up from rest mode.
 - Quality settings with presets and a **separate profile per console**.
 - Gamepad connected to the TV over Bluetooth (Samsung Gamepad API): buttons, sticks, triggers and adjustable rumble.
@@ -77,8 +72,6 @@ Here is who did what, in plain terms.
 
 **New in this project**
 - **A new look, made for the TV:** a PS5-style interface, driven by the remote or a gamepad, in English and Spanish.
-- **Quality profiles:** ready-made presets, plus a separate profile for each console.
-- **Reconnection and quick menu:** the stream recovers by itself after a drop or a short suspend, and there is a menu during play.
 - **Audio and video stay in sync:** a drift between sound and picture was found and fixed.
 - **Gamepad improvements:** adjustable rumble strength, the PS button only for the PS5 (it opens the TV's own menu), and the gamepad icon opens the TV menu to pair a controller.
 - **DualSense extras (optional helper):** touchpad, gyroscope and battery level, with a fallback for when the TV's system reports the gyroscope as dead, and a warning in the app if it still does.
@@ -91,9 +84,8 @@ Here is who did what, in plain terms.
 ## What it does NOT do
 - It is not an official product and is not endorsed by Sony or Samsung.
 - Remote Play over the Internet (away from home): there is experimental code, **not reliable**.
-- DualSense touchpad, gyroscope, adaptive triggers, battery level and a "clean" PS button need an auxiliary service
-  running with administrator (root) rights on the TV (`dualsense-bridge/`). **It is optional**, and this project
-  does not include any way to obtain that access. Without it, the gamepad's PS button opens Samsung's own menu.
+- DualSense touchpad, gyroscope, adaptive triggers and battery level only work with an optional helper that needs administrator
+  rights on the TV, which this project does not provide (see [DualSense](#dualsense-touchpad-and-gyroscope-optional)).
 
 ## Install
 You need a Samsung TV from 2016 or newer in **Developer Mode**.
@@ -115,8 +107,8 @@ The app (`chiaki/mod/`) already ships a compiled core; its source code is in `co
 (`chiaki/mod/legacy/`) is built from `legacy-source/`.
 
 ## DualSense touchpad and gyroscope (optional)
-They need a helper that runs on the TV with administrator rights (not provided). See
-[dualsense-bridge/README.md](dualsense-bridge/README.md) and [docs/BRIDGE_FOR_AI.md](docs/BRIDGE_FOR_AI.md)
+They need a helper that runs on the TV with administrator rights (not provided), and it is optional: without it the
+gamepad's PS button opens Samsung's own menu. See [dualsense-bridge/README.md](dualsense-bridge/README.md) and [docs/BRIDGE_FOR_AI.md](docs/BRIDGE_FOR_AI.md)
 (instructions you can hand to an AI assistant).
 
 ## Known issues (to be investigated)
@@ -135,7 +127,8 @@ They need a helper that runs on the TV with administrator rights (not provided).
 | Samsung UA43T5300 (Tizen 5.5) | 2020 | PS4 | Pairs and connects with 0.5.0 beta (user report) |
 | Samsung UE65RU8005 (Tizen 5.0) | 2019 | PS5 | Works with the older-TV engine, about 10 seconds to settle, then stable (user report) |
 
-Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one. Only the TVs above have been tried.
+Four models so far: only one from 2021 onwards, none older than 2018, and none from 2022 to 2025. Models from 2021
+onwards use the main engine; 2016 to 2020 use the older-TV one.
 
 Tried it on another TV? [Open a test report](../../issues/new?template=tv-test-report.yml) and it will be added here.
 
