@@ -16,8 +16,9 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 > PS5 on a local network, and one user connects to their PS4 on a 2020 TV. I have no PS4, so PS4 support is still
 > experimental. If you try it on another TV, please report the model, year and outcome in the issues.
 
-## 0.5.1 beta
-A pre-release to try: connecting by itself on start, an experimental option to try 1080p on a PS4 (older TVs),
+## 0.5.2 beta
+A pre-release to try: a compatible video mode and putting the console to rest (newer TVs), gamepad combos for PS and
+the touchpad click (older TVs), connecting by itself on start, an experimental option to try 1080p on a PS4 (older TVs),
 pairing a PS4 without a PSN sign-in on older TVs, typing on your phone when the console asks for
 text, an optional network test and a clearer weak-connection notice. Little of it has been tried on real hardware so
 far; one user reports that the PS4 pairing works.

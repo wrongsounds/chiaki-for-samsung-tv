@@ -1898,28 +1898,39 @@ CT_EXPORT int ct_psn_punch(const char *candidates_csv, int port_type /*0=ctrl,1=
 	return 0;
 }
 
+// Runs on the worker only: chiaki_session_join blocks until the session thread
+// exits, which is illegal on the browser main thread. rest_console also asks the
+// console to enter rest mode first.
+static void StopSessionOnWorker(bool rest_console)
+{
+	if(!g_state || !g_state->session_active)
+		return;
+	if(rest_console && chiaki_session_goto_bed(&g_state->session) == CHIAKI_ERR_SUCCESS)
+		usleep(400 * 1000); // let the command reach the console before closing
+	chiaki_session_stop(&g_state->session);
+	chiaki_session_join(&g_state->session);
+	if(g_state->opus_decoder_active)
+	{
+		chiaki_opus_decoder_fini(&g_state->opus_decoder);
+		g_state->opus_decoder_active = false;
+	}
+	chiaki_session_fini(&g_state->session);
+	if(g_state->player)
+	{
+		g_state->player->Stop();
+		g_state->player.reset();
+	}
+	g_state->session_active = false;
+}
+
 CT_EXPORT void ct_session_stop()
 {
-	// chiaki_session_join blocks until the session thread exits — illegal on
-	// the browser main thread; must run on the worker.
-	DispatchToWorker([]() {
-		if(!g_state || !g_state->session_active)
-			return;
-		chiaki_session_stop(&g_state->session);
-		chiaki_session_join(&g_state->session);
-		if(g_state->opus_decoder_active)
-		{
-			chiaki_opus_decoder_fini(&g_state->opus_decoder);
-			g_state->opus_decoder_active = false;
-		}
-		chiaki_session_fini(&g_state->session);
-		if(g_state->player)
-		{
-			g_state->player->Stop();
-			g_state->player.reset();
-		}
-		g_state->session_active = false;
-	});
+	DispatchToWorker([]() { StopSessionOnWorker(false); });
+}
+
+CT_EXPORT void ct_session_sleep()
+{
+	DispatchToWorker([]() { StopSessionOnWorker(true); });
 }
 
 CT_EXPORT void ct_session_set_login_pin(const char *pin)

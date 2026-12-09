@@ -67,6 +67,16 @@ uint32_t RemoteButton(const std::string& key) {
   return 0;
 }
 
+// Gamepad paired with the TV: PS and the touchpad click may never arrive, so they are emulated.
+// Same combos as the main engine: L1 + R1 + Options = PS, Create + Options = touchpad click.
+uint32_t ApplyCombos(uint32_t buttons) {
+  const uint32_t ps = CHIAKI_CONTROLLER_BUTTON_L1 | CHIAKI_CONTROLLER_BUTTON_R1 | CHIAKI_CONTROLLER_BUTTON_OPTIONS;
+  const uint32_t touch = CHIAKI_CONTROLLER_BUTTON_SHARE | CHIAKI_CONTROLLER_BUTTON_OPTIONS;
+  if ((buttons & ps) == ps) return (buttons & ~ps) | CHIAKI_CONTROLLER_BUTTON_PS;
+  if ((buttons & touch) == touch) return (buttons & ~touch) | CHIAKI_CONTROLLER_BUTTON_TOUCHPAD;
+  return buttons;
+}
+
 }  // namespace
 
 Input::Input(pp::Instance* instance)
@@ -183,6 +193,7 @@ bool Input::Sample(ChiakiControllerState* out) {
     if ((state.buttons & kMenuCombo) == 0) hold_combo_ = false;
     state.buttons &= ~kMenuCombo;
   }
+  state.buttons = ApplyCombos(state.buttons);
   if (captured_) {
     // Menu acik: basis kenarlarini gezinme olaylarina cevir, konsola bos durum gonder.
     uint32_t nav = state.buttons;

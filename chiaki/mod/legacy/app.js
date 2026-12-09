@@ -62,7 +62,7 @@
       pad_title: 'Controller', pad_phone: 'Use your phone as a controller', pad_wifi: 'The phone must be on the same Wi-Fi as the TV.',
       pad_wait: 'Waiting for the phone', pad_on: 'Phone connected', pad_step3: 'Hold the phone sideways and play', pad_bt: 'Connect Bluetooth controller',
       bt_help: 'To connect the controller: Settings > General > External Device Manager > Bluetooth Device List. Put the controller in pairing mode (PS + Share).',
-      add_title: 'Your consoles come from your PSN account', add_desc: 'Sign in and they show up by themselves.',
+      add_title: 'Your consoles come from your PSN account', add_desc: 'Sign in and they show up by themselves. Then press Pair with code and type the 8 digits the console shows.',
       wake: 'Wake', wake_console: 'Wake console', pres_ready: 'Ready', pres_standby: 'Rest mode', pres_waking: 'Waking', pres_offline: 'Offline', remove: 'Remove', remove_confirm: 'Remove?',
       ps4_pair: 'Pair a PS4', ps4_manual: 'Pair a PS4 without PSN', acct_title: 'Account ID', acct_sub: 'The Account ID of your PS4 account (12 characters, ends in =). It is not the user name.', acct_bad: 'That Account ID is not valid.', acct_next: 'Continue', ps4_desc: 'A PS4 works on your home network only. On the PS4: Settings > Remote Play Connection Settings > Add Device.',
       direct_title: 'Direct connection at home', direct_desc: 'Pair once to connect much faster. On the PS5: Settings > System > Remote Play > Link Device.',
@@ -103,7 +103,7 @@
       rp_on: 'Remote Play on',
       rp_off: 'Remote Play off (turn it on in console settings)',
       connect_go: 'Connect',
-      empty_login: 'Press + to sign in to PSN and find your PS5.',
+      empty_login: 'Press + to sign in to PSN and find your PS5. Then pair it with the 8-digit code from the console.',
       empty_none: 'No PS5 found. Check that it is on or in rest mode, then refresh.',
       foot_select: 'Select',
       foot_move: 'Navigate',
@@ -178,7 +178,7 @@
       pad_title: 'Mando', pad_phone: 'Usar el móvil como mando', pad_wifi: 'El móvil tiene que estar en la misma red Wi-Fi que la tele.',
       pad_wait: 'Esperando al móvil', pad_on: 'Móvil conectado', pad_step3: 'Pon el móvil en horizontal y juega', pad_bt: 'Conectar mando Bluetooth',
       bt_help: 'Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).',
-      add_title: 'Tus consolas salen de tu cuenta PSN', add_desc: 'Inicia sesión y aparecerán solas.',
+      add_title: 'Tus consolas salen de tu cuenta PSN', add_desc: 'Inicia sesión y aparecerán solas. Después pulsa Vincular con código y escribe las 8 cifras que muestra la consola.',
       wake: 'Despertar', wake_console: 'Despertar consola', pres_ready: 'Encendida', pres_standby: 'En reposo', pres_waking: 'Despertando', pres_offline: 'Sin conexión', remove: 'Quitar', remove_confirm: '¿Borrar?',
       ps4_pair: 'Vincular PS4', ps4_manual: 'Vincular PS4 sin PSN', acct_title: 'Identificador de la cuenta', acct_sub: 'El Account ID de la cuenta de tu PS4 (12 caracteres, acaba en =). No es el nombre de usuario.', acct_bad: 'Ese identificador no es válido.', acct_next: 'Continuar', ps4_desc: 'La PS4 funciona solo en la red de casa. En la PS4: Ajustes > Ajustes de conexión de uso a distancia > Añadir dispositivo.',
       direct_title: 'Conexión directa en casa', direct_desc: 'Vincula una vez y conectará mucho antes. En la PS5: Ajustes > Sistema > Uso a distancia > Vincular dispositivo.',
@@ -219,7 +219,7 @@
       rp_on: 'Uso a distancia activado',
       rp_off: 'Uso a distancia desactivado (actívalo en los ajustes de la consola)',
       connect_go: 'Conectar',
-      empty_login: 'Pulsa + para iniciar sesión en PSN y encontrar tu PS5.',
+      empty_login: 'Pulsa + para iniciar sesión en PSN y encontrar tu PS5. Después vincúlala con el código de 8 cifras de la consola.',
       empty_none: 'No se encuentra tu PS5. Comprueba que está encendida o en reposo y actualiza.',
       foot_select: 'Elegir',
       foot_move: 'Moverse',
@@ -424,13 +424,14 @@
   }
 
   // ---- connect on start ------------------------------------------------------
-  // Once per launch, only with a single console, and any key before or during the countdown stops it.
-  var AUTO_KEY = 'chiakitv.autoconnect', autoDone = false, autoTimer = null;
+  // Once per launch, only with a single console, and any key or gamepad button stops it.
+  var AUTO_KEY = 'chiakitv.autoconnect', autoDone = false, autoTimer = null, autoPads = null;
   function autoEnabled() { return load(AUTO_KEY) === true; }
   function cancelAuto() {
     var waiting = !!autoTimer;
     autoDone = true;
     clearTimeout(autoTimer); autoTimer = null;
+    clearInterval(autoPads); autoPads = null;
     show($('autotip'), false);
     return waiting;
   }
@@ -442,6 +443,14 @@
     if (S.consoles.length !== 1 || !c.remoteplay || panel || S.needPin || pairing) { return; }
     $('autotip').textContent = t('auto_soon', c.name || 'PS5');
     show($('autotip'), true);
+    autoPads = setInterval(function () {   // a gamepad does not always arrive as key presses
+      var pads = navigator.getGamepads ? navigator.getGamepads() : [], i, b;
+      for (i = 0; i < pads.length; i++) {
+        for (b = 0; pads[i] && b < pads[i].buttons.length; b++) {
+          if (pads[i].buttons[b].pressed) { cancelAuto(); return; }
+        }
+      }
+    }, 100);
     autoTimer = setTimeout(function () {
       cancelAuto();
       if (!panel && S.phase === 'idle') { connectTo(c.duid); }

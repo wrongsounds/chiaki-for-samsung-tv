@@ -388,7 +388,7 @@ var persistentBackupRestored = false;
 
 var PERSISTENT_BACKUP_KEYS = [
   'uiLang',
-  'hapticsLevel', 'autoConnect',
+  'hapticsLevel', 'autoConnect', 'videoCompat', 'touchClickOnly',
   'consoleProfiles',
   'sessionHistory',
   'consoles',
@@ -768,6 +768,8 @@ window.ChiakiTizen = {
       sessionStartNoHdr: Module.cwrap('ct_session_start', 'number',
         ['string', 'number', 'string', 'string', 'number', 'number']),
       sessionStop: Module.cwrap('ct_session_stop', null, []),
+      sessionSleep: Module.cwrap('ct_session_sleep', null, []),
+      playbackMode: Module.cwrap('ct_set_playback_mode', null, ['number']),
       setLoginPin: Module.cwrap('ct_session_set_login_pin', null, ['string']),
       controllerState: Module.cwrap('ct_controller_state', null,
         ['number', 'number', 'number', 'number', 'number', 'number', 'number']),
@@ -805,6 +807,7 @@ window.ChiakiTizen = {
     window.ChiakiTizen.sessionStartRemote = function(ps5, registKeyB64, rpKeyB64,
       res, fps, hdr, bitrate, codec, ctrlFd, dataFd, psIp, psCtrlPort) {
       usePhoneKeyboard();
+      useVideoMode();
       return C.sessionStartRemote(ps5, registKeyB64, rpKeyB64, res, fps, hdr, bitrate, codec,
         ctrlFd, dataFd, psIp, psCtrlPort);
     };
@@ -2801,6 +2804,7 @@ function startStream(saved, isRetry) {
   state.currentVideoProfile = videoProfile;
   var hdr = (ps5 && videoProfile.codec === CODEC_H265_HDR) ? 1 : 0;
   usePhoneKeyboard();
+  useVideoMode();
   try {
     C.sessionStart(host, ps5 ? 1 : 0, saved.registKeyB64, saved.rpKeyB64,
       streamSettings.resolution, streamSettings.fps, hdr,
@@ -2815,7 +2819,8 @@ function startStream(saved, isRetry) {
   startGamepadLoop();
 }
 
-function stopStream() {
+// sleep: also put the console in rest mode before leaving.
+function stopStream(sleep) {
   if (!state.streaming) {
     if (clearQuitTimer()) { show('consoles'); renderConsoleList(); }
     return;
@@ -2827,9 +2832,22 @@ function stopStream() {
   state.currentVideoProfile = null;
   stopGamepadLoop();
   closeHud();
-  C.sessionStop();
+  if (sleep === true) C.sessionSleep();
+  else C.sessionStop();
   show('consoles');
   renderConsoleList();
+}
+
+// Tizen 9 and newer can show a black or frozen picture with the lowest-latency
+// player: the compatible mode asks for the ordinary low-latency one. 'auto' (the
+// default) uses it on those TVs only. Read at each connection.
+function useVideoMode() {
+  var choice = null;
+  try { choice = localStorage.getItem('videoCompat'); } catch (e) {}
+  var tizenVersion = /Tizen (\d+)/.exec(navigator.userAgent || '');
+  var compat = choice === '1' ||
+    (choice !== '0' && !!tizenVersion && parseInt(tizenVersion[1], 10) >= 9);
+  if (C && C.playbackMode) C.playbackMode(compat ? 1 : 0);
 }
 
 // The console only hands us its text fields when a phone is paired: otherwise
@@ -3061,6 +3079,7 @@ function hudActivate() {
     if (again) setTimeout(function() { startStream(again); }, 800);
   }
   else if (el.id === 'hud-exit') stopStream();
+  else if (el.id === 'hud-sleep') stopStream(true);
 }
 // Send a brief PS-button press to the console (works around the physical
 // PS/Guide button being swallowed by the TV when the pad is paired to the TV).
@@ -3312,6 +3331,7 @@ function startGamepadLoop() {
       buttons = 0; l2 = r2 = lx = ly = rx = ry = 0;
       if (!state.streaming) return;   // "leave game" or "reconnect" was chosen
     }
+    if (state.padClick && !state.hudOpen) buttons |= BTN.TOUCHPAD;   // physical click, read by the DualSense helper
     buttons = applyCombos(buttons | state.remoteButtons);
     var sig = (buttons >>> 0) + ',' + l2 + ',' + r2 + ',' + lx + ',' + ly + ',' + rx + ',' + ry;
     var nowMs = Date.now();
@@ -3350,6 +3370,8 @@ function setHudTouch(ok, s) {
 }
 
 function startDsBridgeLoop() {
+  var clickOnly = false;
+  try { clickOnly = localStorage.getItem('touchClickOnly') === '1'; } catch (e) {}
   // fetch() is not reliable in this TV's WebKit (same as the wasm loader in
   // index.html, which therefore uses XMLHttpRequest): the same happens here,
   // so XHR is used instead of fetch.
@@ -3359,6 +3381,22 @@ function startDsBridgeLoop() {
   var URL = 'http://127.0.0.1:8196/state?grab=1';
   var lastPsCount = null;
   var failing = false;
+  var failingSince = 0;
+  var lastRelaunchAttempt = 0;
+  // Optional: if the free, separate Free My TV helper is installed and has
+  // added the touchpad bridge to its own allow-list, ask it to relaunch the
+  // bridge. Most users do not have it, so requestRemoteMessagePort simply
+  // throws and this does nothing — safe to call unconditionally.
+  function tryAutoRelaunch() {
+    var now = Date.now();
+    if (now - lastRelaunchAttempt < 20000) return;
+    lastRelaunchAttempt = now;
+    try {
+      var localPort = tizen.messageport.requestLocalMessagePort('CHIAKI_TACTIL_UI');
+      var remotePort = tizen.messageport.requestRemoteMessagePort('FmtvRoot01.svc', 'FMTV_MANAGE');
+      remotePort.sendMessage([{ key: 'packet', value: JSON.stringify({ id: 'r' + now, action: 'relanzar-tactil' }) }], localPort);
+    } catch (e) { /* no helper installed, or it refused: nothing to do here */ }
+  }
   var inFlight = false;
   // Warning if the motion sensor reads a fixed zero (gamepad badly paired).
   var zeroSince = 0;
@@ -3385,10 +3423,11 @@ function startDsBridgeLoop() {
       xhr.onreadystatechange = function() {
         if (xhr.readyState !== 4) return;
         inFlight = false;
-        if (xhr.status !== 200) { failing = true; setHudTouch(false); return; }
+        if (xhr.status !== 200) { if (!failingSince) failingSince = Date.now(); failing = true; state.padClick = false; setHudTouch(false); if (Date.now() - failingSince > 3000) tryAutoRelaunch(); return; }
         try {
           var s = JSON.parse(xhr.responseText);
           failing = false;
+          failingSince = 0;
           if (s.ps && typeof s.ps.count === 'number') {
             // Gamepad PS button = console's PS button (never Samsung's).
             if (lastPsCount !== null && s.ps.count > lastPsCount) pulsePs();
@@ -3397,7 +3436,9 @@ function startDsBridgeLoop() {
           setHudTouch(true, s);
           updateBattery(s.battery);
           checkMotionDead(s);
-          var t = s.touches || [];
+          state.padClick = !!s.touchClick;
+          // Some games act on a mere touch: optionally send fingers only while the pad is clicked.
+          var t = (clickOnly && !state.padClick) ? [] : (s.touches || []);
           var t0 = t[0] || { id: -1, x: 0, y: 0 };
           var t1 = t[1] || { id: -1, x: 0, y: 0 };
           C.controllerTouchState(t0.id, t0.x, t0.y, t1.id, t1.x, t1.y);
@@ -3406,9 +3447,9 @@ function startDsBridgeLoop() {
             m.gyroX || 0, m.gyroY || 0, m.gyroZ || 0,
             m.accelX || 0, m.accelY || 0, m.accelZ || 0,
             (m.timestampUs || 0) >>> 0);
-        } catch (e) { failing = true; setHudTouch(false); }
+        } catch (e) { if (!failingSince) failingSince = Date.now(); failing = true; state.padClick = false; setHudTouch(false); if (Date.now() - failingSince > 3000) tryAutoRelaunch(); }
       };
-      try { xhr.send(); } catch (e) { inFlight = false; failing = true; }
+      try { xhr.send(); } catch (e) { inFlight = false; if (!failingSince) failingSince = Date.now(); failing = true; tryAutoRelaunch(); }
     }
     state.dsBridgeTimer = setTimeout(poll, failing ? 1000 : 16);
   }
@@ -3416,6 +3457,7 @@ function startDsBridgeLoop() {
 }
 
 function stopDsBridgeLoop() {
+  state.padClick = false;
   if (state.dsBridgeTimer) clearTimeout(state.dsBridgeTimer);
   state.dsBridgeTimer = null;
 }

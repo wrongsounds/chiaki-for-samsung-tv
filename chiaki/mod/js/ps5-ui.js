@@ -163,6 +163,24 @@
     hr.appendChild(hseg);
     root.appendChild(hr);
 
+    var tr = row('Panel táctil del mando', 'Solo al pulsar: rozarlo no hace nada. Necesita el complemento DualSense.');
+    var tseg = el('div', 'ps5-seg');
+    var tcur = '0';
+    try { tcur = localStorage.getItem('touchClickOnly') === '1' ? '1' : '0'; } catch (e) {}
+    [['0', 'Normal'], ['1', 'Solo al pulsar']].forEach(function(o) {
+      var tb = el('button', o[0] === tcur ? 'on' : null, o[1]);
+      tb.type = 'button';
+      tb.setAttribute('data-nav', '');
+      tb.addEventListener('click', function() {
+        try { localStorage.setItem('touchClickOnly', o[0]); } catch (e) {}
+        Array.prototype.forEach.call(tseg.children, function(x) { x.classList.toggle('on', x === tb); });
+        if (window.schedulePersistentBackup) { try { window.schedulePersistentBackup(); } catch (e) {} }
+      });
+      tseg.appendChild(tb);
+    });
+    tr.appendChild(tseg);
+    root.appendChild(tr);
+
     profRow = row('Ajustes para', 'Cada consola puede tener su propia calidad. Pulsa Guardar para aplicarla.');
     profSeg = el('div', 'ps5-seg');
     profRow.appendChild(profSeg);
@@ -217,6 +235,25 @@
     var r5 = row('Códec de vídeo', 'H.265 comprime mejor; HDR10 añade rango dinámico si tu tele lo soporta.');
     r5.appendChild(buildSegment('codec'));
     root.appendChild(r5);
+
+    root.appendChild(el('div', 'ps5-preset-title', 'Avanzado'));
+    var vr = row('Modo de vídeo compatible', 'Automático lo usa en teles de 2025 en adelante. Actívalo si la imagen sale negra o congelada.');
+    var vseg = el('div', 'ps5-seg');
+    var vcur = 'auto';
+    try { vcur = localStorage.getItem('videoCompat') || 'auto'; } catch (e) {}
+    [['auto', 'Automático'], ['1', 'Activada'], ['0', 'Apagada']].forEach(function(v) {
+      var vb = el('button', v[0] === vcur ? 'on' : null, v[1]);
+      vb.type = 'button';
+      vb.setAttribute('data-nav', '');
+      vb.addEventListener('click', function() {
+        try { localStorage.setItem('videoCompat', v[0]); } catch (e) {}
+        Array.prototype.forEach.call(vseg.children, function(x) { x.classList.toggle('on', x === vb); });
+        if (window.schedulePersistentBackup) { try { window.schedulePersistentBackup(); } catch (e) {} }
+      });
+      vseg.appendChild(vb);
+    });
+    vr.appendChild(vseg);
+    root.appendChild(vr);
 
     page.insertBefore(root, page.firstChild);
     built = true;

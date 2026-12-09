@@ -50,6 +50,18 @@ Press **Add console**. Consoles found on your network are listed so you can pick
 
 Press the controller icon on the home screen. Scan the QR code with a phone on the same Wi-Fi, type the 4-digit code and hold the phone sideways.
 
+## Black or frozen picture (2021 or newer TVs)
+
+**Settings → Advanced → Compatible video mode** (version 0.5.2 or newer) is **Automatic** by default: it is used on TVs
+from 2025 (Tizen 9 or newer). If the picture is black or frozen, set it to **On** and connect again. It adds a little
+delay, so **Off** is there if your TV works well without it.
+
+## Less delay
+
+In the TV's own picture settings, turn off the effects that process the image (names vary: Picture Clarity or motion
+smoothing, Contrast Enhancer, noise reduction) and use **Game Mode** if your TV offers it for apps. A cable or 5 GHz
+Wi-Fi close to the router helps too.
+
 ## Connect on start
 
 In the 0.5.1 beta, **Settings → Video → Connect on start** makes the app connect by itself when there is only one
@@ -59,6 +71,22 @@ console. It waits a few seconds first: press any key to stop it. It is off unles
 
 A notice appears for a few seconds when the picture starts. Press **L1 + R1 + L3 + R3** on the gamepad (or the yellow
 button on the TV remote) to open the menu with connection details. Move with the d-pad, choose with ✕, close with ○.
+
+The same menu can disconnect and put the console in rest mode (on 2021 or newer TVs, from version 0.5.2:
+**Leave and rest console**).
+
+A gamepad paired with the TV may not send the PS button or the touchpad click to the app. Use these instead:
+
+| Press together | Does |
+|----------------|------|
+| **L1 + R1 + Options** | PS button |
+| **Create (Share) + Options** | Touchpad click |
+
+On 2016 to 2020 TVs these need version 0.5.2 or newer; the red button on the TV remote is also the PS button there.
+
+**Games that react to a mere touch** (for example, opening the map when a thumb rests on the pad): with the DualSense helper, set
+**Settings → Controller touchpad → Click only** (version 0.5.2 or newer). Fingers are then sent only while the pad is
+pressed, so swipes without a click are not sent.
 
 ## Older TVs (2016 to 2020)
 

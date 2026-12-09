@@ -55,9 +55,23 @@ Settings → Remote Play Connection Settings → Add Device.
 Open Settings and lower the resolution or bitrate, or pick the **Fast** preset. Each console can have its own profile.
 A wired connection (or 5 GHz Wi‑Fi close to the router) makes the biggest difference.
 
+## The picture is black or frozen on a newer TV
+From version 0.5.2 a compatible video mode is used automatically on TVs from 2025. If the picture is still black or
+frozen, set **Settings → Advanced → Compatible video mode** to **On** (or **Off**) and connect again. It has not been
+confirmed on such a TV yet, so please report whether it helps.
+
+## How do I reduce the delay?
+Turn off the TV's picture effects (motion smoothing, Contrast Enhancer, noise reduction), use Game Mode if it is
+offered, and connect by cable or 5 GHz Wi-Fi.
+
+## The game opens the map when I touch the touchpad
+Some games react to a touch without a click, also with other Remote Play apps. With the DualSense helper,
+set **Settings → Controller touchpad → Click only** (version 0.5.2 or newer).
+
 ## What does the PS button on the gamepad do?
-Without the optional DualSense helper, it opens Samsung's own menu. With the helper installed, it is a normal PS
-button during play. See [dualsense-bridge/README.md](../dualsense-bridge/README.md).
+Without the optional DualSense helper, it usually opens Samsung's own menu. Press **L1 + R1 + Options** to send PS to
+the console, and **Create + Options** to click the touchpad (on 2016 to 2020 TVs, from version 0.5.2). With the helper
+installed, PS is a normal button during play. See [dualsense-bridge/README.md](../dualsense-bridge/README.md).
 
 ## Do the touchpad and gyroscope work?
 Only with the optional helper, which needs administrator access on the TV that this project does not provide. Without
