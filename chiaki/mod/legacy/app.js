@@ -148,6 +148,7 @@
       m_sleep: 'Disconnect and sleep',
       ms: '{0} ms',
       connecting: 'Connecting',
+      update_title: 'A new version is available:', update_hint: 'Update it with Apps2Samsung or from GitHub.',
       cancel: 'Cancel', about_credits: 'Based on chiaki-ng and chiaki-tv · AGPL-3.0 license',
       pin_title: 'Console login PIN',
       pin_sub: 'Enter the login PIN of the user on the console.',
@@ -265,6 +266,7 @@
       m_sleep: 'Desconectar y reposo',
       ms: '{0} ms',
       connecting: 'Conectando',
+      update_title: 'Hay una versión nueva:', update_hint: 'Actualízala con Apps2Samsung o desde GitHub.',
       cancel: 'Cancelar', about_credits: 'Basado en chiaki-ng y chiaki-tv · Licencia AGPL-3.0',
       opt_for: 'Ajustes para', for_desc: 'Cada consola puede tener su calidad. Pulsa Guardar.', for_all: 'Todas',
       reconnecting: 'Se cortó la conexión. Reconectando ({0} de {1})',
@@ -1237,6 +1239,39 @@
     i = focusables.indexOf(el);
     setFocus(i >= 0 ? i : 0);
   }
+  var updateChecked = false;
+  function versionParts(v) {
+    var m = /(\d+)\.(\d+)\.(\d+)/.exec(v || '');
+    return m ? [+m[1], +m[2], +m[3]] : null;
+  }
+  function checkForUpdate() {
+    var verEl = document.querySelector('.ver'), cur, xhr;
+    if (updateChecked) { return; }
+    cur = versionParts(verEl && verEl.textContent);
+    if (!cur) { return; }
+    updateChecked = true;
+    xhr = new XMLHttpRequest();
+    xhr.open('GET', 'https://api.github.com/repos/wrongsounds/chiaki-for-samsung-tv/releases/latest', true);
+    xhr.timeout = 8000;
+    xhr.onreadystatechange = function () {
+      var nw, i;
+      if (xhr.readyState !== 4) { return; }
+      if (xhr.status !== 200) { updateChecked = false; return; }
+      try {
+        nw = versionParts(JSON.parse(xhr.responseText).tag_name);
+        if (!nw) { return; }
+        for (i = 0; i < 3; i++) {
+          if (nw[i] === cur[i]) { continue; }
+          if (nw[i] > cur[i]) {
+            $('about-update-ver').textContent = nw.join('.');
+            show($('about-update'), true);
+          }
+          break;
+        }
+      } catch (e) {}
+    };
+    try { xhr.send(); } catch (e) { updateChecked = false; }
+  }
   function showTab(name) {
     var names = ['video', 'psn', 'maint', 'about'], i;
     tab = name;
@@ -1244,6 +1279,7 @@
       show($('page-' + names[i]), names[i] === name);
       setClass($('tab-' + names[i]), 'active', names[i] === name);
     }
+    if (name === 'about') { checkForUpdate(); }
     show($('btn-save'), name === 'video');
     show($('btn-cancel'), name === 'video');
     show($('report'), false);

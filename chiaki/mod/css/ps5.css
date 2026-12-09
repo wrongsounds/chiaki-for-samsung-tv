@@ -627,6 +627,10 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .maint-row .tv-btn { flex: 0 0 auto; margin-left: 40px; }
 .maint-version { margin-top: 26px; font-size: 20px; color: #7f89aa; }
 .maint-credits { margin-top: 8px; }
+.about-update { margin: 18px 6px 0; padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255,214,10,.35); background: rgba(255,214,10,.08); }
+.about-update.hidden { display: none; }
+.about-update h4 { margin: 0; font-size: 24px; font-weight: 500; color: #ffd60a; }
+.about-update p { margin: 4px 0 0; font-size: 20px; color: #b4bbd4; }
 #settings-page-about.active { display: flex; flex-direction: column; justify-content: center; }
 .support-qr-img { flex: 0 0 auto; width: 420px; height: 420px; background: #fff; border-radius: 16px; padding: 24px; }
 .regist-picker { display: flex; flex-wrap: wrap; margin-bottom: 14px; }

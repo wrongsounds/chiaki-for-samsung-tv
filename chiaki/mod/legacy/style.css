@@ -129,6 +129,9 @@ body {
 .code { display: flex; margin-top: 14px; }
 .digit { width: 104px; height: 128px; line-height: 128px; margin-right: 16px; border-radius: 26px; background: rgba(255,255,255,0.1); box-shadow: 0 0 0 3px rgba(83,168,255,0.55); font-size: 88px; font-weight: 300; text-align: center; }
 .about2 { margin-top: 8px; }
+.about-update { margin: 14px 6px 0; padding: 10px 18px; border-radius: 14px; border: 1px solid rgba(255,214,10,.35); background: rgba(255,214,10,.08); }
+.about-update h4 { margin: 0; font-size: 24px; font-weight: 500; color: #ffd60a; }
+.about-update p { margin: 4px 0 0; font-size: 20px; color: #b4bbd4; }
 .about { margin: 28px 6px 0; font-size: 22px; font-weight: 300; color: #7f89aa; }
 #page-about { display: flex; flex-direction: column; justify-content: center; height: 646px; }
 .support-qr-img { flex: 0 0 auto; width: 430px; height: 430px; background: #fff; border-radius: 16px; padding: 24px; }

@@ -34,6 +34,8 @@
     <access origin="https://auth.api.sonyentertainmentnetwork.com" subdomains="true"/>
     <access origin="https://ca.account.sony.com" subdomains="true"/>
     <access origin="https://remoteplay.dl.playstation.net" subdomains="true"/>
+    <!-- Version notice in Settings > About (latest release on GitHub) -->
+    <access origin="https://api.github.com" subdomains="false"/>
     <!-- DsInputBridge (DualSense touchpad and gyroscope) on the TV itself -->
     <access origin="http://127.0.0.1:8196" subdomains="false"/>
     <access origin="http://127.0.0.1" subdomains="false"/>

@@ -19,7 +19,7 @@
   var ES2EN = {
     'Ajustes': 'Settings', 'Añadir consola': 'Add console', 'Añadir cuenta': 'Add account',
     '¿Te funciona?': 'Does it work for you?', 'Invítame a un café': 'Buy me a coffee',
-    'Acerca de': 'About', 'Basado en chiaki-ng y chiaki-tv · Licencia AGPL-3.0': 'Based on chiaki-ng and chiaki-tv · AGPL-3.0 license',
+    'Acerca de': 'About', 'Hay una versión nueva:': 'A new version is available:', 'Actualízala con Apps2Samsung o desde GitHub.': 'Update it with Apps2Samsung or from GitHub.', 'Basado en chiaki-ng y chiaki-tv · Licencia AGPL-3.0': 'Based on chiaki-ng and chiaki-tv · AGPL-3.0 license',
     'Mando detectado en la tele': 'Controller detected on the TV', 'Red local': 'Local network',
     'Sesión PSN iniciada': 'PSN signed in', 'Sesión PSN': 'PSN session',
     'Sesión PSN activa': 'PSN session active',

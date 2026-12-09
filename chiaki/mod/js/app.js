@@ -2105,6 +2105,41 @@ function updatePsnStatusChip() {
   pushPhoneInfo();
 }
 
+// Version notice in Settings > About: asks GitHub for the latest stable release only
+// when that tab opens, and shows a note only if it is newer. Fails silently.
+var updateChecked = false;
+function versionParts(v) {
+  var m = /(\d+)\.(\d+)\.(\d+)/.exec(v || '');
+  return m ? [+m[1], +m[2], +m[3]] : null;
+}
+function checkForUpdate() {
+  if (updateChecked) return;
+  var cur = versionParts((document.querySelector('.app-version') || {}).textContent);
+  if (!cur) return;
+  updateChecked = true;
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'https://api.github.com/repos/wrongsounds/chiaki-for-samsung-tv/releases/latest', true);
+  xhr.timeout = 8000;
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status !== 200) { updateChecked = false; return; }
+    try {
+      var tag = JSON.parse(xhr.responseText).tag_name;
+      var nw = versionParts(tag);
+      if (!nw) return;
+      for (var i = 0; i < 3; i++) {
+        if (nw[i] === cur[i]) continue;
+        if (nw[i] > cur[i]) {
+          document.getElementById('about-update-ver').textContent = nw.join('.');
+          document.getElementById('about-update').classList.remove('hidden');
+        }
+        break;
+      }
+    } catch (e) {}
+  };
+  try { xhr.send(); } catch (e) { updateChecked = false; }
+}
+
 function showSettingsPage(page, focusPanel) {
   settingsPage = (page === 'psn' || page === 'maint' || page === 'about') ? page : 'video';
   var pages = ['video', 'psn', 'maint', 'about'];
@@ -2124,6 +2159,7 @@ function showSettingsPage(page, focusPanel) {
   if (saveBtn) saveBtn.classList.toggle('hidden', settingsPage !== 'video');
   document.getElementById('debug-report').classList.add('hidden');
   document.getElementById('settings-status').textContent = '';
+  if (settingsPage === 'about') checkForUpdate();
   if (settingsPage === 'psn') updatePsnSessionView(); else stopPhoneLogin();
   if (focusPanel) {
     var first = document.querySelector('#settings-page-' + settingsPage + ' [data-nav]');
