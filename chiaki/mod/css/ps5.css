@@ -626,6 +626,9 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .maint-row .psn-why { margin: 6px 0 0; }
 .maint-row .tv-btn { flex: 0 0 auto; margin-left: 40px; }
 .maint-version { margin-top: 26px; font-size: 20px; color: #7f89aa; }
+.maint-credits { margin-top: 8px; }
+#settings-page-about.active { display: flex; flex-direction: column; justify-content: center; }
+.support-qr-img { flex: 0 0 auto; width: 420px; height: 420px; background: #fff; border-radius: 16px; padding: 24px; }
 .regist-picker { display: flex; flex-wrap: wrap; margin-bottom: 14px; }
 .regist-picker .tv-btn { margin: 0 14px 14px 0; font-size: 24px; }
 .regist-account-ok { display: flex; align-items: center; font-size: 28px; margin: 10px 0 18px; }
@@ -670,7 +673,7 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 
 /* Mismas medidas en las tres pestañas (modelo: Vídeo) */
 #settings-page-psn .psn-auth { padding-top: 0; }
-#settings-page-psn .ps5-row, #settings-page-maint .ps5-row { padding: 12px 6px; min-height: 103px; }
+#settings-page-psn .ps5-row, #settings-page-maint .ps5-row, #settings-page-about .ps5-row { padding: 12px 6px; min-height: 103px; }
 #settings-page-psn .ps5-row > .tv-btn, #settings-page-maint .ps5-row > .tv-btn {
   font-size: 28px; height: 78px; padding: 0 42px; margin: 0 6px 0 0; border-radius: 999px; }
 .maint-list .ps5-row > .tv-btn { min-width: 420px; }

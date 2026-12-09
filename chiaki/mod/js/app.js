@@ -1036,14 +1036,14 @@ function handleSettingsDirectionalFocus(code) {
   if (state.screen !== 'settings') return false;
   var el = document.activeElement;
   if (!el) return false;
-  var tabs = ['btn-settings-video-tab', 'btn-settings-psn-tab', 'btn-settings-maint-tab'];
+  var tabs = ['btn-settings-video-tab', 'btn-settings-psn-tab', 'btn-settings-maint-tab', 'btn-settings-about-tab'];
   var ti = tabs.indexOf(el.id);
 
   if (ti >= 0) {
     if (code === KEY.RIGHT && ti < tabs.length - 1) return focusById(tabs[ti + 1]);
     if (code === KEY.LEFT && ti > 0) return focusById(tabs[ti - 1]);
     if (code === KEY.DOWN) {
-      var firstEl = document.querySelector('#settings-page-' + ['video', 'psn', 'maint'][ti] + ' [data-nav]');
+      var firstEl = document.querySelector('#settings-page-' + ['video', 'psn', 'maint', 'about'][ti] + ' [data-nav]');
       if (ti === 0) return focusById('setting-resolution-button');
       if (firstEl && firstEl.offsetParent !== null) { firstEl.focus(); return true; }
       return focusById('btn-settings-cancel');
@@ -2106,8 +2106,8 @@ function updatePsnStatusChip() {
 }
 
 function showSettingsPage(page, focusPanel) {
-  settingsPage = (page === 'psn' || page === 'maint') ? page : 'video';
-  var pages = ['video', 'psn', 'maint'];
+  settingsPage = (page === 'psn' || page === 'maint' || page === 'about') ? page : 'video';
+  var pages = ['video', 'psn', 'maint', 'about'];
   pages.forEach(function(p) {
     var pg = document.getElementById('settings-page-' + p);
     var tab = document.getElementById('btn-settings-' + p + '-tab');
@@ -2118,6 +2118,8 @@ function showSettingsPage(page, focusPanel) {
   var screen = document.getElementById('screen-settings');
   if (panel) panel.classList.toggle('psn-page', settingsPage !== 'video');
   if (screen) screen.classList.toggle('psn-page-active', settingsPage !== 'video');
+  var cancelBtn = document.getElementById('btn-settings-cancel');
+  if (cancelBtn) cancelBtn.classList.toggle('hidden', settingsPage !== 'video');
   var saveBtn = document.getElementById('btn-settings-save');
   if (saveBtn) saveBtn.classList.toggle('hidden', settingsPage !== 'video');
   document.getElementById('debug-report').classList.add('hidden');
@@ -3802,6 +3804,9 @@ document.getElementById('btn-pad-disconnect').addEventListener('click', disconne
 document.getElementById('btn-pad-back').addEventListener('click', function() { show('consoles'); });
 document.getElementById('btn-settings-maint-tab').addEventListener('click', function() {
   showSettingsPage('maint', true);
+});
+document.getElementById('btn-settings-about-tab').addEventListener('click', function() {
+  showSettingsPage('about', true);
 });
 document.getElementById('btn-regist-login').addEventListener('click', function() {
   C && C.registStop && C.registStop();

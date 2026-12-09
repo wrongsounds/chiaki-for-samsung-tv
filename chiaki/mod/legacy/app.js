@@ -49,7 +49,7 @@
   var LANG_KEY = 'uiLang';   // misma clave que la interfaz principal
   var I18N = {
     en: {
-      add_console: 'Add console', tab_video: 'Video', tab_maint: 'Maintenance', video_quality: 'VIDEO QUALITY',
+      add_console: 'Add console', tab_video: 'Video', tab_maint: 'Maintenance', tab_about: 'About', video_quality: 'VIDEO QUALITY',
       opt_for: 'Settings for', for_desc: 'Each console can have its own quality. Press Save.', for_all: 'All',
       reconnecting: 'Connection lost. Reconnecting ({0} of {1})',
       opt_preset: 'Preset', preset_desc: 'Pick one, then fine-tune if you like.', preset_fast: 'Fast', preset_bal: 'Balanced', preset_max: 'Best quality',
@@ -104,6 +104,7 @@
       rp_off: 'Remote Play off (turn it on in console settings)',
       connect_go: 'Connect',
       empty_login: 'Press + to sign in to PSN and find your PS5. Then pair it with the 8-digit code from the console.',
+      support_title: 'Does it work for you?', support_coffee: 'Buy me a coffee',
       empty_none: 'No PS5 found. Check that it is on or in rest mode, then refresh.',
       foot_select: 'Select',
       foot_move: 'Navigate',
@@ -147,7 +148,7 @@
       m_sleep: 'Disconnect and sleep',
       ms: '{0} ms',
       connecting: 'Connecting',
-      cancel: 'Cancel',
+      cancel: 'Cancel', about_credits: 'Based on chiaki-ng and chiaki-tv · AGPL-3.0 license',
       pin_title: 'Console login PIN',
       pin_sub: 'Enter the login PIN of the user on the console.',
       pin_wrong: 'Incorrect PIN. Enter it again.',
@@ -167,7 +168,7 @@
       retry: 'Retry'
     },
     es: {
-      add_console: 'Añadir consola', tab_video: 'Vídeo', tab_maint: 'Mantenimiento', video_quality: 'CALIDAD DE VÍDEO',
+      add_console: 'Añadir consola', tab_video: 'Vídeo', tab_maint: 'Mantenimiento', tab_about: 'Acerca de', video_quality: 'CALIDAD DE VÍDEO',
       opt_preset: 'Preajuste', preset_desc: 'Elige uno y ajusta después los detalles si quieres.', preset_fast: 'Rápido', preset_bal: 'Equilibrado', preset_max: 'Máxima calidad',
       opt_auto: 'Conectar al abrir', auto_desc: 'Si solo hay una consola, conecta sola. Cualquier tecla lo cancela.', auto_soon: 'Conectando con {0}… pulsa cualquier tecla para cancelar',
       advanced: 'AVANZADO', opt_exact: 'Intentar 1080p en PS4 (experimental)', exact_desc: 'No baja sola a 720p y 10 Mbit/s. Si no conecta, apágala.',
@@ -220,6 +221,7 @@
       rp_off: 'Uso a distancia desactivado (actívalo en los ajustes de la consola)',
       connect_go: 'Conectar',
       empty_login: 'Pulsa + para iniciar sesión en PSN y encontrar tu PS5. Después vincúlala con el código de 8 cifras de la consola.',
+      support_title: '¿Te funciona?', support_coffee: 'Invítame a un café',
       empty_none: 'No se encuentra tu PS5. Comprueba que está encendida o en reposo y actualiza.',
       foot_select: 'Elegir',
       foot_move: 'Moverse',
@@ -263,7 +265,7 @@
       m_sleep: 'Desconectar y reposo',
       ms: '{0} ms',
       connecting: 'Conectando',
-      cancel: 'Cancelar',
+      cancel: 'Cancelar', about_credits: 'Basado en chiaki-ng y chiaki-tv · Licencia AGPL-3.0',
       opt_for: 'Ajustes para', for_desc: 'Cada consola puede tener su calidad. Pulsa Guardar.', for_all: 'Todas',
       reconnecting: 'Se cortó la conexión. Reconectando ({0} de {1})',
       pin_title: 'PIN de inicio de sesión de la consola',
@@ -1222,11 +1224,12 @@
     var ids;
     if (panel === 'pad') { return byIds(['btn-pad-back', 'btn-pad-bt']); }
     if (panel === 'add') { return byIds((S && S.loggedIn && targetConsole() ? ['btn-add-pair'] : []).concat(S && S.loggedIn ? ['btn-add-ps4'] : [], ['btn-add-go'], S && !S.loggedIn ? ['btn-add-manual'] : [], ['btn-add-cancel'])); }
-    ids = ['tab-video', 'tab-psn', 'tab-maint'];
+    ids = ['tab-video', 'tab-psn', 'tab-maint', 'tab-about'];
     if (tab === 'video') { ids = ids.concat(['opt-lang', 'opt-auto'], S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-net', 'opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat'], hasPs4(draft && draft.target) ? ['opt-exact'] : [], ['btn-save']); }
     else if (tab === 'psn') { if (S && S.loggedIn) { ids.push('btn-logout'); } }
-    else { ids = ids.concat(['btn-report', 'btn-wipe']); }
-    return byIds(ids.concat(['btn-cancel']));
+    else if (tab === 'maint') { ids = ids.concat(['btn-report', 'btn-wipe']); }
+    else if (tab === 'about') { ids = ids.concat(['row-support']); }
+    return byIds(tab === 'video' ? ids.concat(['btn-cancel']) : ids);
   }
   function refocus() {
     var el = focusables[focusIndex], i;
@@ -1235,13 +1238,14 @@
     setFocus(i >= 0 ? i : 0);
   }
   function showTab(name) {
-    var names = ['video', 'psn', 'maint'], i;
+    var names = ['video', 'psn', 'maint', 'about'], i;
     tab = name;
     for (i = 0; i < names.length; i++) {
       show($('page-' + names[i]), names[i] === name);
       setClass($('tab-' + names[i]), 'active', names[i] === name);
     }
     show($('btn-save'), name === 'video');
+    show($('btn-cancel'), name === 'video');
     show($('report'), false);
     wipeArmed = false;
     setT($('btn-wipe'), 'wipe');
