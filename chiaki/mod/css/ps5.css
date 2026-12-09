@@ -752,14 +752,11 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .wl-presets .tv-btn small { font-size: 22px; font-weight: 300; margin-top: 8px; opacity: .8; }
 .wl-presets .tv-btn.on { box-shadow: inset 0 0 0 3px #53a8ff; }
 #screen-welcome .actions { justify-content: center; }
-.issue-qr { flex: 0 0 auto; border-radius: 12px; }
-.maint-help { flex: 0 0 640px; }
-.maint-help h3 { margin: 0 0 14px; font-size: 34px; font-weight: 500; }
-.maint-help p { margin: 0 0 28px; font-size: 24px; font-weight: 300; color: #b4bbd4; line-height: 1.4; }
-.maint-qr .issue-qr { width: 300px; height: 300px; background: #fff; padding: 14px; box-sizing: border-box; margin: 0; }
-.maint-qr h4 { font-size: 30px; }
-.maint-wipe { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; padding: 22px 34px; }
-.maint-wipe h4 { margin: 0; font-size: 28px; font-weight: 500; }
-.maint-wipe p { margin: 6px 0 0; font-size: 22px; color: #9aa3c0; }
-.maint-wipe .tv-btn { flex: 0 0 auto; margin: 0 0 0 40px; }
+.maint-kv { align-items: center; padding: 18px 0; }
+.maint-kv > div { flex: 1; padding-right: 24px; }
+.maint-kv h4 { margin: 0; font-size: 26px; font-weight: 500; color: #fff; }
+.maint-kv p { margin: 6px 0 0; font-size: 20px; font-weight: 300; color: #9aa3c0; }
+.maint-kv .tv-btn { flex: 0 0 auto; min-width: 0; margin: 0; }
+.about-support p { max-width: 340px; }
 .quit-code { display: block; margin-top: 14px; font-size: 20px; font-weight: 300; opacity: .55; word-break: break-all; }
+.maint-card { display: flex; flex-direction: column; justify-content: center; }

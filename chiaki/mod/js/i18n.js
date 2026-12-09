@@ -17,6 +17,10 @@
 
   // español -> inglés (textos exactos)
   var ES2EN = {
+    'Escanea el QR: se abre el formulario con tu versión y modelo ya puestos.': 'Scan the QR: the form opens with your version and model already filled in.',
+    'Borrar': 'Delete',
+    'Consolas, sesión PSN y ajustes.': 'Consoles, PSN session and settings.',
+    'Datos del sistema en pantalla. No se envía a ningún sitio.': 'System data on screen. Nothing is sent anywhere.',
     'Si algo falla': 'If something goes wrong',
     'Ver informe muestra en pantalla datos del sistema para diagnosticar el fallo; no se envía a ningún sitio. Después, escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados.': 'Show report puts system data on screen to diagnose the problem; nothing is sent anywhere. Then scan the QR with your phone: the GitHub form opens with the app version and your TV model already filled in.',
     'Escanea el QR': 'Scan the QR',
