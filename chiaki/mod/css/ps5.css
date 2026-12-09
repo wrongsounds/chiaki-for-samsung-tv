@@ -641,7 +641,7 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .about-update.hidden { display: none; }
 .about-update h4 { margin: 0; font-size: 24px; font-weight: 500; color: #ffd60a; }
 .about-update p { margin: 4px 0 0; font-size: 20px; color: #b4bbd4; }
-#settings-page-about.active { display: flex; flex-direction: column; justify-content: center; }
+#settings-page-about.active, #settings-page-maint.active { display: flex; flex-direction: column; justify-content: center; }
 .support-qr-img { flex: 0 0 auto; width: 380px; height: 380px; background: #fff; border-radius: 16px; padding: 22px; }
 .regist-picker { display: flex; flex-wrap: wrap; margin-bottom: 14px; }
 .regist-picker .tv-btn { margin: 0 14px 14px 0; font-size: 24px; }
@@ -724,3 +724,42 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .pad-panel .actions .tv-btn { font-size: 28px; height: 78px; padding: 0 42px; border-radius: 999px; margin-right: 20px; }
 
 .ps5-row-text p.ps4-note { color: #f2c94c; }
+
+/* Bienvenida (solo el primer arranque): sobria, solo opacidad */
+#screen-welcome.active { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.wl-dots { position: absolute; top: 56px; left: 0; right: 0; display: flex; justify-content: center; }
+.wl-dots i { width: 14px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.2); margin: 0 8px; transition: background .3s, width .3s; }
+.wl-dots i.on { background: #53a8ff; width: 40px; }
+.wl-step { display: none; flex-direction: column; align-items: center; max-width: 1240px; opacity: 0; transition: opacity .35s; }
+.wl-step.show { display: flex; }
+.wl-step.in { opacity: 1; }
+.wl-step h2 { font-size: 56px; font-weight: 500; margin: 0 0 18px; }
+.wl-lead { font-size: 30px; font-weight: 300; color: #b4bbd4; margin: 0 0 34px; max-width: 980px; }
+.wl-logo { border-radius: 34px; margin-bottom: 30px; box-shadow: 0 0 80px rgba(83,168,255,.25); }
+.wl-lang { display: flex; margin-bottom: 34px; }
+.wl-lang .tv-btn { margin: 0 10px; min-width: 220px; justify-content: center; }
+.wl-lang .tv-btn.on { box-shadow: inset 0 0 0 3px #53a8ff; }
+.wl-list { list-style: none; margin: 10px 0 24px; padding: 0; text-align: left; }
+.wl-list li { display: flex; align-items: flex-start; font-size: 30px; font-weight: 300; color: #e4e9f7; margin-bottom: 22px; line-height: 1.35; }
+.wl-list i { flex: 0 0 46px; width: 46px; height: 46px; line-height: 46px; border-radius: 23px; margin-right: 22px; text-align: center; background: #0070d1; font-style: normal; font-weight: 600; font-size: 26px; }
+.wl-list b { font-weight: 500; color: #fff; }
+.wl-found { font-size: 26px; color: #9aa3c0; margin: 0 0 34px; }
+.wl-found.ok { color: #7fe3a1; }
+.wl-presets { display: flex; margin-bottom: 40px; }
+.wl-presets .tv-btn { flex-direction: column; align-items: center; justify-content: center; width: 360px; height: 150px; margin: 0 12px; }
+.wl-presets .tv-btn b, .wl-presets .tv-btn small { display: block; text-align: center; }
+.wl-presets .tv-btn b { font-size: 32px; font-weight: 500; }
+.wl-presets .tv-btn small { font-size: 22px; font-weight: 300; margin-top: 8px; opacity: .8; }
+.wl-presets .tv-btn.on { box-shadow: inset 0 0 0 3px #53a8ff; }
+#screen-welcome .actions { justify-content: center; }
+.issue-qr { flex: 0 0 auto; border-radius: 12px; }
+.maint-help { flex: 0 0 640px; }
+.maint-help h3 { margin: 0 0 14px; font-size: 34px; font-weight: 500; }
+.maint-help p { margin: 0 0 28px; font-size: 24px; font-weight: 300; color: #b4bbd4; line-height: 1.4; }
+.maint-qr .issue-qr { width: 300px; height: 300px; background: #fff; padding: 14px; box-sizing: border-box; margin: 0; }
+.maint-qr h4 { font-size: 30px; }
+.maint-wipe { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; padding: 22px 34px; }
+.maint-wipe h4 { margin: 0; font-size: 28px; font-weight: 500; }
+.maint-wipe p { margin: 6px 0 0; font-size: 22px; color: #9aa3c0; }
+.maint-wipe .tv-btn { flex: 0 0 auto; margin: 0 0 0 40px; }
+.quit-code { display: block; margin-top: 14px; font-size: 20px; font-weight: 300; opacity: .55; word-break: break-all; }

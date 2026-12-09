@@ -223,6 +223,37 @@
 </script>
 
 <!-- ======================= Console list ======================= -->
+<section id="screen-welcome" class="screen">
+  <div class="wl-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  <div class="wl-step show" data-step="1">
+    <img class="wl-logo" src="icon.png" width="150" height="150" alt="">
+    <h2>Te damos la bienvenida a Chiaki</h2>
+    <p class="wl-lead">Juega a tu PlayStation desde la tele.</p>
+    <div class="wl-lang" id="wl-lang"><button class="tv-btn" data-nav data-lang="es">Español</button><button class="tv-btn" data-nav data-lang="en">English</button></div>
+    <div class="actions"><button class="tv-btn primary" data-nav data-wl="next">Empezar</button><button class="tv-btn" data-nav data-wl="skip">Omitir</button></div>
+  </div>
+  <div class="wl-step" data-step="2">
+    <h2>Prepara tu consola</h2>
+    <ol class="wl-list">
+      <li><i>1</i><span>En la PS5, activa el uso a distancia: Ajustes › Sistema › Uso a distancia. En la PS4: Ajustes › Conexión de Remote Play.</span></li>
+      <li><i>2</i><span>Deja la consola encendida o en reposo, en la misma red que la tele (mejor con cable).</span></li>
+      <li><i>3</i><span>Al terminar, pulsa Añadir consola y escribe el código de 8 cifras que sale en la PlayStation.</span></li>
+    </ol>
+    <p class="wl-found" id="wl-found">Buscando consolas en tu red…</p>
+    <div class="actions"><button class="tv-btn primary" data-nav data-wl="next">Siguiente</button><button class="tv-btn" data-nav data-wl="back">Atrás</button></div>
+  </div>
+  <div class="wl-step" data-step="3">
+    <h2>Elige la calidad de imagen</h2>
+    <p class="wl-lead">Puedes cambiarla después en Ajustes. Si tu red va justa, elige Rápido.</p>
+    <div class="wl-presets" id="wl-presets">
+      <button class="tv-btn" data-nav data-q="fast"><b>Rápido</b><small>720p, red justa o Wi-Fi flojo</small></button>
+      <button class="tv-btn on" data-nav data-q="balanced"><b>Equilibrado</b><small>1080p a 60 fps, lo recomendado</small></button>
+      <button class="tv-btn" data-nav data-q="max"><b>Máxima calidad</b><small>Para red por cable</small></button>
+    </div>
+    <div class="actions"><button class="tv-btn primary" data-nav data-wl="finish-add">Terminar y añadir consola</button><button class="tv-btn" data-nav data-wl="finish">Terminar</button><button class="tv-btn" data-nav data-wl="back">Atrás</button></div>
+  </div>
+</section>
+
 <section id="screen-consoles" class="screen active">
   <header class="masthead">
     <img class="app-mark" src="icon_small.png" alt="">
@@ -462,15 +493,20 @@
     </div>
 
     <div id="settings-page-maint" class="settings-page">
-      <div class="maint-list">
-        <div class="ps5-row">
-          <div class="ps5-row-text"><h4>Informe técnico</h4><p>Muestra en pantalla datos del sistema para diagnosticar fallos. No se envía a ningún sitio.</p></div>
+      <div class="about-grid">
+        <div class="about-card maint-help">
+          <h3>Si algo falla</h3>
+          <p>Ver informe muestra en pantalla datos del sistema para diagnosticar el fallo; no se envía a ningún sitio. Después, escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados.</p>
           <button id="btn-psn-debug-report" class="tv-btn" data-nav>Ver informe</button>
         </div>
-        <div class="ps5-row">
-          <div class="ps5-row-text"><h4>Borrar todos los datos</h4><p>Elimina consolas vinculadas, sesión PSN y ajustes.</p></div>
-          <button id="btn-psn-reset-data" class="tv-btn danger" data-nav>Borrar todos los datos</button>
+        <div class="about-card about-support maint-qr">
+          <img id="issue-qr" class="issue-qr" width="300" height="300" alt="QR">
+          <div><h4>Informar de un problema</h4><p>Escanea el QR</p></div>
         </div>
+      </div>
+      <div class="about-card maint-wipe">
+        <div class="ps5-row-text"><h4>Borrar todos los datos</h4><p>Elimina consolas vinculadas, sesión PSN y ajustes.</p></div>
+        <button id="btn-psn-reset-data" class="tv-btn danger" data-nav>Borrar todos los datos</button>
       </div>
     </div>
 

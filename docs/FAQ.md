@@ -89,6 +89,6 @@ Open Settings → **About** (versions after 0.5.2). If a newer stable version ex
 In [Discussions](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions). Use issues for bugs and TV test reports.
 
 ## How do I report a problem?
-In the app: Settings → Maintenance → **View report** (**Show report** on older TVs). Open an
+In the app: Settings → Maintenance. Scan the QR with your phone to open the problem form with the app version and TV model already filled in, and use **View report** (**Show report** on older TVs) to see the data to paste. Open an
 [issue](https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new/choose), attach a photo of it and say which TV
 you have. The report may contain network addresses from your home: review it before posting.

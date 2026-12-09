@@ -43,6 +43,37 @@
     </div>
   </div>
 
+  <!-- Bienvenida (solo el primer arranque) -->
+  <div id="welcome" class="screen hidden">
+    <div class="wl-dots"><i class="on"></i><i></i><i></i></div>
+    <div class="wl-step" id="wl-1">
+      <img class="wl-logo" src="../icon.png" width="150" height="150" alt="">
+      <h2 data-i18n="wl_title">Te damos la bienvenida a Chiaki</h2>
+      <p class="wl-lead" data-i18n="wl_lead">Juega a tu PlayStation desde la tele.</p>
+      <div class="wl-row"><div class="pbtn item" data-lang="es">Español</div><div class="pbtn item" data-lang="en">English</div></div>
+      <div class="wl-row"><div class="pbtn item primary" data-wl="next" data-i18n="wl_start">Empezar</div><div class="pbtn item" data-wl="skip" data-i18n="wl_skip">Omitir</div></div>
+    </div>
+    <div class="wl-step hidden" id="wl-2">
+      <h2 data-i18n="wl_prep">Prepara tu consola</h2>
+      <ol class="wl-list">
+        <li><i>1</i><span data-i18n="wl_s1">En la PS5, activa el uso a distancia: Ajustes › Sistema › Uso a distancia. En la PS4: Ajustes › Conexión de Remote Play.</span></li>
+        <li><i>2</i><span data-i18n="wl_s2">Deja la consola encendida o en reposo, en la misma red que la tele (mejor con cable).</span></li>
+        <li><i>3</i><span data-i18n="wl_s3">Al terminar, pulsa Añadir consola y escribe el código de 8 cifras que sale en la PlayStation.</span></li>
+      </ol>
+      <div class="wl-row"><div class="pbtn item primary" data-wl="next" data-i18n="wl_next">Siguiente</div><div class="pbtn item" data-wl="back" data-i18n="wl_back">Atrás</div></div>
+    </div>
+    <div class="wl-step hidden" id="wl-3">
+      <h2 data-i18n="wl_quality">Elige la calidad de imagen</h2>
+      <p class="wl-lead" data-i18n="wl_quality_desc">Puedes cambiarla después en Ajustes. Si tu red va justa, elige Rápido.</p>
+      <div class="wl-row wl-presets">
+        <div class="pbtn item" data-q="fast"><b data-i18n="preset_fast">Rápido</b><small data-i18n="wl_fast_d">540p, para red justa o Wi-Fi flojo</small></div>
+        <div class="pbtn item on" data-q="bal"><b data-i18n="preset_bal">Equilibrado</b><small data-i18n="wl_bal_d">720p a 60 fps, lo recomendado</small></div>
+        <div class="pbtn item" data-q="max"><b data-i18n="preset_max">Máxima calidad</b><small data-i18n="wl_max_d">1080p a 30 fps, mejor con cable</small></div>
+      </div>
+      <div class="wl-row"><div class="pbtn item primary" data-wl="finish-add" data-i18n="wl_finish_add">Terminar y añadir consola</div><div class="pbtn item" data-wl="finish" data-i18n="wl_finish">Terminar</div><div class="pbtn item" data-wl="back" data-i18n="wl_back">Atrás</div></div>
+    </div>
+  </div>
+
   <!-- Ajustes -->
   <div id="settings" class="page hidden">
     <h2 data-i18n="act_settings">Ajustes</h2>
@@ -86,11 +117,18 @@
         </div>
       </div>
       <div id="page-maint" class="hidden">
-        <div class="prow">
-          <div class="ptext"><h4 data-i18n="report_title">Informe técnico</h4><p data-i18n="report_desc">Muestra en pantalla datos del sistema para diagnosticar fallos. No se envía a ningún sitio.</p></div>
-          <div class="pbtn wide item" id="btn-report" data-i18n="report_btn">Ver informe</div>
+        <div class="about-grid">
+          <div class="about-card maint-help">
+            <h3 data-i18n="help_title">Si algo falla</h3>
+            <p data-i18n="help_desc">Ver informe muestra en pantalla datos del sistema para diagnosticar el fallo; no se envía a ningún sitio. Después, escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados.</p>
+            <div class="pbtn wide item" id="btn-report" data-i18n="report_btn">Ver informe</div>
+          </div>
+          <div class="about-card about-support maint-qr">
+            <img id="issue-qr" class="issue-qr" width="240" height="240" alt="">
+            <div><h4 data-i18n="issue_title">Informar de un problema</h4><p data-i18n="issue_scan">Escanea el QR</p></div>
+          </div>
         </div>
-        <div class="prow">
+        <div class="about-card maint-wipe" id="wipe-card">
           <div class="ptext"><h4 data-i18n="wipe">Borrar todos los datos</h4><p data-i18n="wipe_desc">Elimina la sesión PSN y los ajustes.</p></div>
           <div class="pbtn wide danger item" id="btn-wipe" data-i18n="wipe">Borrar todos los datos</div>
         </div>

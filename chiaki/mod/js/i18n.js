@@ -17,6 +17,34 @@
 
   // español -> inglés (textos exactos)
   var ES2EN = {
+    'Si algo falla': 'If something goes wrong',
+    'Ver informe muestra en pantalla datos del sistema para diagnosticar el fallo; no se envía a ningún sitio. Después, escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados.': 'Show report puts system data on screen to diagnose the problem; nothing is sent anywhere. Then scan the QR with your phone: the GitHub form opens with the app version and your TV model already filled in.',
+    'Escanea el QR': 'Scan the QR',
+    'Informar de un problema': 'Report a problem',
+    'Escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados. No se envía nada desde la tele.': 'Scan the QR with your phone: the GitHub form opens with the app version and your TV model already filled in. Nothing is sent from the TV.',
+    'La vinculación ya no vale. Vuelve a añadir la consola con el código de 8 cifras.': 'The pairing is no longer valid. Add the console again with the 8-digit code.',
+    'La consola no responde. Si está en reposo usa Despertar consola; si no, comprueba la red.': 'The console is not answering. If it is in rest mode use Wake console; otherwise check the network.',
+    'La tele no llega a la consola. Comprueba que están en la misma red (mejor con cable).': 'The TV cannot reach the console. Check that they are on the same network (a cable is best).',
+    'La versión de la consola no es compatible. Actualiza el software de la PlayStation.': 'This console version is not supported. Update the PlayStation system software.',
+    'La tele no pudo mostrar el vídeo. Prueba Equilibrado o Rápido en Ajustes.': 'The TV could not show the video. Try Balanced or Fast in Settings.',
+    'Te damos la bienvenida a Chiaki': 'Welcome to Chiaki',
+    'Juega a tu PlayStation desde la tele.': 'Play your PlayStation from your TV.',
+    'Empezar': 'Start',
+    'Omitir': 'Skip',
+    'Siguiente': 'Next',
+    'Atrás': 'Back',
+    'Terminar': 'Finish',
+    'Terminar y añadir consola': 'Finish and add console',
+    'Prepara tu consola': 'Get your console ready',
+    'En la PS5, activa el uso a distancia: Ajustes › Sistema › Uso a distancia. En la PS4: Ajustes › Conexión de Remote Play.': 'On the PS5, turn on Remote Play: Settings › System › Remote Play. On the PS4: Settings › Remote Play Connection Settings.',
+    'Deja la consola encendida o en reposo, en la misma red que la tele (mejor con cable).': 'Leave the console on or in rest mode, on the same network as the TV (a cable is best).',
+    'Al terminar, pulsa Añadir consola y escribe el código de 8 cifras que sale en la PlayStation.': 'When you finish, press Add console and type the 8-digit code shown on the PlayStation.',
+    'Consola encontrada en tu red.': 'Console found on your network.',
+    'Elige la calidad de imagen': 'Choose the picture quality',
+    'Puedes cambiarla después en Ajustes. Si tu red va justa, elige Rápido.': 'You can change it later in Settings. If your network is tight, pick Fast.',
+    '720p, red justa o Wi-Fi flojo': '720p, for a tight network or weak Wi-Fi',
+    '1080p a 60 fps, lo recomendado': '1080p at 60 fps, recommended',
+    'Para red por cable': 'For a wired network',
     'Ajustes': 'Settings', 'Añadir consola': 'Add console', 'Añadir cuenta': 'Add account',
     '¿Te funciona?': 'Does it work for you?', 'Invítame a un café': 'Buy me a coffee',
     'Acerca de': 'About', 'Versión': 'Version', 'Licencia': 'License', 'Basado en': 'Based on', 'chiaki-ng, chiaki-tv': 'chiaki-ng, chiaki-tv', 'Hay una versión nueva:': 'A new version is available:', 'Actualízala con Apps2Samsung o desde GitHub.': 'Update it with Apps2Samsung or from GitHub.', 'Basado en chiaki-ng y chiaki-tv · Licencia AGPL-3.0': 'Based on chiaki-ng and chiaki-tv · AGPL-3.0 license',
@@ -95,7 +123,6 @@
     '¿Borrar?': 'Delete?', 'Cargando Chiaki': 'Loading Chiaki',
     'NAT: comprobando': 'NAT: checking', 'NAT: buena': 'NAT: good', 'NAT: moderada': 'NAT: moderate',
     'NAT: bloqueada': 'NAT: blocked', 'NAT: desconocida': 'NAT: unknown',
-    'Buscando consolas en tu red…': 'Looking for consoles on your network…',
     'Ninguna todavía: puedes añadirla por IP abajo.': 'None yet: you can add one by IP below.',
     'Conectando por internet…': 'Connecting over the internet…',
     'Despertando la consola…': 'Waking the console…',
@@ -162,7 +189,7 @@
     [/^Falló la vinculación automática: (.*)$/, 'Automatic pairing failed: $1'],
     [/^Sesión PSN: (.*)$/, 'PSN session: $1'],
     [/^Se cortó la conexión\. Reconectando con menos carga \((.*)\)…$/, 'Connection lost. Reconnecting with a lighter load ($1)…'],
-    [/^Desconectado\. (.*)$/, 'Disconnected. $1']
+    [/^Desconectado\. (.*)$/, function(m, rest) { return 'Disconnected. ' + (Object.prototype.hasOwnProperty.call(ES2EN, rest) ? ES2EN[rest] : rest); }]
   ];
 
   // restos en inglés -> español (solo se aplican en modo ES)

@@ -11,6 +11,10 @@ Four small icons sit at the top right of the home screen. Two are always shown, 
 | Person | You have an active PSN session. Hover to see which account. Only shown when signed in. |
 | Globe | Result of the NAT check, which tells whether your router allows playing over the internet. Only shown when signed in. The colour shows the result: checking, good, moderate or blocked. |
 
+## First launch
+
+The first time the app opens (and only then; updating never shows it) a short welcome walks you through three steps: choose the language, get your console ready, and pick a picture quality. At the end you can go straight to **Add console**. Everything it sets can be changed later in Settings.
+
 ## Settings
 
 Open **Settings** from the home screen. It has four tabs:
@@ -20,7 +24,7 @@ Open **Settings** from the home screen. It has four tabs:
   - Signed out: a QR code and a 4-digit code are shown. Scan the QR with your phone, type the code, sign in at Sony and paste the address you are given. The TV saves the session automatically. If you have no phone at hand, open "No phone handy?" to paste the address with the TV keyboard.
   - Signed in: shows the active account and a **Sign out** button.
   - The session is used to fill in your account when adding a console, and for playing over the internet (experimental).
-- **Maintenance**: **Technical report** (button **View report**) shows system information on screen to help diagnose problems (nothing is sent anywhere), and **Delete all data** removes paired consoles, the PSN session and settings.
+- **Maintenance**: **View report** shows system information on screen to help diagnose problems (nothing is sent anywhere). Next to it, a QR code opens the GitHub problem form on your phone with the app version and TV model already filled in. **Delete all data** removes paired consoles, the PSN session and settings.
 - **About** (versions after 0.5.2): the app version, license and credits, a QR code to support the project on Ko-fi, and a notice when a newer stable version exists. The notice is checked only when you open this tab, by asking GitHub for the latest release; nothing else is sent, and nothing is shown if you are up to date or offline. Updating is still done with Apps2Samsung or by installing the new package yourself.
 
 ## Picture quality: what to expect

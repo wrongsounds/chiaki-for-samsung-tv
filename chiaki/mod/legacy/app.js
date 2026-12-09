@@ -148,6 +148,26 @@
       m_sleep: 'Disconnect and sleep',
       ms: '{0} ms',
       connecting: 'Connecting',
+      wl_title: 'Welcome to Chiaki',
+      wl_lead: 'Play your PlayStation from your TV.',
+      wl_start: 'Start',
+      wl_skip: 'Skip',
+      wl_next: 'Next',
+      wl_back: 'Back',
+      wl_prep: 'Get your console ready',
+      wl_s1: 'On the PS5, turn on Remote Play: Settings › System › Remote Play. On the PS4: Settings › Remote Play Connection Settings.',
+      wl_s2: 'Leave the console on or in rest mode, on the same network as the TV (a cable is best).',
+      wl_s3: 'When you finish, press Add console and type the 8-digit code shown on the PlayStation.',
+      wl_quality: 'Choose the picture quality',
+      wl_quality_desc: 'You can change it later in Settings. If your network is tight, pick Fast.',
+      wl_fast_d: '540p, for a tight network or weak Wi-Fi',
+      wl_bal_d: '720p at 60 fps, recommended',
+      wl_max_d: '1080p at 30 fps, best with a cable',
+      wl_finish: 'Finish',
+      wl_finish_add: 'Finish and add console',
+      issue_title: 'Report a problem',
+      issue_desc: 'Scan the QR with your phone: the GitHub form opens with the app version and your TV model already filled in. Nothing is sent from the TV.',
+      help_title: 'If something goes wrong', help_desc: 'Show report puts system data on screen to diagnose the problem; nothing is sent anywhere. Then scan the QR with your phone: the GitHub form opens with the app version and your TV model already filled in.', issue_scan: 'Scan the QR',
       update_title: 'A new version is available:', update_hint: 'Update it with Apps2Samsung or from GitHub.',
       cancel: 'Cancel', about_version: 'Version', about_license: 'License', about_based: 'Based on', about_credits: 'Based on chiaki-ng and chiaki-tv · AGPL-3.0 license',
       pin_title: 'Console login PIN',
@@ -266,6 +286,26 @@
       m_sleep: 'Desconectar y reposo',
       ms: '{0} ms',
       connecting: 'Conectando',
+      wl_title: 'Te damos la bienvenida a Chiaki',
+      wl_lead: 'Juega a tu PlayStation desde la tele.',
+      wl_start: 'Empezar',
+      wl_skip: 'Omitir',
+      wl_next: 'Siguiente',
+      wl_back: 'Atrás',
+      wl_prep: 'Prepara tu consola',
+      wl_s1: 'En la PS5, activa el uso a distancia: Ajustes › Sistema › Uso a distancia. En la PS4: Ajustes › Conexión de Remote Play.',
+      wl_s2: 'Deja la consola encendida o en reposo, en la misma red que la tele (mejor con cable).',
+      wl_s3: 'Al terminar, pulsa Añadir consola y escribe el código de 8 cifras que sale en la PlayStation.',
+      wl_quality: 'Elige la calidad de imagen',
+      wl_quality_desc: 'Puedes cambiarla después en Ajustes. Si tu red va justa, elige Rápido.',
+      wl_fast_d: '540p, para red justa o Wi-Fi flojo',
+      wl_bal_d: '720p a 60 fps, lo recomendado',
+      wl_max_d: '1080p a 30 fps, mejor con cable',
+      wl_finish: 'Terminar',
+      wl_finish_add: 'Terminar y añadir consola',
+      issue_title: 'Informar de un problema',
+      issue_desc: 'Escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados. No se envía nada desde la tele.',
+      help_title: 'Si algo falla', help_desc: 'Ver informe muestra en pantalla datos del sistema para diagnosticar el fallo; no se envía a ningún sitio. Después, escanea el QR con el móvil: se abre el formulario de GitHub con la versión y el modelo de tu tele ya rellenados.', issue_scan: 'Escanea el QR',
       update_title: 'Hay una versión nueva:', update_hint: 'Actualízala con Apps2Samsung o desde GitHub.',
       cancel: 'Cancelar', about_version: 'Versión', about_license: 'Licencia', about_based: 'Basado en', about_credits: 'Basado en chiaki-ng y chiaki-tv · Licencia AGPL-3.0',
       opt_for: 'Ajustes para', for_desc: 'Cada consola puede tener su calidad. Pulsa Guardar.', for_all: 'Todas',
@@ -1229,7 +1269,7 @@
     ids = ['tab-video', 'tab-psn', 'tab-maint', 'tab-about'];
     if (tab === 'video') { ids = ids.concat(['opt-lang', 'opt-auto'], S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-net', 'opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat'], hasPs4(draft && draft.target) ? ['opt-exact'] : [], ['btn-save']); }
     else if (tab === 'psn') { if (S && S.loggedIn) { ids.push('btn-logout'); } }
-    else if (tab === 'maint') { ids = ids.concat(['btn-report', 'btn-wipe']); }
+    else if (tab === 'maint') { ids = ids.concat($('report').className.indexOf('hidden') < 0 ? ['btn-report'] : ['btn-report', 'btn-wipe']); }
     else if (tab === 'about') { ids = ids.concat(['row-support']); }
     return byIds(tab === 'video' ? ids.concat(['btn-cancel']) : ids);
   }
@@ -1238,6 +1278,78 @@
     focusables = panelItems();
     i = focusables.indexOf(el);
     setFocus(i >= 0 ? i : 0);
+  }
+  // ---- bienvenida (solo el primer arranque) ----------------------------------
+  var welcomeOpen = false, wlStep = 1, wlQuality = 'bal', wlItems = [], wlIdx = 0;
+  var WELCOME_KEY = 'chiakitv.welcome';
+  function wlFocus(i) {
+    var n;
+    wlIdx = Math.max(0, Math.min(wlItems.length - 1, i));
+    for (n = 0; n < wlItems.length; n++) { setClass(wlItems[n], 'focus', n === wlIdx); }
+  }
+  function wlShowStep(n) {
+    var i, dots = document.querySelectorAll('.wl-dots i'), prim;
+    wlStep = n;
+    for (i = 1; i <= 3; i++) { show($('wl-' + i), i === n); }
+    for (i = 0; i < dots.length; i++) { setClass(dots[i], 'on', i === n - 1); }
+    wlItems = Array.prototype.slice.call($('wl-' + n).querySelectorAll('.item'));
+    prim = 0;
+    for (i = 0; i < wlItems.length; i++) { if (wlItems[i].className.indexOf('primary') >= 0) { prim = i; break; } }
+    wlFocus(prim);
+  }
+  function wlMarkLang() {
+    var els = document.querySelectorAll('#wl-1 [data-lang]'), i;
+    for (i = 0; i < els.length; i++) { setClass(els[i], 'on', els[i].getAttribute('data-lang') === lang); }
+  }
+  function openWelcome() {
+    welcomeOpen = true;
+    show($('welcome'), true);
+    wlMarkLang();
+    wlShowStep(1);
+  }
+  function closeWelcome(addConsole) {
+    var p = PRESETS[wlQuality === 'fast' ? 0 : (wlQuality === 'max' ? 2 : 1)];
+    welcomeOpen = false;
+    store(GLOBAL_KEY, quality(p));
+    store(WELCOME_KEY, 1);
+    show($('welcome'), false);
+    if (addConsole) { openPanel('add'); }
+  }
+  function wlPress(el) {
+    var l = el.getAttribute('data-lang'), q = el.getAttribute('data-q'), a = el.getAttribute('data-wl'), els, i;
+    if (l) { setLang(l); wlMarkLang(); return; }
+    if (q) {
+      wlQuality = q;
+      els = document.querySelectorAll('#wl-3 [data-q]');
+      for (i = 0; i < els.length; i++) { setClass(els[i], 'on', els[i] === el); }
+      return;
+    }
+    if (a === 'next') { wlShowStep(wlStep + 1); }
+    else if (a === 'back') { wlShowStep(wlStep - 1); }
+    else if (a === 'skip') { wlQuality = 'bal'; closeWelcome(false); }
+    else if (a === 'finish') { closeWelcome(false); }
+    else if (a === 'finish-add') { closeWelcome(true); }
+  }
+  function welcomeKey(k) {
+    if (k === KEY.LEFT || k === KEY.UP) { wlFocus(wlIdx - 1); }
+    else if (k === KEY.RIGHT || k === KEY.DOWN) { wlFocus(wlIdx + 1); }
+    else if (k === KEY.OK) { if (wlItems[wlIdx]) { wlPress(wlItems[wlIdx]); } }
+    else if (k === KEY.BACK) { if (wlStep > 1) { wlShowStep(wlStep - 1); } }
+  }
+  function isFirstRun() {
+    try {
+      return !load(WELCOME_KEY) && !load(GLOBAL_KEY) && !load(PROFILES_KEY) &&
+        !localStorage.getItem(LANG_KEY) && !localStorage.getItem(CONFIG_KEY);
+    } catch (e) { return false; }
+  }
+  function renderIssueQr() {
+    var img = $('issue-qr'), model = '', ver, url;
+    if (!img || img.getAttribute('data-done')) { return; }
+    try { model = window.webapis.productinfo.getRealModel() || window.webapis.productinfo.getModel() || ''; } catch (e) {}
+    ver = (document.querySelector('.ver') || {}).textContent || '';
+    url = 'https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new?template=bug-report.yml' +
+      '&version=' + encodeURIComponent(ver.replace(/^v/, '')) + (model ? '&model=' + encodeURIComponent(model) : '');
+    try { img.src = window.ChiakiQR.dataUrl(url, 400); img.setAttribute('data-done', '1'); } catch (e) {}
   }
   var updateChecked = false;
   function versionParts(v) {
@@ -1280,9 +1392,11 @@
       setClass($('tab-' + names[i]), 'active', names[i] === name);
     }
     if (name === 'about') { checkForUpdate(); }
+    if (name === 'maint') { renderIssueQr(); }
     show($('btn-save'), name === 'video');
     show($('btn-cancel'), name === 'video');
     show($('report'), false);
+    show($('wipe-card'), true);
     wipeArmed = false;
     setT($('btn-wipe'), 'wipe');
     focusables = panelItems();
@@ -1324,6 +1438,8 @@
       .replace(/\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b/g, '$1.x')
       .replace(/[A-Za-z0-9+\/]{28,}={0,2}/g, '<oculto>');
     show($('report'), true);
+    show($('wipe-card'), false);
+    refocus();
   }
   function wipe() {
     if (!wipeArmed) { wipeArmed = true; setT($('btn-wipe'), 'wipe_again'); return; }
@@ -1456,6 +1572,7 @@
     // Basili tutulan OK/Geri ikinci kez islenmesin (ornegin onaydan sonra arkadaki ekranda yeniden tetiklenmesin).
     // Yon tuslarinin tekrari ana ekranda istenir; yayinda zaten 'held' ile suzulur.
     if (repeat && (k === KEY.OK || k === KEY.BACK) && !(streaming && !exitOpen)) { return; }
+    if (welcomeOpen) { e.preventDefault(); welcomeKey(k); return; }
     if (fatalOpen) {
       if (k === KEY.OK) { location.reload(); } else if (k === KEY.BACK) { exitApp(); }
       return;
@@ -1491,6 +1608,7 @@
   buildKeypad();
   try { if (LANGS.indexOf(localStorage.getItem(LANG_KEY)) >= 0) { lang = localStorage.getItem(LANG_KEY); } } catch (e) {}
   applyI18n();
+  if (isFirstRun()) { openWelcome(); }
   probeSoon(1500);
   focusables = HOME_IDS.map($);
   setFocus(0);

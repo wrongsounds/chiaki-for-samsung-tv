@@ -403,7 +403,7 @@ var PERSISTENT_BACKUP_KEYS = [
   'psnRemoteOnlineId',
   'streamResolution', 'streamFps', 'streamHdr', 'streamBitrateLocal', 'streamBitrateRemote',
   'streamCodec', 'streamCodecPS4', 'streamCodecLocalPS5', 'streamCodecRemotePS5',
-  'perfDefaultsV1', 'lastConsoleHost'
+  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost'
 ];
 
 function setPersistentBackupStatus(status, err) {
@@ -2140,6 +2140,19 @@ function checkForUpdate() {
   try { xhr.send(); } catch (e) { updateChecked = false; }
 }
 
+// QR to the GitHub bug-report form, with the app version and TV model filled in.
+function renderIssueQr() {
+  var img = document.getElementById('issue-qr');
+  if (!img || img.dataset.done) return;
+  var model = '';
+  try { model = window.webapis.productinfo.getRealModel() || window.webapis.productinfo.getModel() || ''; } catch (e) {}
+  var ver = ((document.querySelector('.app-version') || {}).textContent || '').replace(/^v/, '');
+  var url = 'https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new?template=bug-report.yml' +
+    '&version=' + encodeURIComponent(ver) + (model ? '&model=' + encodeURIComponent(model) : '');
+  img.src = window.ChiakiQR.dataUrl(url, 440);
+  img.dataset.done = '1';
+}
+
 function showSettingsPage(page, focusPanel) {
   settingsPage = (page === 'psn' || page === 'maint' || page === 'about') ? page : 'video';
   var pages = ['video', 'psn', 'maint', 'about'];
@@ -2160,6 +2173,7 @@ function showSettingsPage(page, focusPanel) {
   document.getElementById('debug-report').classList.add('hidden');
   document.getElementById('settings-status').textContent = '';
   if (settingsPage === 'about') checkForUpdate();
+  if (settingsPage === 'maint') renderIssueQr();
   if (settingsPage === 'psn') updatePsnSessionView(); else stopPhoneLogin();
   if (focusPanel) {
     var first = document.querySelector('#settings-page-' + settingsPage + ' [data-nav]');
@@ -2933,6 +2947,16 @@ function quitHelp(reason) {
     return 'El uso a distancia de la consola ha fallado. Reinicia la PS5.';
   if (r.indexOf('remote has disconnected') >= 0 || r.indexOf('remote disconnected') >= 0)
     return 'La consola ha cerrado la sesión. Si has entrado con el mando, usa una cuenta distinta a la de la tele.';
+  if (/regist|auth|invalid key|wrong pin|incorrect pin/.test(r))
+    return 'La vinculaci\u00f3n ya no vale. Vuelve a a\u00f1adir la consola con el c\u00f3digo de 8 cifras.';
+  if (/timeout|timed out|no response/.test(r))
+    return 'La consola no responde. Si est\u00e1 en reposo usa Despertar consola; si no, comprueba la red.';
+  if (/unreachable|no route|network|host/.test(r))
+    return 'La tele no llega a la consola. Comprueba que est\u00e1n en la misma red (mejor con cable).';
+  if (/version|unsupported|incompatible/.test(r))
+    return 'La versi\u00f3n de la consola no es compatible. Actualiza el software de la PlayStation.';
+  if (/decod|codec|video/.test(r))
+    return 'La tele no pudo mostrar el v\u00eddeo. Prueba Equilibrado o R\u00e1pido en Ajustes.';
   if (r.indexOf('refused') >= 0 || r.indexOf('connect') >= 0 || r.indexOf('session request') >= 0)
     return 'No se pudo conectar. Comprueba que la PS5 está encendida y con el uso a distancia activado.';
   return 'Vuelve a conectar. Si se repite, cierra la app y reinicia la PS5.';
@@ -3020,8 +3044,12 @@ function onStreamQuit(ev) {
     return;
   }
   overlay.classList.add('error');
-  document.getElementById('stream-status').textContent =
-    'Desconectado. ' + quitHelp(ev.reason) + ' (' + (ev.reason || 'unknown') + ')';
+  var st = document.getElementById('stream-status');
+  st.textContent = 'Desconectado. ' + quitHelp(ev.reason);
+  var why = document.createElement('small');
+  why.className = 'quit-code';
+  why.textContent = ev.reason || 'unknown';
+  st.appendChild(why);
   clearQuitTimer();
   quitTimer = setTimeout(function() {
     quitTimer = null;
@@ -3785,7 +3813,8 @@ document.addEventListener('keydown', function(e) {
     }
     case KEY.BACK:
       e.preventDefault();
-      if (state.screen === 'regist' || state.screen === 'settings' || state.screen === 'pad') show('consoles');
+      if (state.screen === 'welcome') { if (welcome.step > 1) welcomeShowStep(welcome.step - 1); }
+      else if (state.screen === 'regist' || state.screen === 'settings' || state.screen === 'pad') show('consoles');
       else if (window.tizen && tizen.application)
         tizen.application.getCurrentApplication().exit();
       break;
@@ -3909,6 +3938,91 @@ if (window.tizen && tizen.tvinputdevice) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Welcome: three short steps, only on the very first launch.
+// ---------------------------------------------------------------------------
+var welcome = { step: 1, quality: 'balanced', timer: null };
+var WL_PRESETS = {
+  fast: { resolution: 3, fps: 30, bitrateLocal: 8000, bitrateRemote: 5000, codec: 'h264' },
+  balanced: { resolution: 4, fps: 60, bitrateLocal: 15000, bitrateRemote: 10000, codec: 'h265' },
+  max: { resolution: 4, fps: 60, bitrateLocal: 35000, bitrateRemote: 20000, codec: 'h265' }
+};
+
+function welcomeShowStep(n) {
+  welcome.step = n;
+  var steps = document.querySelectorAll('#screen-welcome .wl-step');
+  Array.prototype.forEach.call(steps, function(el) {
+    var on = +el.dataset.step === n;
+    el.classList.toggle('show', on);
+    el.classList.remove('in');
+    if (on) setTimeout(function() { el.classList.add('in'); }, 30);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.wl-dots i'), function(d, i) {
+    d.classList.toggle('on', i === n - 1);
+  });
+  var first = document.querySelector('#screen-welcome .wl-step.show .tv-btn.primary');
+  if (first) first.focus();
+  clearInterval(welcome.timer);
+  if (n === 2) {
+    welcome.timer = setInterval(welcomeUpdateFound, 1000);
+    welcomeUpdateFound();
+  }
+}
+
+function welcomeUpdateFound() {
+  var el = document.getElementById('wl-found');
+  var hosts = Object.keys(state.discovered || {});
+  el.classList.toggle('ok', hosts.length > 0);
+  el.textContent = hosts.length
+    ? (hosts.length === 1 ? 'Consola encontrada en tu red.' : hosts.length + ' consolas encontradas en tu red.')
+    : 'Buscando consolas en tu red\u2026';
+}
+
+function openWelcome() {
+  var cur = (window.I18N && window.I18N.lang) || 'es';
+  Array.prototype.forEach.call(document.querySelectorAll('#wl-lang .tv-btn'), function(b) {
+    b.classList.toggle('on', b.dataset.lang === cur);
+  });
+  show('welcome');
+  welcomeShowStep(1);
+}
+
+function closeWelcome(addConsole) {
+  clearInterval(welcome.timer);
+  var p = WL_PRESETS[welcome.quality];
+  if (p) saveStreamSettings(p);
+  try { localStorage.setItem('welcomeDone', '1'); localStorage.setItem('perfDefaultsV1', '1'); } catch (e) {}
+  show('consoles');
+  renderConsoleList();
+  if (addConsole) document.getElementById('btn-add-manual').click();
+}
+
+function welcomeAction(btn) {
+  if (btn.dataset.lang) {
+    if (window.I18N && window.I18N.lang !== btn.dataset.lang) window.I18N.set(btn.dataset.lang);
+    return;
+  }
+  if (btn.dataset.q) {
+    welcome.quality = btn.dataset.q;
+    Array.prototype.forEach.call(document.querySelectorAll('#wl-presets .tv-btn'), function(b) {
+      b.classList.toggle('on', b === btn);
+    });
+    return;
+  }
+  switch (btn.dataset.wl) {
+    case 'next': welcomeShowStep(welcome.step + 1); break;
+    case 'back': welcomeShowStep(welcome.step - 1); break;
+    case 'skip': welcome.quality = 'balanced'; closeWelcome(false); break;
+    case 'finish': closeWelcome(false); break;
+    case 'finish-add': closeWelcome(true); break;
+  }
+}
+
+document.getElementById('screen-welcome').addEventListener('click', function(e) {
+  var btn = e.target.closest ? e.target.closest('.tv-btn') : null;
+  if (btn) welcomeAction(btn);
+});
+
 function bootApp() {
   initTvSelects();
   updateLocalNetworkChip();
@@ -3941,15 +4055,21 @@ function bootApp() {
     }
   }, 30000);
 
+  // First launch = nothing saved yet. People who update from an older version
+  // already have settings or consoles, so they never see the welcome.
+  var firstRun = !localStorage.getItem('welcomeDone') && !localStorage.getItem('perfDefaultsV1') &&
+    !loadConsoles().length;
+  if (!firstRun) localStorage.setItem('welcomeDone', '1');
   if (!localStorage.getItem('perfDefaultsV1')) {
     saveStreamSettings({ resolution: 4, fps: 60, bitrateLocal: 30000,
       bitrateRemote: 15000, codec: 'h265' });
-    localStorage.setItem('perfDefaultsV1', '1');
+    if (!firstRun) localStorage.setItem('perfDefaultsV1', '1'); // the welcome sets it when finished
   }
   applyPrefill();
   schedulePersistentBackup();
   show('consoles');
   renderConsoleList();
+  if (firstRun) openWelcome();
 
   if (window.Module && Module.runtimeReady)
     window.ChiakiTizen._onModuleReady();
