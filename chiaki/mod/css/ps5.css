@@ -628,11 +628,13 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .maint-version { margin-top: 26px; font-size: 20px; color: #7f89aa; }
 .about-grid { display: flex; gap: 24px; align-items: stretch; }
 .about-card { background: rgba(255,255,255,.05); border-radius: 22px; padding: 30px 34px; box-sizing: border-box; }
-.about-app { flex: 0 0 520px; }
-.about-app h3 { margin: 0 0 18px; font-size: 34px; font-weight: 500; color: #fff; }
+.about-app { flex: 0 0 640px; }
+.about-head { display: flex; align-items: center; margin-bottom: 18px; }
+.about-head img { width: 72px; height: 72px; border-radius: 16px; margin-right: 20px; }
+.about-app h3 { margin: 0; font-size: 34px; font-weight: 500; color: #fff; }
 .about-kv { display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 24px; font-weight: 300; }
 .about-kv span:first-child { color: #9aa3c0; }
-.about-support { flex: 1; display: flex; align-items: center; justify-content: center; gap: 40px; }
+.about-support { flex: 1; display: flex; align-items: center; justify-content: center; gap: 32px; }
 .about-support h4 { margin: 0; font-size: 36px; font-weight: 500; color: #fff; }
 .about-support p { margin: 8px 0 0; font-size: 24px; color: #9aa3c0; }
 .about-update { margin-top: 20px; padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255,214,10,.35); background: rgba(255,214,10,.08); }
@@ -640,7 +642,7 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .about-update h4 { margin: 0; font-size: 24px; font-weight: 500; color: #ffd60a; }
 .about-update p { margin: 4px 0 0; font-size: 20px; color: #b4bbd4; }
 #settings-page-about.active { display: flex; flex-direction: column; justify-content: center; }
-.support-qr-img { flex: 0 0 auto; width: 400px; height: 400px; background: #fff; border-radius: 16px; padding: 22px; }
+.support-qr-img { flex: 0 0 auto; width: 380px; height: 380px; background: #fff; border-radius: 16px; padding: 22px; }
 .regist-picker { display: flex; flex-wrap: wrap; margin-bottom: 14px; }
 .regist-picker .tv-btn { margin: 0 14px 14px 0; font-size: 24px; }
 .regist-account-ok { display: flex; align-items: center; font-size: 28px; margin: 10px 0 18px; }

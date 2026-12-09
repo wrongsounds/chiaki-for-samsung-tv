@@ -82,6 +82,9 @@ Not reliably. Over-the-Internet Remote Play is experimental.
 ## I hear occasional crackle in the audio
 Known and under investigation. It is infrequent and mild; Bluetooth or Wi‑Fi interference is suspected.
 
+## How do I know if there is a newer version?
+Open Settings → **About** (versions after 0.5.2). If a newer stable version exists, a note says so; if not, nothing is shown. The check happens only when you open that tab. The app cannot install updates by itself: update it with Apps2Samsung or install the new package as usual.
+
 ## Where can I ask a question or share an idea?
 In [Discussions](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions). Use issues for bugs and TV test reports.
 
