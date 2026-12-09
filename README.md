@@ -48,6 +48,11 @@ PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-
   <img src="docs/images/home.png" alt="Console list" width="49%">
   <img src="docs/images/settings.png" alt="Settings" width="49%">
 </p>
+<p align="center">
+  <img src="docs/images/welcome.png" alt="Welcome on first launch" width="32%">
+  <img src="docs/images/about.png" alt="About tab" width="32%">
+  <img src="docs/images/maintenance.png" alt="Maintenance tab with the problem-report QR" width="32%">
+</p>
 
 ## What it does
 - PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio (limits on older TVs and the PS4:

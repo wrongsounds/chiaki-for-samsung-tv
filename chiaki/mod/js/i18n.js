@@ -188,6 +188,7 @@
 
   // textos con parte variable: [regex ES, reemplazo EN]
   var RULES = [
+    [/^(\d+) consolas encontradas en tu red\.$/, '$1 consoles found on your network.'],
     [/^Batería del mando baja \((\d+)%\)$/, 'Controller battery low ($1%)'],
     [/^Batería del mando: (\d+)%$/, 'Controller battery: $1%'],
     [/^Vinculada con (.*)$/, 'Paired with $1'],
