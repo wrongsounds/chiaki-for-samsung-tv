@@ -132,6 +132,7 @@ They need a helper that runs on the TV with administrator rights (not provided).
 | Samsung UE65AU9075 | 2021 | PS5 | Works (reference TV) |
 | Samsung UE32N4300 (Tizen 4.0) | 2018 | PS5 | Works with the older-TV engine |
 | Samsung UA43T5300 (Tizen 5.5) | 2020 | PS4 | Pairs and connects with 0.5.0 beta (user report) |
+| Samsung UE65RU8005 (Tizen 5.0) | 2019 | PS5 | Works with the older-TV engine, about 10 seconds to settle, then stable (user report) |
 
 Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one. Only the TVs above have been tried.
 
