@@ -97,16 +97,22 @@
         <pre id="report" class="hidden"></pre>
       </div>
       <div id="page-about" class="hidden">
-        <div class="prow last item" id="row-support">
-          <div class="ptext"><h4 data-i18n="support_title">¿Te funciona?</h4><p data-i18n="support_coffee">Invítame a un café</p></div>
-          <img class="support-qr-img" src="../support-qr.svg" width="430" height="430" alt="Ko-fi: wrongsounds">
+        <div class="about-grid">
+          <div class="about-card about-app">
+            <h3>Chiaki for Samsung TV</h3>
+            <div class="about-kv"><span data-i18n="about_version">Versión</span><span>v0.5.2</span></div>
+            <div class="about-kv"><span data-i18n="about_license">Licencia</span><span>AGPL-3.0</span></div>
+            <div class="about-kv"><span data-i18n="about_based">Basado en</span><span>chiaki-ng, chiaki-tv</span></div>
+            <div id="about-update" class="about-update hidden">
+              <h4><span data-i18n="update_title">Hay una versión nueva:</span> <span id="about-update-ver"></span></h4>
+              <p data-i18n="update_hint">Actualízala con Apps2Samsung o desde GitHub.</p>
+            </div>
+          </div>
+          <div class="about-card about-support item" id="row-support">
+            <img class="support-qr-img" src="../support-qr.svg" width="400" height="400" alt="Ko-fi: wrongsounds">
+            <div><h4 data-i18n="support_title">¿Te funciona?</h4><p data-i18n="support_coffee">Invítame a un café</p></div>
+          </div>
         </div>
-        <div id="about-update" class="about-update hidden">
-          <h4><span data-i18n="update_title">Hay una versión nueva:</span> <span id="about-update-ver"></span></h4>
-          <p data-i18n="update_hint">Actualízala con Apps2Samsung o desde GitHub.</p>
-        </div>
-        <p class="about">Chiaki for Samsung TV · v0.5.2</p>
-        <p class="about about2" data-i18n="about_credits">Basado en chiaki-ng y chiaki-tv · Licencia AGPL-3.0</p>
       </div>
       <div class="buttons">
         <div class="pbtn primary item" id="btn-save" data-i18n="save">Guardar</div>
