@@ -210,7 +210,8 @@ window.LEGACY_LANGS = {
    fatal_crash: "Le module s'est fermé de façon inattendue (code {0})",
    fatal_step: " — dernière étape : {0}",
    fatal_timeout: "Le module n'a pas démarré en 30 secondes.",
-   retry: "Réessayer"
+   retry: "Réessayer",
+   star_desc: "Scannez pour mettre une étoile, nous dire quelle TV vous avez ou m’offrir un café"
   },
   e: [
    ["Looking for the console on your network","Recherche de la console sur votre réseau"],
@@ -459,7 +460,8 @@ window.LEGACY_LANGS = {
    fatal_crash: "Das Modul wurde unerwartet beendet (Code {0})",
    fatal_step: " — letzter Schritt: {0}",
    fatal_timeout: "Das Modul ist nicht innerhalb von 30 Sekunden gestartet.",
-   retry: "Erneut versuchen"
+   retry: "Erneut versuchen",
+   star_desc: "Scanne, um einen Stern zu geben, uns deinen Fernseher zu nennen oder mir einen Kaffee zu spendieren"
   },
   e: [
    ["Looking for the console on your network","Suche die Konsole in deinem Netzwerk"],
@@ -708,7 +710,8 @@ window.LEGACY_LANGS = {
    fatal_crash: "O módulo fechou inesperadamente (código {0})",
    fatal_step: " — último passo: {0}",
    fatal_timeout: "O módulo não iniciou em 30 segundos.",
-   retry: "Tentar de novo"
+   retry: "Tentar de novo",
+   star_desc: "Escaneie para dar uma estrela, contar qual é a sua TV ou me pagar um café"
   },
   e: [
    ["Looking for the console on your network","Procurando o console na sua rede"],

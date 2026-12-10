@@ -2153,6 +2153,16 @@ function renderIssueQr() {
   img.dataset.done = '1';
 }
 
+// QR to the GitHub page, so a star is one scan away (About tab).
+function renderStarQr() {
+  var img = document.getElementById('star-qr');
+  if (!img || img.dataset.done) return;
+  try {
+    img.src = window.ChiakiQR.dataUrl('https://wrongsounds.pages.dev/chiaki/gracias/', 400);
+    img.dataset.done = '1';
+  } catch (e) {}
+}
+
 function showSettingsPage(page, focusPanel) {
   settingsPage = (page === 'psn' || page === 'maint' || page === 'about') ? page : 'video';
   var pages = ['video', 'psn', 'maint', 'about'];
@@ -2172,7 +2182,7 @@ function showSettingsPage(page, focusPanel) {
   if (saveBtn) saveBtn.classList.toggle('hidden', settingsPage !== 'video');
   document.getElementById('debug-report').classList.add('hidden');
   document.getElementById('settings-status').textContent = '';
-  if (settingsPage === 'about') checkForUpdate();
+  if (settingsPage === 'about') { checkForUpdate(); renderStarQr(); }
   if (settingsPage === 'maint') renderIssueQr();
   if (settingsPage === 'psn') updatePsnSessionView(); else stopPhoneLogin();
   if (focusPanel) {

@@ -105,6 +105,7 @@
       connect_go: 'Connect',
       empty_login: 'Press + to sign in to PSN and find your PS5. Then pair it with the 8-digit code from the console.',
       support_title: 'Does it work for you?', support_coffee: 'Buy me a coffee',
+ star_desc: 'Scan to give a star, tell us your TV or buy me a coffee',
       empty_none: 'No PS5 found. Check that it is on or in rest mode, then refresh.',
       foot_select: 'Select',
       foot_move: 'Navigate',
@@ -245,6 +246,7 @@
       connect_go: 'Conectar',
       empty_login: 'Pulsa + para iniciar sesión en PSN y encontrar tu PS5. Después vincúlala con el código de 8 cifras de la consola.',
       support_title: '¿Te funciona?', support_coffee: 'Invítame a un café',
+ star_desc: 'Escanea para dar una estrella, contarnos tu tele o invitarme a un café',
       empty_none: 'No se encuentra tu PS5. Comprueba que está encendida o en reposo y actualiza.',
       foot_select: 'Elegir',
       foot_move: 'Moverse',
@@ -1367,6 +1369,11 @@
       '&version=' + encodeURIComponent(ver.replace(/^v/, '')) + (model ? '&model=' + encodeURIComponent(model) : '');
     try { img.src = window.ChiakiQR.dataUrl(url, 400); img.setAttribute('data-done', '1'); } catch (e) {}
   }
+  function renderStarQr() {
+    var img = $('star-qr');
+    if (!img || img.getAttribute('data-done')) { return; }
+    try { img.src = window.ChiakiQR.dataUrl('https://wrongsounds.pages.dev/chiaki/gracias/', 400); img.setAttribute('data-done', '1'); } catch (e) {}
+  }
   var updateChecked = false;
   function versionParts(v) {
     var m = /(\d+)\.(\d+)\.(\d+)/.exec(v || '');
@@ -1407,7 +1414,7 @@
       show($('page-' + names[i]), names[i] === name);
       setClass($('tab-' + names[i]), 'active', names[i] === name);
     }
-    if (name === 'about') { checkForUpdate(); }
+    if (name === 'about') { checkForUpdate(); renderStarQr(); }
     if (name === 'maint') { renderIssueQr(); }
     show($('btn-save'), name === 'video');
     show($('btn-cancel'), name === 'video');

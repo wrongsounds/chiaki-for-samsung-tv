@@ -26,6 +26,7 @@
     'Escanea el QR con el móvil: se abre el formulario con tu versión y modelo ya puestos.': 'Scan the QR with your phone: the form opens with your version and model already filled in.',
     'Escanea el QR: se abre el formulario con tu versión y modelo ya puestos.': 'Scan the QR: the form opens with your version and model already filled in.',
     'Borrar': 'Delete',
+    'Escanea para dar una estrella, contarnos tu tele o invitarme a un café': 'Scan to give a star, tell us your TV or buy me a coffee',
     'Consolas, sesión PSN y ajustes.': 'Consoles, PSN session and settings.',
     'Datos del sistema en pantalla. No se envía a ningún sitio.': 'System data on screen. Nothing is sent anywhere.',
     'Si algo falla': 'If something goes wrong',

@@ -261,7 +261,8 @@ window.I18N_LANGS = {
    "Mando detectado en la tele. Pulsa para conectar un mando": "Manette détectée sur la télé. Appuyez pour connecter une manette",
    "Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).": "Pour connecter la manette : Réglages › Général › Gestionnaire de périphériques externes › Liste des appareils Bluetooth. Mettez la manette en mode association (PS + Partager).",
    "Auto deja que la consola decida.": "Auto laisse la console décider.",
-   "Automático": "Automatique"
+   "Automático": "Automatique",
+   "Escanea para dar una estrella, contarnos tu tele o invitarme a un café": "Scannez pour mettre une étoile, nous dire quelle TV vous avez ou m’offrir un café"
   }
  },
  de: {
@@ -523,7 +524,8 @@ window.I18N_LANGS = {
    "Mando detectado en la tele. Pulsa para conectar un mando": "Controller am Fernseher erkannt. Drücke, um einen Controller zu verbinden",
    "Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).": "So verbindest du den Controller: Einstellungen › Allgemein › Manager für externe Geräte › Bluetooth-Geräteliste. Versetze den Controller in den Kopplungsmodus (PS + Share).",
    "Auto deja que la consola decida.": "Auto überlässt die Entscheidung der Konsole.",
-   "Automático": "Automatisch"
+   "Automático": "Automatisch",
+   "Escanea para dar una estrella, contarnos tu tele o invitarme a un café": "Scanne, um einen Stern zu geben, uns deinen Fernseher zu nennen oder mir einen Kaffee zu spendieren"
   }
  },
  pt: {
@@ -785,7 +787,8 @@ window.I18N_LANGS = {
    "Mando detectado en la tele. Pulsa para conectar un mando": "Controle detectado na TV. Pressione para conectar um controle",
    "Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).": "Para conectar o controle: Ajustes › Geral › Gerenciador de dispositivos externos › Lista de dispositivos Bluetooth. Coloque o controle em modo de pareamento (PS + Share).",
    "Auto deja que la consola decida.": "Auto deixa o console decidir.",
-   "Automático": "Automático"
+   "Automático": "Automático",
+   "Escanea para dar una estrella, contarnos tu tele o invitarme a un café": "Escaneie para dar uma estrela, contar qual é a sua TV ou me pagar um café"
   }
  }
 };
