@@ -19,11 +19,11 @@
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
 ## Versions
-The stable version is **0.5.3**, which brings together everything new since 0.4.1: a short welcome the first time you open
-the app, an **About** tab that tells you about newer versions, a **Maintenance** tab with a QR to report a problem,
-connecting by itself on start, phone typing and an optional network test. Newer TVs get a compatible video mode, putting
-the console to rest and clearer connection errors; older TVs get PS4 pairing without PSN and gamepad combos for PS and
-the touchpad click.
+The stable version is **0.5.8**. Since 0.5.3 it adds six interface languages (Spanish, English, French, German, Portuguese
+and Russian), a new in-game menu, a PSN page that shows your session and consoles, a full-screen technical report, L1 / R1 to
+switch tabs, a numeric keypad for the console PIN and a fix so putting the console to rest no longer ends in an error.
+Earlier stable 0.5.3 brought a welcome screen, the **About** and **Maintenance** tabs, connecting on start, phone typing and
+an optional network test.
 Get it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases) or through Apps2Samsung. What
 changed in each version is in [docs/release-notes](docs/release-notes/).
 
@@ -84,7 +84,7 @@ Here is who did what, in plain terms.
 - Local-network streaming of PS5/PS4 to a Samsung TV, with hardware video decoding, audio, a console list, PIN pairing and a debug overlay.
 
 **New in this project**
-- **A new look, made for the TV:** a PS5-style interface, driven by the remote or a gamepad, in five languages.
+- **A new look, made for the TV:** a PS5-style interface, driven by the remote or a gamepad (L1 / R1 switch tabs), in six languages.
 - **Audio and video stay in sync:** a drift between sound and picture was found and fixed.
 - **Gamepad improvements:** adjustable rumble strength, the PS button only for the PS5 (it opens the TV's own menu), and the gamepad icon opens the TV menu to pair a controller.
 - **DualSense extras (optional helper):** touchpad, gyroscope and battery level, with a fallback for when the TV's system reports the gyroscope as dead, and a warning in the app if it still does.

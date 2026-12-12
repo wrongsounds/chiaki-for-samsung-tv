@@ -17,15 +17,15 @@ The first time the app opens (and only then; updating never shows it) a short we
 
 ## Settings
 
-Open **Settings** from the home screen. It has four tabs:
+Open **Settings** from the home screen. It has four tabs; with a gamepad, **L1 / R1** switch between them (and between **Add console** and **Settings** on the home screen):
 
 - **Video**: language, rumble strength, and quality (presets, resolution, frame rate). Settings can apply to all consoles or to one console.
 - **PSN session**:
   - Signed out: a QR code and a 4-digit code are shown. Scan the QR with your phone, type the code, sign in at Sony and paste the address you are given. The TV saves the session automatically. If you have no phone at hand, open "No phone handy?" to paste the address with the TV keyboard.
-  - Signed in: shows the active account and a **Sign out** button.
+  - Signed in: shows the active account, the state of the session, the consoles saved on your account and a **Sign out** button.
   - The session is used to fill in your account when adding a console, and for playing over the internet (experimental).
-- **Maintenance**: **View report** shows system information on screen to help diagnose problems (nothing is sent anywhere). Next to it, a QR code opens the GitHub problem form on your phone with the app version and TV model already filled in. **Delete all data** removes paired consoles, the PSN session and settings.
-- **About** (version 0.5.3 or newer): the app version, license and credits, a QR code to support the project on Ko-fi, and a notice when a newer stable version exists. The notice is checked only when you open this tab, by asking GitHub for the latest release; nothing else is sent, and nothing is shown if you are up to date or offline. Updating is still done with Apps2Samsung or by installing the new package yourself.
+- **Maintenance**: **View report** opens the system information full screen (scroll with the D-pad, ○ or OK to close) to help diagnose problems (nothing is sent anywhere). Next to it, a QR code opens the GitHub problem form on your phone with the app version and TV model already filled in. **Delete all data** removes paired consoles, the PSN session and settings.
+- **About** (version 0.5.3 or newer): the app version, license and credits, a QR code that opens a small page to give the project a star, tell us your TV or buy a coffee, and a notice when a newer stable version exists. The notice is checked only when you open this tab, by asking GitHub for the latest release; nothing else is sent, and nothing is shown if you are up to date or offline. Updating is still done with Apps2Samsung or by installing the new package yourself.
 
 ## Picture quality: what to expect
 
