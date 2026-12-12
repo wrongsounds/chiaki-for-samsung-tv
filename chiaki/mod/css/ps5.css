@@ -802,3 +802,10 @@ html.no-flex-gap .hud-menu .hud-actions > * { margin-right: 0; }
 .hud-info .hud-stats dd { overflow: hidden; text-overflow: ellipsis; }
 .hud-info .hud-hint { margin: auto 0 0; padding-top: 10px; text-align: right; width: auto; }
 .hud-info .hud-hint span { margin: 0 0 0 24px; }
+
+/* ---- Numeric keypad for the console PIN (driven by the gamepad) ---- */
+.pin-pad { display: grid; grid-template-columns: repeat(3, 120px); grid-gap: 12px; margin: 22px auto 0; justify-content: center; }
+.pin-pad .tv-btn, .dialog .pin-pad .tv-btn { margin: 0; padding: 14px 0; font-size: 30px; text-align: center; }
+.pin-pad #btn-login-pin { font-size: 22px; }
+.pin-hint { text-align: center; margin-top: 18px; }
+.pin-hint span { margin: 0 14px; }

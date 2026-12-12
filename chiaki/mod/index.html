@@ -553,7 +553,14 @@
     <h3>PIN de acceso de la consola</h3>
     <p class="field-hint">Es el PIN del usuario en la consola (Ajustes &rsaquo; Usuarios y cuentas), no el de tu cuenta PSN.</p>
     <input id="login-pin" class="tv-input" data-nav inputmode="numeric" maxlength="4">
-    <button id="btn-login-pin" class="tv-btn primary" data-nav>Enviar</button>
+    <div id="pin-pad" class="pin-pad">
+      <button class="tv-btn" data-pin="1">1</button><button class="tv-btn" data-pin="2">2</button><button class="tv-btn" data-pin="3">3</button>
+      <button class="tv-btn" data-pin="4">4</button><button class="tv-btn" data-pin="5">5</button><button class="tv-btn" data-pin="6">6</button>
+      <button class="tv-btn" data-pin="7">7</button><button class="tv-btn" data-pin="8">8</button><button class="tv-btn" data-pin="9">9</button>
+      <button class="tv-btn" data-pin="del" aria-label="Borrar">&#9003;</button><button class="tv-btn" data-pin="0">0</button>
+      <button id="btn-login-pin" class="tv-btn primary" data-nav>Enviar</button>
+    </div>
+    <p class="hud-hint pin-hint"><span><i class="glyph cross small"></i>Elegir</span><span><i class="glyph moon small"></i>Borrar</span></p>
   </div>
 
   <!-- Shortcut notice shown for a few seconds when the stream starts -->

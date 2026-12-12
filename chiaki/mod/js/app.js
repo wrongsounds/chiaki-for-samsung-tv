@@ -3117,6 +3117,47 @@ function onStreamQuit(ev) {
   }, 8000);
 }
 
+// Gamepad keypad for the console PIN: D-pad moves, cross presses, circle deletes.
+var pinFocus = 0;
+function pinButtons() {
+  return Array.prototype.slice.call(document.querySelectorAll('#pin-pad button'));
+}
+function pinApplyFocus() {
+  pinButtons().forEach(function(b, i) { b.classList.toggle('hud-nav-focus', i === pinFocus); });
+}
+function pinPress(btn) {
+  var input = document.getElementById('login-pin');
+  var key = btn.getAttribute('data-pin');
+  if (key === 'del') input.value = input.value.slice(0, -1);
+  else if (key !== null && input.value.length < 4) input.value += key;
+  else if (btn.id === 'btn-login-pin') { btn.click(); return; }
+  if (/^\d{4}$/.test(input.value)) pinFocus = 11;   // the Enviar button
+  pinApplyFocus();
+}
+function createPinPad() {
+  var previous = 0, waitRelease = false;
+  return function(buttons) {
+    var open = !document.getElementById('login-pin-dialog').classList.contains('hidden');
+    var fresh = buttons & ~previous;
+    previous = buttons;
+    if (!open) {
+      if (waitRelease && buttons) return true;   // the press that sent the PIN must not reach the game
+      waitRelease = false;
+      return false;
+    }
+    if (!waitRelease) { waitRelease = true; pinFocus = 0; pinApplyFocus(); }
+    var col = pinFocus % 3, row = Math.floor(pinFocus / 3);
+    if (fresh & BTN.DPAD_LEFT) col = (col + 2) % 3;
+    if (fresh & BTN.DPAD_RIGHT) col = (col + 1) % 3;
+    if (fresh & BTN.DPAD_UP) row = (row + 3) % 4;
+    if (fresh & BTN.DPAD_DOWN) row = (row + 1) % 4;
+    if (fresh & (BTN.DPAD_LEFT | BTN.DPAD_RIGHT | BTN.DPAD_UP | BTN.DPAD_DOWN)) { pinFocus = row * 3 + col; pinApplyFocus(); }
+    if (fresh & BTN.CROSS) pinPress(pinButtons()[pinFocus]);
+    if (fresh & BTN.MOON) pinPress(pinButtons()[9]);
+    return true;
+  };
+}
+
 function onLoginPinRequest(ev) {
   var dlg = document.getElementById('login-pin-dialog');
   dlg.classList.remove('hidden');
@@ -3407,6 +3448,7 @@ function startGamepadLoop() {
   var AXIS = 32767;
   var lastPadSig = '', lastPadSend = 0;
   var padMenu = createPadMenu();
+  var pinPad = createPinPad();
   function poll() {
     if (!state.streaming) return;
     var pads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -3452,7 +3494,7 @@ function startGamepadLoop() {
       rx = far(rx, phone.rx); ry = far(ry, phone.ry);
     }
 
-    if (padMenu(buttons)) {
+    if (pinPad(buttons) || padMenu(buttons)) {
       buttons = 0; l2 = r2 = lx = ly = rx = ry = 0;
       if (!state.streaming) return;   // "leave game" or "reconnect" was chosen
     }
@@ -3971,6 +4013,10 @@ document.getElementById('setting-psn-profile').addEventListener('change', activa
 document.getElementById('btn-psn-show-link').addEventListener('click', togglePsnLoginLink);
 document.getElementById('btn-psn-save').addEventListener('click', savePsnLogin);
 document.getElementById('btn-psn-clear').addEventListener('click', clearPsnLogin);
+document.getElementById('pin-pad').addEventListener('click', function(e) {
+  var b = e.target.closest('button');
+  if (b && b.id !== 'btn-login-pin') pinPress(b);
+});
 document.getElementById('btn-login-pin').addEventListener('click', function() {
   var input = document.getElementById('login-pin');
   var pin = input.value.trim();
