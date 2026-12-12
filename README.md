@@ -18,14 +18,23 @@
 **PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish, English, French, German, Portuguese and Russian interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
-## Versions
-The stable version is **0.5.8**. Since 0.5.3 it adds six interface languages (Spanish, English, French, German, Portuguese
-and Russian), a new in-game menu, a PSN page that shows your session and consoles, a full-screen technical report, L1 / R1 to
-switch tabs, a numeric keypad for the console PIN and a fix so putting the console to rest no longer ends in an error.
-Earlier stable 0.5.3 brought a welcome screen, the **About** and **Maintenance** tabs, connecting on start, phone typing and
-an optional network test.
-Get it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases) or through Apps2Samsung. What
-changed in each version is in [docs/release-notes](docs/release-notes/).
+## Highlights
+- **Remote Play on Samsung TVs from 2016 to today.** One app: it checks what your TV can do and starts the right engine by itself.
+- **Install in a few clicks, without Tizen Studio**, from a computer or a phone, through Apps2Samsung.
+- **Six languages:** Spanish, English, French, German, Portuguese and Russian.
+- **A PS5-style interface** made for the remote and the gamepad, with a **separate quality profile for each console**.
+- **Sign in to PSN from your phone** with a QR code, and your consoles appear by themselves.
+- **DualSense touchpad, gyroscope and battery** with an optional helper (newer TVs).
+
+## Latest version: 0.5.8 (stable)
+**What's new since 0.5.3**
+- **Six languages** (Russian is new), on both engines.
+- **New in-game menu** that covers less of the game, with **Exit and put the console to rest** that now works cleanly.
+- **L1 / R1 switch tabs** in Settings and on the home screen, like on a PlayStation. Plus a **numeric keypad for the console PIN** operated with the gamepad.
+- **PSN page** with the state of your session and your saved consoles.
+- **Technical report** now opens full screen and scrolls with the D-pad.
+
+Get it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/releases) or through Apps2Samsung. The full list of each version is in [docs/release-notes](docs/release-notes/).
 
 ## Newer TVs (2021 and later)
 They use the main engine: up to 1080p at 60 fps, H.265 and HDR with a PS5, rumble, and the DualSense touchpad and
@@ -129,7 +138,7 @@ They need a helper that runs on the TV with administrator rights (not provided),
 gamepad's PS button opens Samsung's own menu. See [dualsense-bridge/README.md](dualsense-bridge/README.md) and [docs/BRIDGE_FOR_AI.md](docs/BRIDGE_FOR_AI.md)
 (instructions you can hand to an AI assistant).
 
-## Known issues (to be investigated)
+## Known issues
 - **DualSense touchpad and gyroscope may stop reporting after reconnecting the gamepad over Bluetooth with a nearly
   empty battery.** The TV's kernel fails to read the gamepad's calibration data and reports the motion data as zero.
   Since 0.2.55 the bridge detects this and reads gyroscope and touchpad directly from the gamepad's Bluetooth report

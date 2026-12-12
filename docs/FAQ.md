@@ -9,6 +9,15 @@ limits. See the [tested TVs](../README.md#tested-tvs) table for what has been tr
 version 0.4.1 or newer. You sign in to PSN first (except for a PS4, see below); pairing with the 8-digit code
 (**Add console**) is then what makes connecting fast.
 
+## Which languages does the app speak?
+Spanish, English, French, German, Portuguese and Russian, on both engines. The app picks the TV language the first time;
+you can change it in Settings → **Video**. The French, German, Portuguese and Russian texts have not been reviewed by
+native speakers, so corrections are welcome.
+
+## Can I move around the menus with the gamepad?
+Yes. The D-pad moves, ✕ chooses and ○ goes back. **L1 / R1** switch tabs in Settings and move between **Add console** and
+**Settings** on the home screen. During play, **L1 + R1 + L3 + R3** opens the in-game menu.
+
 ## Why do I only get 720p?
 A standard or Slim PS4 streams up to 720p; only the PS4 Pro and the PS5 reach 1080p. On a 2016 to 2020 TV, choose 720p
 with a standard PS4 to keep 60 fps. See [what to expect](USER_GUIDE.md#picture-quality-what-to-expect).
