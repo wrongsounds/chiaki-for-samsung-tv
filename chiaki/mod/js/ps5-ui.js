@@ -479,6 +479,8 @@
     { id: 'left', code: 37, repeat: true, test: function(p) { return btn(p, 14) || p.axes[0] < -0.6; } },
     { id: 'right', code: 39, repeat: true, test: function(p) { return btn(p, 15) || p.axes[0] > 0.6; } },
     { id: 'ok', code: 13, test: function(p) { return btn(p, 0); }, run: activate },
+    { id: 'l1', code: 33, test: function(p) { return btn(p, 4); } },
+    { id: 'r1', code: 34, test: function(p) { return btn(p, 5); } },
     { id: 'back', code: 10009, test: function(p) { return btn(p, 1); } },
     { id: 'wake', code: 404, test: function(p) { return btn(p, 3); } },
     { id: 'pair', code: 405, test: function(p) { return btn(p, 2); } }

@@ -3818,8 +3818,45 @@ REMOTE_MAP[KEY.PLAY] = BTN.OPTIONS;
 // ---------------------------------------------------------------------------
 // Global key handling
 // ---------------------------------------------------------------------------
+// L1 / R1 (page up / page down from the gamepad map): next or previous tab in
+// Settings, next or previous action on the main screen.
+function shoulderStep(dir) {
+  if (state.screen === 'settings') {
+    var pages = ['video', 'psn', 'maint', 'about'];
+    var i = pages.indexOf(settingsPage) + dir;
+    if (i < 0 || i >= pages.length) return;
+    showSettingsPage(pages[i], false);
+    focusById('btn-settings-' + pages[i] + '-tab');
+  } else if (state.screen === 'consoles') {
+    var ids = ['btn-add-manual', 'btn-settings'];
+    var cur = ids.indexOf(document.activeElement && document.activeElement.id);
+    var next = cur < 0 ? (dir > 0 ? 0 : ids.length - 1) : cur + dir;
+    if (next >= 0 && next < ids.length) focusById(ids[next]);
+  }
+}
+
 document.addEventListener('keydown', function(e) {
   var code = e.keyCode;
+
+  // The technical report is full screen: the D-pad scrolls it, back closes it.
+  var rep = document.getElementById('debug-report');
+  if (state.screen === 'settings' && rep && !rep.classList.contains('hidden')) {
+    e.preventDefault();
+    if (code === KEY.UP || code === KEY.DOWN) rep.scrollTop += (code === KEY.DOWN ? 1 : -1) * 150;
+    else if (code === 33 || code === 34) rep.scrollTop += (code === 34 ? 1 : -1) * Math.round(rep.clientHeight * 0.85);
+    else if (code === KEY.BACK || code === KEY.ENTER || code === 27) {
+      rep.classList.add('hidden');
+      focusById('btn-psn-debug-report');
+    }
+    return;
+  }
+
+  if ((code === 33 || code === 34) && !openTvSelectId &&
+      !(document.activeElement && document.activeElement.tagName === 'INPUT')) {
+    e.preventDefault();
+    shoulderStep(code === 34 ? 1 : -1);
+    return;
+  }
 
   if (state.screen === 'stream') {
     var pinDlg = document.getElementById('login-pin-dialog');

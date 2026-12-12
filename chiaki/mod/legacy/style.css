@@ -146,6 +146,7 @@ body {
 #page-about, #page-maint { display: flex; flex-direction: column; justify-content: center; height: 722px; }
 #page-maint.rep .maint-qrcard { display: none; }
 #page-maint.rep #report { margin-top: 0; }
+#page-maint.rep #report { position: fixed; left: 120px; right: 120px; top: 150px; bottom: 100px; height: auto; margin: 0; z-index: 50; padding: 28px 34px; font-size: 22px; line-height: 1.5; background: #0b101c; border-radius: 24px; overflow: hidden; }
 .support-qr-img { flex: 0 0 auto; width: 420px; height: 420px; background: #fff; border-radius: 16px; padding: 24px; box-sizing: border-box; }
 #report { height: 270px; margin: 18px 0 0; padding: 16px 20px; overflow: hidden; border-radius: 18px; background: rgba(0,0,0,0.4); font-size: 17px; color: #c3cae0; white-space: pre-wrap; }
 .qi-plus { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'/%3E%3C/svg%3E"); }

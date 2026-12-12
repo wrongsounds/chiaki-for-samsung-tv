@@ -1579,6 +1579,12 @@
   function homeKey(k) {
     var el = focusables[focusIndex], isOpt = el && el.id.indexOf('opt-') === 0;
     userMoved = true;
+    var rep = $('report');
+    if (panel === 'settings' && tab === 'maint' && rep.className.indexOf('hidden') < 0) {   // full-screen report
+      if (k === KEY.UP || k === KEY.DOWN) { rep.scrollTop += (k === KEY.DOWN ? 1 : -1) * 150; }
+      else if (k === KEY.BACK || k === KEY.OK) { show(rep, false); setClass($('page-maint'), 'rep', false); show($('wipe-card'), true); refocus(); }
+      return;
+    }
     if (k === KEY.BACK) { if (panel) { closePanel(); } else { exitApp(); } return; }
     if (!panel && k === KEY.YELLOW) { openPanel('add'); return; }
     if (!panel && k === KEY.BLUE) { openPanel('settings'); return; }
@@ -1659,6 +1665,31 @@
     if (S.phase === 'connecting') { if (k === KEY.BACK) { cancelRetry(); post({ cmd: 'stop' }); } return; }
     homeKey(k);
   });
+  // L1 / R1 of a gamepad: next / previous tab in Settings, next / previous button on the home screen.
+  (function () {
+    var l = false, r = false;
+    function step(d) {
+      var names = ['video', 'psn', 'maint', 'about'], i;
+      if (panel === 'settings') {
+        i = names.indexOf(tab) + d;
+        if (i >= 0 && i < names.length) { showTab(names[i]); refocus(); setFocus(focusables.indexOf($('tab-' + names[i]))); }
+      } else if (!panel && !streaming && S && S.phase === 'idle') {
+        i = HOME_IDS.indexOf(focusables[focusIndex] && focusables[focusIndex].id);
+        if (i >= 0 && i + d >= 0 && i + d < HOME_IDS.length) { setFocus(focusables.indexOf($(HOME_IDS[i + d]))); }
+      }
+    }
+    setInterval(function () {
+      var pads = navigator.getGamepads ? navigator.getGamepads() : [], p = null, i, a, b;
+      if (streaming || !S) { return; }
+      for (i = 0; i < pads.length; i++) { if (pads[i] && pads[i].connected) { p = pads[i]; break; } }
+      if (!p) { return; }
+      a = !!(p.buttons[4] && p.buttons[4].pressed); b = !!(p.buttons[5] && p.buttons[5].pressed);
+      if (a && !l) { step(-1); }
+      if (b && !r) { step(1); }
+      l = a; r = b;
+    }, 60);
+  })();
+
   document.addEventListener('keyup', function (e) {
     down[e.keyCode] = false;
     delete ignoreUntilUp[e.keyCode];

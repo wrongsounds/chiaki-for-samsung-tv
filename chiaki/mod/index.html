@@ -291,6 +291,7 @@
       <span><i class="glyph pyramid small"></i> Despertar consola</span>
       <span><i class="glyph box small"></i> Vincular</span>
       <span><i class="glyph moon small"></i> Salir</span>
+      <span><i class="shoulder">L1</i><i class="shoulder">R1</i> Cambiar de opción</span>
     </div>
   </footer>
   <span class="app-version">v0.5.7</span>
@@ -368,10 +369,12 @@
   <div class="settings-topbar">
     <h2>Ajustes</h2>
     <div class="settings-tabs">
+      <span class="shoulder">L1</span>
       <button id="btn-settings-video-tab" class="tv-btn settings-tab active" data-nav>Vídeo</button>
       <button id="btn-settings-psn-tab" class="tv-btn settings-tab" data-nav>Sesión PSN</button>
       <button id="btn-settings-maint-tab" class="tv-btn settings-tab" data-nav>Mantenimiento</button>
       <button id="btn-settings-about-tab" class="tv-btn settings-tab" data-nav>Acerca de</button>
+      <span class="shoulder">R1</span>
     </div>
   </div>
   <div class="settings-panel">
@@ -552,6 +555,10 @@
       <button id="btn-settings-cancel" class="tv-btn" data-nav>Cancelar</button>
     </div>
     <textarea id="debug-report" class="debug-report hidden" readonly data-nav></textarea>
+    <div class="report-chrome" aria-hidden="true">
+      <h3>Informe técnico</h3>
+      <p class="report-hint"><span>Cruceta: desplazar</span><span><i class="glyph moon small"></i>Cerrar</span></p>
+    </div>
   </div>
   <p id="settings-status" class="status" role="status"></p>
 </section>

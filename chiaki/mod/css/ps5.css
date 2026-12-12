@@ -835,3 +835,28 @@ html.no-flex-gap .hud-menu .hud-actions > * { margin-right: 0; }
 .psn-consoles li span.ok { color: #30d158; }
 .psn-none { margin: 0; font-size: 22px; color: #9aa3c0; }
 .psn-none.hidden { display: none; }
+
+/* ---- Technical report: big, scrollable, over everything ---- */
+.debug-report:not(.hidden) {
+  position: fixed; left: 140px; right: 140px; top: 150px; bottom: 150px; z-index: 60;
+  width: auto; height: auto; margin: 0; box-sizing: border-box;
+  font: 22px/1.5 monospace; color: #dfe4f5; white-space: pre-wrap; word-break: break-all;
+  background: #0b101c; border: 0; border-radius: 24px; padding: 30px 36px; overflow-y: auto;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.12);
+}
+.report-chrome { display: none; }
+.debug-report:not(.hidden) ~ .report-chrome {
+  display: block; position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 55; pointer-events: none;
+  background: rgba(3,6,12,.97);
+}
+.report-chrome h3 { position: absolute; left: 140px; top: 66px; margin: 0; font-size: 40px; font-weight: 400; color: #fff; }
+.report-hint { position: absolute; right: 140px; bottom: 68px; margin: 0; font-size: 22px; color: #9aa3c0; }
+.report-hint span { margin-left: 32px; }
+.report-hint .glyph.small { width: 30px; height: 30px; margin-right: 10px; }
+
+/* L1 / R1 hints: only when a gamepad is being used */
+.shoulder { display: none; }
+body.input-pad .settings-tabs .shoulder { display: inline-block; }
+.settings-tabs .shoulder { align-self: center; min-width: 46px; text-align: center; padding: 6px 12px; margin: 0 14px; border-radius: 12px; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; font-weight: 500; }
+.hint-pad .shoulder { min-width: 0; padding: 3px 10px; margin-right: 6px; border-radius: 10px; background: rgba(255,255,255,.18); color: #fff; font-size: 18px; font-style: normal; display: inline-block; }
+.hint-pad span:last-child .shoulder:last-of-type { margin-right: 14px; }
