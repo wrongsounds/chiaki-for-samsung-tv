@@ -85,6 +85,8 @@
     'No hay sesiones guardadas': 'No saved sessions',
     'Nombre para mostrar (opcional)': 'Display name (optional)',
     'PIN de acceso de la consola': 'Console access PIN',
+    'Es el PIN del usuario en la consola (Ajustes › Usuarios y cuentas), no el de tu cuenta PSN.':
+      'This is the PIN of the user on the console (Settings › Users and Accounts), not your PSN account PIN.',
     'Resolución': 'Resolution', 'Salir': 'Exit', 'Tipo de consola': 'Console type',
     'Táctil DualSense': 'DualSense touchpad', 'URL de redirección de PSN': 'PSN redirect URL',
     'Ver QR de inicio de sesión': 'Show sign-in QR', 'Iniciar sesión desde el móvil': 'Sign in from your phone',

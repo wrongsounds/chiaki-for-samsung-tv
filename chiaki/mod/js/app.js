@@ -3917,10 +3917,13 @@ document.getElementById('btn-psn-show-link').addEventListener('click', togglePsn
 document.getElementById('btn-psn-save').addEventListener('click', savePsnLogin);
 document.getElementById('btn-psn-clear').addEventListener('click', clearPsnLogin);
 document.getElementById('btn-login-pin').addEventListener('click', function() {
-  var pin = document.getElementById('login-pin').value.trim();
-  if (pin) {
+  var input = document.getElementById('login-pin');
+  var pin = input.value.trim();
+  if (/^\d{4}$/.test(pin)) {
     C.setLoginPin(pin);
     document.getElementById('login-pin-dialog').classList.add('hidden');
+  } else {
+    input.select();
   }
 });
 document.getElementById('console-list').addEventListener('click', function(e) {
