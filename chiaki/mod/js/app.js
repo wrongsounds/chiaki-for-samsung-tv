@@ -269,6 +269,28 @@ function accountIdDecimal(b64) {
   }
   return dec.reverse().join('');
 }
+// Manual pairing fields: clean what the user typed before it is checked or sent.
+function normalizeAccountId(raw) {
+  var a = String(raw || '').replace(/\s+/g, '');
+  if (/^[A-Za-z0-9+\/]{11}$/.test(a)) a += '='; // 8 bytes in base64, padding left out
+  return a;
+}
+function isValidAccountId(a) {
+  try { return atob(a).length === 8; } catch (e) { return false; }
+}
+// Returns the host without spaces and without leading zeros in an IPv4 address
+// (the console address parser reads 010 as octal); null if it looks like an IP but is not one.
+function normalizeHost(raw) {
+  var h = String(raw || '').replace(/\s+/g, '');
+  if (!/^[\d.]+$/.test(h)) return h;
+  var parts = h.split('.');
+  if (parts.length !== 4) return null;
+  for (var i = 0; i < 4; i++) {
+    if (parts[i] === '' || parts[i].length > 3 || parseInt(parts[i], 10) > 255) return null;
+    parts[i] = String(parseInt(parts[i], 10));
+  }
+  return parts.join('.');
+}
 // Per-console profiles: a console's own video settings (key: host).
 var settingsTarget = '';
 function loadConsoleProfiles() {
@@ -1750,9 +1772,9 @@ function openRegist(host, ps5, account, label) {
 function updateAccountHint() {
   var hintEl = document.getElementById('regist-account-hint');
   if (!hintEl) return;
-  var b64 = document.getElementById('regist-account').value.trim();
+  var b64 = normalizeAccountId(document.getElementById('regist-account').value);
   if (!b64) { hintEl.textContent = ''; return; }
-  var dec = accountIdDecimal(b64);
+  var dec = isValidAccountId(b64) ? accountIdDecimal(b64) : null;
   hintEl.textContent = dec ? ('Account ID: ' + dec) : 'Account ID no válido';
 }
 
@@ -1764,21 +1786,37 @@ function submitRegist() {
     return;
   }
 
-  var host = document.getElementById('regist-host').value.trim();
+  var hostRaw = document.getElementById('regist-host').value;
+  var host = normalizeHost(hostRaw);
   var ps5 = document.getElementById('regist-target').value === 'ps5';
-  var account = document.getElementById('regist-account').value.trim();
+  var account = normalizeAccountId(document.getElementById('regist-account').value);
   var label = document.getElementById('regist-label').value.trim();
-  var pin = parseInt(document.getElementById('regist-pin').value.trim(), 10);
+  var pinText = document.getElementById('regist-pin').value.replace(/\s+/g, '');
+  var pin = parseInt(pinText, 10);
   var status = document.getElementById('regist-status');
 
-  if (isDuplicateAccount(host, account)) {
-    status.textContent = DUPLICATE_ACCOUNT_MSG;
+  function fail(msg) {
+    status.textContent = msg;
     status.className = 'status err';
+  }
+  if (!hostRaw.trim() || !account || !pinText) {
+    fail('Rellena la IP de la consola, el Account ID de PSN y el código de 8 cifras.');
     return;
   }
-  if (!host || !account || isNaN(pin)) {
-    status.textContent = 'Rellena la IP de la consola, el Account ID de PSN y el código de 8 cifras.';
-    status.className = 'status err';
+  if (host === null) {
+    fail('La IP de la consola no es válida. Ejemplo: 192.168.1.20');
+    return;
+  }
+  if (!isValidAccountId(account)) {
+    fail('El Account ID no es válido. Son 11 o 12 caracteres con el código de la cuenta, no el nombre de usuario.');
+    return;
+  }
+  if (!/^\d{8}$/.test(pinText)) {
+    fail('El código de vinculación tiene 8 cifras.');
+    return;
+  }
+  if (isDuplicateAccount(host, account)) {
+    fail(DUPLICATE_ACCOUNT_MSG);
     return;
   }
   status.textContent = 'Vinculando\u2026';

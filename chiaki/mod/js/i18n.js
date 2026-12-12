@@ -155,6 +155,12 @@
     'Buscando consolas en tu red…': 'Looking for consoles on your network…',
     'Buscando consolas en tu red… Ninguna todavía: puedes añadirla por IP abajo.': 'Looking for consoles on your network… None yet: you can add one by IP below.',
     'Vibración': 'Vibration',
+    'La IP de la consola no es válida. Ejemplo: 192.168.1.20':
+      'The console IP is not valid. Example: 192.168.1.20',
+    'El Account ID no es válido. Son 11 o 12 caracteres con el código de la cuenta, no el nombre de usuario.':
+      'The Account ID is not valid. It is 11 or 12 characters with the account code, not the username.',
+    'El código de vinculación tiene 8 cifras.':
+      'The pairing code has 8 digits.',
     'No se pudo vincular. Revisa el código y que el uso a distancia esté activado.':
       'Could not pair. Check the code and that Remote Play is enabled.',
     'Pulsa otra vez para borrar consolas, vinculaciones, sesión de PSN y ajustes.':
