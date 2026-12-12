@@ -811,3 +811,11 @@ html.no-flex-gap .hud-menu .hud-actions > * { margin-right: 0; }
 .pin-pad #btn-login-pin { font-size: 22px; }
 .pin-hint { text-align: center; margin-top: 18px; }
 .pin-hint span { margin: 0 14px; }
+
+/* About card: same brand mark as the main screen (Chiaki + blue FOR SAMSUNG TV pill) */
+.about-app h3.wordmark { display: flex; align-items: center; flex-wrap: nowrap; font-size: 52px; font-weight: 500; letter-spacing: -0.01em; line-height: 1; }
+.about-app h3.wordmark em {
+  font-style: normal; font-weight: 500; color: #fff; background: #2a8cf0;
+  font-size: 17px; letter-spacing: 0.18em; line-height: 1; padding: 9px 18px 9px 20px;
+  border-radius: 999px; margin-left: 16px; text-transform: uppercase; white-space: nowrap;
+}
