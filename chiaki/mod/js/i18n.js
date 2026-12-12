@@ -151,7 +151,10 @@
       'Automatic pairing needs the console on your network and the Account ID.',
     'Inicia sesión en PSN y vuelve a probar la vinculación automática.':
       'Sign in to PSN and try automatic pairing again.',
-    'Vinculando automáticamente por PSN...': 'Pairing automatically via PSN...',
+    'Vinculando automáticamente por PSN…': 'Pairing automatically via PSN…',
+    'Buscando consolas en tu red…': 'Looking for consoles on your network…',
+    'Buscando consolas en tu red… Ninguna todavía: puedes añadirla por IP abajo.': 'Looking for consoles on your network… None yet: you can add one by IP below.',
+    'Vibración': 'Vibration',
     'No se pudo vincular. Revisa el código y que el uso a distancia esté activado.':
       'Could not pair. Check the code and that Remote Play is enabled.',
     'Pulsa otra vez para borrar consolas, vinculaciones, sesión de PSN y ajustes.':
@@ -218,10 +221,10 @@
     'paste PSN OAuth token': 'pega el token OAuth de PSN',
     'PSN token (for remote play over the internet · experimental)': 'Token de PSN (para jugar por internet · experimental)',
     'PSN login is not available in this build.': 'El inicio de sesión PSN no está disponible en esta versión.',
-    'Saving PSN login...': 'Guardando sesión PSN…',
+    'Saving PSN login…': 'Guardando sesión PSN…',
     'PSN login failed.': 'No se pudo iniciar sesión en PSN.',
     'PSN login cleared.': 'Sesión PSN borrada.',
-    'Collecting debug report...': 'Recopilando informe…',
+    'Collecting debug report…': 'Recopilando informe…',
     'Debug report shared.': 'Informe enviado.',
     'Debug report shown below.': 'Informe mostrado abajo.',
     'Opening issue page; report also shown below.': 'Abriendo la página de incidencias; el informe también aparece abajo.',
