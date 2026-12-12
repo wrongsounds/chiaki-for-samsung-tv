@@ -793,3 +793,12 @@ html.no-flex-gap .hud-menu .hud-actions > * { margin-right: 0; }
 .hud-hint span { margin-right: 28px; }
 .hud-hint .glyph.small { width: 28px; height: 28px; margin-right: 10px; }
 .ps-badge { margin-right: 0; margin-left: 12px; }
+
+/* Right column: fixed width, hint pinned to its bottom-right corner */
+.hud-panel { flex-wrap: nowrap; align-items: stretch; max-width: none; }
+.hud-info { width: 430px; display: flex; flex-direction: column; }
+.hud-info .hud-stats { grid-template-columns: auto minmax(0, 1fr); }
+.hud-info .hud-stats dt, .hud-info .hud-stats dd { white-space: nowrap; }
+.hud-info .hud-stats dd { overflow: hidden; text-overflow: ellipsis; }
+.hud-info .hud-hint { margin: auto 0 0; padding-top: 10px; text-align: right; width: auto; }
+.hud-info .hud-hint span { margin: 0 0 0 24px; }
