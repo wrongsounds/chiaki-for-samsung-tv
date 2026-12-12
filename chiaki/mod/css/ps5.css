@@ -789,3 +789,7 @@ html.no-flex-gap .hud-menu .hud-actions > * { margin-right: 0; }
 .hud-info .hud-stats dt { font-size: 19px; }
 .hud-info .hud-stats dd { text-align: right; }
 .hud-panel .hud-hint { font-size: 16px; margin-top: 10px; }
+
+.hud-hint span { margin-right: 28px; }
+.hud-hint .glyph.small { width: 28px; height: 28px; margin-right: 10px; }
+.ps-badge { margin-right: 0; margin-left: 12px; }
