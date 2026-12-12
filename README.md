@@ -57,11 +57,15 @@ PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-
 
 ## Screenshots
 <p align="center">
-  <img src="docs/images/demo.gif" alt="Navigating the console list and settings with the remote" width="70%">
+  <img src="docs/images/demo.gif" alt="Navigating the console list and switching Settings tabs with L1 and R1" width="70%">
 </p>
 <p align="center">
   <img src="docs/images/home.png" alt="Console list" width="49%">
   <img src="docs/images/settings.png" alt="Settings" width="49%">
+</p>
+<p align="center">
+  <img src="docs/images/menu.png" alt="In-game menu" width="49%">
+  <img src="docs/images/psn.png" alt="PSN session page" width="49%">
 </p>
 <p align="center">
   <img src="docs/images/welcome.png" alt="Welcome on first launch" width="32%">
