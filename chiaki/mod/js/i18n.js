@@ -192,6 +192,7 @@
     'Volver a la partida': 'Back to the game',
     'Juego': 'Game',
     'Conexión': 'Connection',
+    'Cruceta: moverte · ✕: elegir · ○: volver': 'Directional: move · ✕: select · ○: back',
     'Reconectar': 'Reconnect', 'Salir de la partida': 'Leave game', 'Recuperando la partida…': 'Recovering your game…', 'Personalizado: has cambiado algún detalle.': 'Custom: you changed a detail.', 'Vibración: Apagada': 'Vibration: Off', 'Vibración: Suave': 'Vibration: Soft', 'Vibración: Normal': 'Vibration: Normal', 'Vibración: Fuerte': 'Vibration: Strong',
     'Fluidez': 'Smoothness', '60 fps se ve más suave en juegos de acción.': '60 fps looks smoother in action games.',
     'Calidad en casa (Wi-Fi / cable)': 'Quality at home (Wi-Fi / cable)',

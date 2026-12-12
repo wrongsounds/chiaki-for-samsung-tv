@@ -778,14 +778,14 @@ html.no-flex-gap .hud-menu .hud-actions > * { margin-right: 0; }
 
 /* ---- Compact version: it floats over the game ---- */
 .hud { padding: 36px; }
-.hud-panel { padding: 26px 32px; max-width: 1180px; border-radius: 24px; background: rgba(8,12,24,0.86); }
+.hud-panel { padding: 26px 32px; max-width: 900px; border-radius: 24px; background: rgba(8,12,24,0.86); }
 .hud-menu { width: 400px; margin-right: 40px; }
-.hud-info { width: 620px; }
+.hud-info { width: 340px; }
 .hud-menu h3, .hud-info h3 { font-size: 26px; margin-bottom: 12px; }
 .hud-group { font-size: 15px; margin: 12px 0 6px; }
 .hud-menu .hud-actions .tv-btn { font-size: 21px; padding: 9px 20px; margin: 0 0 6px; border-radius: 14px; }
 .ps-badge { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 12px; }
-.hud-info .hud-stats { font-size: 19px; gap: 8px 18px; grid-template-columns: auto 1fr auto 1fr; }
+.hud-info .hud-stats { font-size: 19px; gap: 8px 18px; grid-template-columns: auto 1fr; }
 .hud-info .hud-stats dt { font-size: 19px; }
-.hud-info .hud-stats dd { text-align: left; }
+.hud-info .hud-stats dd { text-align: right; }
 .hud-panel .hud-hint { font-size: 16px; margin-top: 10px; }
