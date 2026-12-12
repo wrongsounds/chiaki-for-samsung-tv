@@ -762,3 +762,16 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .maint-act h4 { margin: 0; font-size: 30px; font-weight: 500; color: #fff; }
 .maint-act p { margin: 8px 0 0; font-size: 22px; font-weight: 300; color: #9aa3c0; }
 .maint-act .tv-btn { flex: 0 0 auto; min-width: 0; margin: 0; }
+
+/* ---- In-game menu: actions in groups (left), connection data (right) ---- */
+.hud-panel { display: flex; flex-wrap: wrap; align-items: flex-start; max-width: 1500px; padding: 44px 52px; }
+.hud-menu { width: 560px; margin-right: 64px; }
+.hud-info { width: 520px; }
+.hud-menu h3, .hud-info h3 { margin-bottom: 22px; }
+.hud-group { font-size: 20px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); margin: 22px 0 10px; }
+.hud-menu .hud-actions { display: block; max-width: none; }
+.hud-menu .hud-actions .tv-btn { display: block; width: 100%; text-align: left; margin: 0 0 10px; font-size: 26px; padding: 14px 26px; }
+html.no-flex-gap .hud-menu .hud-actions > * { margin-right: 0; }
+.hud-info .hud-stats { font-size: 24px; gap: 12px 28px; margin-bottom: 0; }
+.hud-info .hud-stats dt { font-size: 24px; }
+.hud-panel .hud-hint { width: 100%; max-width: none; margin-top: 18px; }

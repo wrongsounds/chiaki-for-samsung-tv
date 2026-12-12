@@ -567,25 +567,37 @@
   <!-- Stream HUD: toggled by the yellow (C) remote key or L1+R1+L3+R3 -->
   <div id="stream-hud" class="hud hidden" role="dialog" aria-label="Stream stats">
     <div class="hud-panel">
-      <h3>Datos de la conexión</h3>
-      <dl class="hud-stats">
-        <dt>Resolución</dt><dd id="hud-res">&mdash;</dd>
-        <dt>Fotogramas</dt><dd id="hud-fps">&mdash;</dd>
-        <dt>Presentados</dt><dd id="hud-presented">&mdash;</dd>
-        <dt>Descartados</dt><dd id="hud-dropped">&mdash;</dd>
-        <dt>Bitrate</dt><dd id="hud-bitrate">&mdash;</dd>
-        <dt>Códec</dt><dd id="hud-codec">&mdash;</dd>
-        <dt>HDR</dt><dd id="hud-hdr">&mdash;</dd>
-        <dt>Táctil DualSense</dt><dd id="hud-touch" class="off">&mdash;</dd>
-        <dt>IP de la consola</dt><dd id="hud-ip">&mdash;</dd>
-      </dl>
-      <div class="hud-actions">
-        <button id="hud-home" class="tv-btn primary" data-hud-nav>&#9673; Botón PS</button>
-        <button id="hud-rumble" class="tv-btn" data-hud-nav>Vibración</button>
-        <button id="hud-reconnect" class="tv-btn" data-hud-nav>Reconectar</button>
-        <button id="hud-exit" class="tv-btn danger" data-hud-nav>Salir de la partida</button>
-        <button id="hud-sleep" class="tv-btn" data-hud-nav>Salir y poner en reposo</button>
-        <button id="hud-close" class="tv-btn" data-hud-nav>Cerrar</button>
+      <div class="hud-menu">
+        <h3>Menú de partida</h3>
+        <div class="hud-group">Juego</div>
+        <div class="hud-actions">
+          <button id="hud-close" class="tv-btn primary" data-hud-nav>Volver a la partida</button>
+          <button id="hud-home" class="tv-btn" data-hud-nav>&#9673; Botón PS</button>
+          <button id="hud-rumble" class="tv-btn" data-hud-nav>Vibración</button>
+        </div>
+        <div class="hud-group">Conexión</div>
+        <div class="hud-actions">
+          <button id="hud-reconnect" class="tv-btn" data-hud-nav>Reconectar</button>
+        </div>
+        <div class="hud-group">Salir</div>
+        <div class="hud-actions">
+          <button id="hud-sleep" class="tv-btn" data-hud-nav>Salir y poner en reposo</button>
+          <button id="hud-exit" class="tv-btn danger" data-hud-nav>Salir de la partida</button>
+        </div>
+      </div>
+      <div class="hud-info">
+        <h3>Datos de la conexión</h3>
+        <dl class="hud-stats">
+          <dt>Resolución</dt><dd id="hud-res">&mdash;</dd>
+          <dt>Fotogramas</dt><dd id="hud-fps">&mdash;</dd>
+          <dt>Presentados</dt><dd id="hud-presented">&mdash;</dd>
+          <dt>Descartados</dt><dd id="hud-dropped">&mdash;</dd>
+          <dt>Bitrate</dt><dd id="hud-bitrate">&mdash;</dd>
+          <dt>Códec</dt><dd id="hud-codec">&mdash;</dd>
+          <dt>HDR</dt><dd id="hud-hdr">&mdash;</dd>
+          <dt>Táctil DualSense</dt><dd id="hud-touch" class="off">&mdash;</dd>
+          <dt>IP de la consola</dt><dd id="hud-ip">&mdash;</dd>
+        </dl>
       </div>
       <p class="hud-hint">Amarillo o L1+R1+L3+R3 abren y cierran este panel &middot; Cruceta para moverte &middot; OK o ✕ para elegir</p>
     </div>

@@ -2865,6 +2865,9 @@ function resetSavedData() {
 // ---------------------------------------------------------------------------
 function startStream(saved, isRetry) {
   if (!state.moduleReady) return;
+  // Right after "Salir y poner en reposo" the pad button that chose it is still
+  // down and would pick the console in the list: ignore it.
+  if (!isRetry && Date.now() < (state.noStartUntil || 0)) return;
   if (!isRetry) { state.retryCount = 0; state.retryCap = 0; }
   state.lastEntry = saved;
   state.streamStartedAt = Date.now();
@@ -2932,8 +2935,11 @@ function stopStream(sleep) {
   state.currentVideoProfile = null;
   stopGamepadLoop();
   closeHud();
-  if (sleep === true) C.sessionSleep();
-  else C.sessionStop();
+  if (sleep === true) {
+    state.noStartUntil = Date.now() + 3000;
+    state.quietUntil = Date.now() + 10000;
+    C.sessionSleep();
+  } else C.sessionStop();
   show('consoles');
   renderConsoleList();
 }
@@ -3066,6 +3072,11 @@ function shouldAutoRetry(ev) {
 function onStreamQuit(ev) {
   // Closed by the user: stopStream has already cleaned everything up.
   if (!state.streaming) return;
+  // The console closes the session itself when it goes to rest: not an error.
+  if (Date.now() < (state.quietUntil || 0) && /shut down|closed|disconnect/i.test(String(ev.reason || ''))) {
+    stopStream();
+    return;
+  }
   var retry = shouldAutoRetry(ev);
   if (C) C.sessionStop();
   state.streaming = false;
