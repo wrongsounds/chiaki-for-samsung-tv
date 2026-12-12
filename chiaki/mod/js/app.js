@@ -3874,6 +3874,12 @@ document.addEventListener('keyup', function(e) {
     state.remoteButtons &= ~REMOTE_MAP[e.keyCode];
 });
 
+// If the TV takes the focus away (volume bar, system menu) while a remote button is held, the
+// release never arrives and the console would keep seeing it pressed: let go of everything.
+window.addEventListener('blur', function() {
+  state.remoteButtons = 0;
+});
+
 // ---------------------------------------------------------------------------
 // Wire up buttons + register TV keys
 // ---------------------------------------------------------------------------
