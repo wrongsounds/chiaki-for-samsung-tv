@@ -8,7 +8,7 @@
   'use strict';
 
   var KEY = 'uiLang';
-  var SUPPORTED = ['es', 'en', 'fr', 'de', 'pt'];
+  var SUPPORTED = ['es', 'en', 'fr', 'de', 'pt', 'ru'];
   var guess = ((navigator.language || '').slice(0, 2) || 'en').toLowerCase();
   var lang = SUPPORTED.indexOf(guess) >= 0 ? guess : 'en';
   try {
@@ -329,7 +329,7 @@
   }
 
   var LANG_LIST = [['es', 'Español'], ['en', 'English']];
-  ['fr', 'de', 'pt'].forEach(function(c) {
+  ['fr', 'de', 'pt', 'ru'].forEach(function(c) {
     if (window.I18N_LANGS && window.I18N_LANGS[c]) LANG_LIST.push([c, window.I18N_LANGS[c].name]);
   });
 

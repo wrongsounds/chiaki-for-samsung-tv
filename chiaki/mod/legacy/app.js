@@ -338,7 +338,7 @@
   // Extra languages (French, German, Portuguese) come from langs.js; missing texts fall back to English.
   var EXTRA_E = {};
   if (window.LEGACY_LANGS) {
-    ['fr', 'de', 'pt'].forEach(function (c) {
+    ['fr', 'de', 'pt', 'ru'].forEach(function (c) {
       var X = window.LEGACY_LANGS[c];
       if (X) { I18N[c] = X.i; EXTRA_E[c] = X.e; LANGS.push(c); LANG_NAMES[c] = X.name; }
     });

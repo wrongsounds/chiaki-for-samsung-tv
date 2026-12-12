@@ -15,7 +15,7 @@
 > [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/releases), pick your TV, then **Chiaki for Samsung TV**.
 > [Steps](#install)
 
-**PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish, English, French, German and Portuguese interface.** Unofficial community project
+**PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish, English, French, German, Portuguese and Russian interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
 
 ## Versions
@@ -70,7 +70,7 @@ PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-
 - A menu during play with connection details: **L1 + R1 + L3 + R3** on the gamepad, or the yellow button on the remote.
 - Your phone as a controller, and PSN sign-in from your phone with a QR code.
 - Diagnostic report and network/video/audio statistics for recent sessions.
-- Interface in Spanish, English, French, German and Portuguese (follows the TV language, switchable in Settings). The French, German and Portuguese texts are machine-assisted and not yet checked by native speakers: corrections are welcome.
+- Interface in Spanish, English, French, German, Portuguese and Russian (follows the TV language, switchable in Settings). The French, German, Portuguese and Russian texts are machine-assisted and not yet checked by native speakers: corrections are welcome.
 
 ## What's new compared to chiaki-tizen
 This project starts from [chiaki-tizen](https://github.com/trent407/chiaki-tizen) by trent407, which already proved that
