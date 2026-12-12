@@ -819,3 +819,19 @@ html.no-flex-gap .hud-menu .hud-actions > * { margin-right: 0; }
   font-size: 17px; letter-spacing: 0.18em; line-height: 1; padding: 9px 18px 9px 20px;
   border-radius: 999px; margin-left: 16px; text-transform: uppercase; white-space: nowrap;
 }
+
+/* PSN page: session status + saved consoles */
+.psn-info { margin: 26px 0 0; }
+.psn-card { flex: 1 1 0; min-width: 0; padding: 24px 30px; }
+.psn-card h4 { margin: 0 0 14px; font-size: 28px; font-weight: 500; color: #fff; }
+.psn-checks, .psn-consoles { list-style: none; margin: 0; padding: 0; }
+.psn-checks li { display: flex; align-items: center; padding: 10px 0; font-size: 24px; color: #dfe4f5; }
+.psn-checks i { font-style: normal; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; margin-right: 16px; font-size: 20px; background: rgba(48,209,88,.18); color: #30d158; flex: 0 0 auto; }
+.psn-checks li.off { color: #9aa3c0; }
+.psn-checks li.off i { background: rgba(255,255,255,.08); color: #9aa3c0; }
+.psn-consoles li { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; font-size: 24px; color: #dfe4f5; border-top: 1px solid rgba(255,255,255,.08); }
+.psn-consoles li:first-child { border-top: 0; }
+.psn-consoles li span:last-child { font-size: 20px; color: #9aa3c0; margin-left: 16px; white-space: nowrap; }
+.psn-consoles li span.ok { color: #30d158; }
+.psn-none { margin: 0; font-size: 22px; color: #9aa3c0; }
+.psn-none.hidden { display: none; }

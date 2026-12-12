@@ -115,6 +115,20 @@
           <div class="ptext"><h4 data-i18n="logout_title">Cambiar de cuenta</h4><p data-i18n="logout_desc">Cierra la sesión para entrar con otra.</p></div>
           <div class="pbtn danger item" id="btn-logout" data-i18n="logout">Cerrar sesión</div>
         </div>
+        <div id="psn-info" class="about-grid hidden">
+          <div class="about-card psn-card">
+            <h4 data-i18n="psn_state">Estado de la sesión</h4>
+            <ul class="psn-checks">
+              <li class="ok"><i>&#10003;</i><span data-i18n="psn_on">Sesión iniciada</span></li>
+              <li id="psn-chk-find" class="off"><i>&ndash;</i><span data-i18n="psn_find">La tele encuentra tus consolas</span></li>
+            </ul>
+          </div>
+          <div class="about-card psn-card">
+            <h4 data-i18n="psn_consoles">Consolas de tu cuenta</h4>
+            <ul id="psn-list" class="psn-consoles"></ul>
+            <p id="psn-none" class="psn-none hidden" data-i18n="psn_none">Aún no se ha encontrado ninguna consola</p>
+          </div>
+        </div>
       </div>
       <div id="page-maint" class="hidden">
         <div class="about-grid">

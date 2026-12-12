@@ -88,6 +88,10 @@
       setup_head: 'SET UP FROM YOUR PHONE',
       setup_open: 'Open on your phone or computer',
       setup_code: 'and enter this code',
+      psn_state: 'Session status',
+      psn_find: 'Your TV finds your consoles',
+      psn_consoles: 'Consoles on your account',
+      psn_none: 'No consoles found yet',
       psn_on: 'Signed in',
       psn_off: 'Signed out',
       consoles_head: 'CONSOLES',
@@ -229,6 +233,10 @@
       setup_head: 'CONFIGURA DESDE EL MÓVIL',
       setup_open: 'Abre en el móvil o en el ordenador',
       setup_code: 'e introduce este código',
+      psn_state: 'Estado de la sesión',
+      psn_find: 'La tele encuentra tus consolas',
+      psn_consoles: 'Consolas de tu cuenta',
+      psn_none: 'Aún no se ha encontrado ninguna consola',
       psn_on: 'Sesión iniciada',
       psn_off: 'Sin sesión',
       consoles_head: 'CONSOLAS',
@@ -853,6 +861,26 @@
     return list[0] || null;
   }
 
+  // PSN page, signed in: what the account gives and which consoles it has.
+  function drawPsnInfo() {
+    var box = $('psn-info'), list = $('psn-list'), cs = (S && S.consoles) || [], i, li, a, b;
+    show(box, !!S.loggedIn);
+    if (!S.loggedIn) { return; }
+    list.innerHTML = '';
+    for (i = 0; i < cs.length; i++) {
+      li = document.createElement('li');
+      a = document.createElement('span');
+      a.textContent = (cs[i].name || (cs[i].ps4 ? 'PS4' : 'PS5')) + ' \u00b7 ' + (cs[i].ps4 ? 'PS4' : 'PS5');
+      b = document.createElement('span');
+      b.className = isPaired(cs[i].duid) ? 'ok' : '';
+      b.textContent = t(isPaired(cs[i].duid) ? 'direct_on' : 'direct_off');
+      li.appendChild(a); li.appendChild(b); list.appendChild(li);
+    }
+    show($('psn-none'), !cs.length);
+    $('psn-chk-find').className = cs.length ? 'ok' : 'off';
+    $('psn-chk-find').firstChild.textContent = cs.length ? '\u2713' : '\u2013';
+  }
+
   function drawAdd() {
     var c = S.loggedIn ? targetConsole() : null, paired = !!c && isPaired(c.duid);
     setT($('add-title'), c ? 'direct_title' : 'add_title');
@@ -1171,6 +1199,7 @@
     if (panel !== 'settings') { drawSettings(); }
     show($('login-out'), !S.loggedIn);
     show($('login-in'), !!S.loggedIn);
+    drawPsnInfo();
     if (url !== qrUrl) {
       qrUrl = url;
       show($('setup-qr'), !!url);

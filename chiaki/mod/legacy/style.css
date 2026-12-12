@@ -291,3 +291,17 @@ body {
 .maint-act p { margin: 8px 0 0; font-size: 22px; font-weight: 300; color: #9aa3c0; }
 .maint-act .pbtn { flex: 0 0 auto; margin: 0; padding: 0 36px; }
 .maint-stack { margin-left: 0; } .maint-qrcard { margin-right: 24px; }
+
+/* PSN page: session status + consoles of the account */
+.psn-card { flex: 1; min-width: 0; padding: 22px 28px; }
+.psn-card h4 { margin: 0 0 12px; font-size: 26px; font-weight: 500; color: #fff; }
+.psn-checks, .psn-consoles { list-style: none; margin: 0; padding: 0; }
+.psn-checks li { display: -webkit-box; display: flex; align-items: center; padding: 9px 0; font-size: 23px; color: #dfe4f5; }
+.psn-checks i { font-style: normal; width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 50%; margin-right: 14px; font-size: 19px; background: rgba(48,209,88,.18); color: #30d158; }
+.psn-checks li.off { color: #9aa3c0; }
+.psn-checks li.off i { background: rgba(255,255,255,.08); color: #9aa3c0; }
+.psn-consoles li { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; font-size: 23px; color: #dfe4f5; border-top: 1px solid rgba(255,255,255,.08); }
+.psn-consoles li:first-child { border-top: 0; }
+.psn-consoles li span:last-child { font-size: 19px; color: #9aa3c0; margin-left: 14px; white-space: nowrap; }
+.psn-consoles li span.ok { color: #30d158; }
+.psn-none { margin: 0; font-size: 21px; color: #9aa3c0; }

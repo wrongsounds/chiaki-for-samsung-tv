@@ -2235,6 +2235,42 @@ function showSettingsPage(page, focusPanel) {
 
 // Two states: signed out -> QR + code always visible (phone server on);
 // signed in -> account card with "Cerrar sesión" only (server off).
+// Session status and saved consoles shown under the account row on the PSN page.
+function renderPsnInfo() {
+  var signedIn = hasPsnRemoteLogin();
+  var set = function(id, on) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('off', !on);
+    el.firstChild.textContent = on ? '\u2713' : '\u2013';
+  };
+  var hasRefresh = !!localStorage.getItem('psnRefreshToken');
+  var hasAccount = !!(localStorage.getItem('psnRemoteAccountId') || localStorage.getItem('psnRemoteAccountIdDecimal'));
+  set('psn-chk-session', signedIn);
+  set('psn-chk-renew', signedIn && hasRefresh);
+  set('psn-chk-remote', signedIn && REMOTE_PLAY_INTERNET_ENABLED && hasAccount);
+  set('psn-chk-regist', signedIn && hasAccount);
+  var ul = document.getElementById('psn-consoles');
+  var none = document.getElementById('psn-consoles-none');
+  if (!ul || !none) return;
+  ul.innerHTML = '';
+  var list = loadConsoles().filter(function(c) { return c.host; });
+  none.classList.toggle('hidden', list.length > 0);
+  list.forEach(function(c) {
+    var li = document.createElement('li');
+    var name = document.createElement('span');
+    var type = c.ps5 ? 'PS5' : 'PS4';
+    var nm = c.nickname || c.label || c.host;
+    name.textContent = nm === type ? type : (nm + ' \u00b7 ' + type);
+    var st = document.createElement('span');
+    var paired = !!c.registKeyB64;
+    st.className = paired ? 'ok' : '';
+    st.textContent = paired ? 'Vinculada' : 'Sin vincular';
+    li.appendChild(name); li.appendChild(st);
+    ul.appendChild(li);
+  });
+}
+
 function updatePsnSessionView() {
   var out = document.getElementById('psn-state-out');
   var inn = document.getElementById('psn-state-in');
@@ -2244,6 +2280,7 @@ function updatePsnSessionView() {
   inn.classList.toggle('hidden', !signedIn);
   var lbl = document.getElementById('psn-account-label');
   if (lbl) lbl.textContent = signedIn ? (currentPsnRemoteLabel() || 'PSN') : '';
+  if (signedIn) renderPsnInfo();
   if (settingsPage !== 'psn' || state.screen !== 'settings') return;
   if (signedIn) {
     setTimeout(function() { if (hasPsnRemoteLogin()) stopPhoneLogin(); }, 4000);
