@@ -626,7 +626,8 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .maint-row .psn-why { margin: 6px 0 0; }
 .maint-row .tv-btn { flex: 0 0 auto; margin-left: 40px; }
 .maint-version { margin-top: 26px; font-size: 20px; color: #7f89aa; }
-.about-grid { display: flex; gap: 24px; align-items: stretch; flex: 1 1 auto; min-height: 0; margin: 30px 0 8px; }
+.about-grid { display: flex; align-items: stretch; flex: 1 1 auto; min-height: 0; margin: 30px 0 8px; }
+.about-grid > * + * { margin-left: 24px; }
 .about-card { background: rgba(255,255,255,.05); border-radius: 22px; padding: 30px 34px; box-sizing: border-box; }
 .about-app { flex: 0 0 640px; display: flex; flex-direction: column; justify-content: center; }
 .about-head { display: flex; align-items: center; margin-bottom: 18px; }
@@ -634,7 +635,8 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 .about-app h3 { margin: 0; font-size: 40px; font-weight: 500; color: #fff; }
 .about-kv { display: flex; justify-content: space-between; padding: 20px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 28px; font-weight: 300; }
 .about-kv span:first-child { color: #9aa3c0; }
-.about-support { flex: 1; display: flex; align-items: center; justify-content: center; gap: 32px; }
+.about-support { flex: 1; display: flex; align-items: center; justify-content: center; }
+.about-support > img { margin-right: 32px; flex: 0 0 auto; }
 .about-support h4 { margin: 0; font-size: 36px; font-weight: 500; color: #fff; }
 .about-support p { margin: 8px 0 0; font-size: 24px; color: #9aa3c0; }
 .about-update { margin-top: 20px; padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255,214,10,.35); background: rgba(255,214,10,.08); }
