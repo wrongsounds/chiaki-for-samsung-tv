@@ -385,6 +385,23 @@
     ['Could not connect to the console. Make sure it is on or in rest mode and try again; details are in the log on the setup page.', 'No se ha podido conectar. Comprueba que la consola está encendida o en reposo y prueba otra vez.'],
     ['Could not start the session: ', 'No se ha podido iniciar la sesión: '],
     ['Connection ended: ', 'Conexión terminada: '],
+    ['The console\'s software version does not match this client.', 'La versión del software de la consola no es compatible con este cliente.'],
+    ['Registering with the console over PSN failed. Is the console linked to this account, with Remote Play enabled?', 'No se ha podido registrar con la consola por PSN. ¿Está vinculada a esta cuenta y con Uso a distancia activado?'],
+    ['Invalid console ID.', 'ID de consola no válido.'],
+    ['PSN account ID is missing. Sign in again from your phone.', 'Falta el ID de la cuenta PSN. Vuelve a iniciar sesión desde el móvil.'],
+    ['Could not create the connection session.', 'No se ha podido crear la sesión de conexión.'],
+    ['This TV cannot decode the 1080p stream. Resolution was set to 720p; connect again.', 'Esta tele no puede decodificar el vídeo a 1080p. Se ha puesto 720p; vuelve a conectar.'],
+    ['Could not start the network layer.', 'No se ha podido iniciar la capa de red.'],
+    ['Network error: ', 'Error de red: '],
+    ['PSN sign-in failed (HTTP ', 'No se ha podido iniciar sesión en PSN (HTTP '],
+    ['The redirect address has no sign-in code. Paste the address of the page that opens after signing in with Sony.', 'La dirección de redirección no tiene el código de inicio de sesión. Pega la dirección de la página que se abre después de iniciar sesión con Sony.'],
+    ['Could not get the PSN account ID (HTTP ', 'No se ha podido obtener el ID de la cuenta PSN (HTTP '],
+    ['PSN returned an unexpected response (HTTP ', 'PSN ha dado una respuesta inesperada (HTTP '],
+    ['Could not create the graphics context.', 'No se ha podido crear el contexto gráfico.'],
+    ['Could not create the video decoder.', 'No se ha podido crear el decodificador de vídeo.'],
+    ['Could not open the TV\'s H.264 decoder (error ', 'No se ha podido abrir el decodificador H.264 de la tele (error '],
+    ['The TV\'s video decoder could not decode this stream (reset error ', 'El decodificador de vídeo de la tele no ha podido decodificar este vídeo (error de reinicio '],
+    ['The TV\'s video decoder could not decode this stream (error ', 'El decodificador de vídeo de la tele no ha podido decodificar este vídeo (error '],
     [' failed: ', ' ha fallado: ']
   ];
   function engineText(s) {
