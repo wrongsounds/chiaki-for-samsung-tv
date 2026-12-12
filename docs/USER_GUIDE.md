@@ -77,8 +77,8 @@ console. It waits a few seconds first: press any key to stop it. It is off unles
 A notice appears for a few seconds when the picture starts. Press **L1 + R1 + L3 + R3** on the gamepad (or the yellow
 button on the TV remote) to open the menu with connection details. Move with the d-pad, choose with ✕, close with ○.
 
-The same menu can disconnect and put the console in rest mode (on 2021 or newer TVs, from version 0.5.2:
-**Leave and rest console**).
+The same menu can disconnect and put the console in Rest Mode (on 2021 or newer TVs, from version 0.5.2:
+**Exit and enter Rest Mode**).
 
 A gamepad paired with the TV may not send the PS button or the touchpad click to the app. Use these instead:
 

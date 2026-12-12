@@ -29,7 +29,7 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 ## Latest version: 0.5.8 (stable)
 **What's new since 0.5.3**
 - **Six languages** (Russian is new), on both engines.
-- **New in-game menu** that covers less of the game, with **Exit and put the console to rest** that now works cleanly.
+- **New in-game menu** that covers less of the game, with **Exit and enter Rest Mode** that now works cleanly.
 - **L1 / R1 switch tabs** in Settings and on the home screen, like on a PlayStation. Plus a **numeric keypad for the console PIN** operated with the gamepad.
 - **PSN page** with the state of your session and your saved consoles.
 - **Technical report** now opens full screen and scrolls with the D-pad.
@@ -76,7 +76,7 @@ PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-
 ## What it does
 - PS5/PS4 remote play over your local network, up to 1080p at 60 fps, with audio (limits on older TVs and the PS4:
   see [what to expect](docs/USER_GUIDE.md#picture-quality-what-to-expect)).
-- A TV- and gamepad-friendly interface: console list, PIN pairing, wake-up from rest mode.
+- A TV- and gamepad-friendly interface: console list, PIN pairing, wake-up from Rest Mode.
 - Quality settings with presets and a **separate profile per console**.
 - Gamepad connected to the TV over Bluetooth (Samsung Gamepad API): buttons, sticks, triggers and adjustable rumble.
 - Automatic reconnection after a drop or a short suspend.

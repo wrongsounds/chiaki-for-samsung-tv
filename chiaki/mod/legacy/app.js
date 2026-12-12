@@ -63,7 +63,7 @@
       pad_wait: 'Waiting for the phone', pad_on: 'Phone connected', pad_step3: 'Hold the phone sideways and play', pad_bt: 'Connect Bluetooth controller',
       bt_help: 'To connect the controller: Settings > General > External Device Manager > Bluetooth Device List. Put the controller in pairing mode (PS + Share).',
       add_title: 'Your consoles come from your PSN account', add_desc: 'Sign in and they show up by themselves. Then press Pair with code and type the 8 digits the console shows.',
-      wake: 'Wake', wake_console: 'Wake console', pres_ready: 'Ready', pres_standby: 'Rest mode', pres_waking: 'Waking', pres_offline: 'Offline', remove: 'Remove', remove_confirm: 'Remove?',
+      wake: 'Wake', wake_console: 'Wake console', pres_ready: 'Ready', pres_standby: 'Rest Mode', pres_waking: 'Waking', pres_offline: 'Offline', remove: 'Remove', remove_confirm: 'Remove?',
       ps4_pair: 'Pair a PS4', ps4_manual: 'Pair a PS4 without PSN', acct_title: 'Account ID', acct_sub: 'The Account ID of your PS4 account (12 characters, ends in =). It is not the user name.', acct_bad: 'That Account ID is not valid.', acct_next: 'Continue', ps4_desc: 'A PS4 works on your home network only. On the PS4: Settings > Remote Play Connection Settings > Add Device.',
       direct_title: 'Direct connection at home', direct_desc: 'Pair once to connect much faster. On the PS5: Settings > System > Remote Play > Link Device.',
       direct_on: 'Paired', direct_off: 'Not paired', direct_pair: 'Pair with code', direct_unpair: 'Remove pairing', rp_direct: 'Direct connection at home',
@@ -110,7 +110,7 @@
       empty_login: 'Press + to sign in to PSN and find your PS5. Then pair it with the 8-digit code from the console.',
       support_title: 'Does it work for you?', support_coffee: 'Buy me a coffee',
  star_desc: 'Scan to give a star, tell us your TV or buy me a coffee',
-      empty_none: 'No PS5 found. Check that it is on or in rest mode, then refresh.',
+      empty_none: 'No PS5 found. Check that it is on or in Rest Mode, then refresh.',
       foot_select: 'Select',
       foot_move: 'Navigate',
       foot_change: 'Change',
@@ -128,7 +128,7 @@
       net_max: 'Good network: steady, nothing lost. Max quality should work.',
       net_bal: 'Fair network: some ups and downs. Balanced should work.',
       net_fast: 'Weak network: data is lost or it stutters. Fast will work better.',
-      net_none: 'The console does not answer. Turn it on or put it in rest mode.',
+      net_none: 'The console does not answer. Turn it on or put it in Rest Mode.',
       net_unpaired: 'Pair a console first.',
       net_done: 'Done. Press Save to apply it.',
       net_restLost: 'Some data is lost. Balanced should work.',
@@ -161,7 +161,7 @@
       wl_back: 'Back',
       wl_prep: 'Get your console ready',
       wl_s1: 'On the PS5, turn on Remote Play: Settings › System › Remote Play. On the PS4: Settings › Remote Play Connection Settings.',
-      wl_s2: 'Leave the console on or in rest mode, on the same network as the TV (a cable is best).',
+      wl_s2: 'Leave the console on or in Rest Mode, on the same network as the TV (a cable is best).',
       wl_s3: 'When you finish, press Add console and type the 8-digit code shown on the PlayStation.',
       wl_quality: 'Choose the picture quality',
       wl_quality_desc: 'You can change it later in Settings. If your network is tight, pick Fast.',
@@ -375,7 +375,7 @@
     ['The Remote Play service on the console crashed; the console may need a restart.', 'Uso a distancia ha fallado en la consola; puede que haya que reiniciarla.'],
     ['Could not open the control connection to the console.', 'No se ha podido abrir la conexión con la consola.'],
     ['The console closed the connection.', 'La consola ha cerrado la conexión.'],
-    ['The console turned off or entered rest mode.', 'La consola se ha apagado o está en reposo.'],
+    ['The console turned off or entered Rest Mode.', 'La consola se ha apagado o está en reposo.'],
     ['Signing in to PSN', 'Iniciando sesión en PSN'],
     ['Not signed in to PSN.', 'No has iniciado sesión en PSN.'],
     ['Looking for consoles', 'Buscando consolas'],
@@ -390,7 +390,7 @@
     ['Connecting to the console', 'Conectando con la consola'],
     ['Opening data connection', 'Abriendo la conexión de datos'],
     ['Closing connection', 'Cerrando la conexión'],
-    ['Could not connect to the console. Make sure it is on or in rest mode and try again; details are in the log on the setup page.', 'No se ha podido conectar. Comprueba que la consola está encendida o en reposo y prueba otra vez.'],
+    ['Could not connect to the console. Make sure it is on or in Rest Mode and try again; details are in the log on the setup page.', 'No se ha podido conectar. Comprueba que la consola está encendida o en reposo y prueba otra vez.'],
     ['Could not start the session: ', 'No se ha podido iniciar la sesión: '],
     ['Connection ended: ', 'Conexión terminada: '],
     ['The console\'s software version does not match this client.', 'La versión del software de la consola no es compatible con este cliente.'],
@@ -621,7 +621,7 @@
     else if (!m.replies) { net.step = m.paired ? 'none' : 'unpaired'; }
     else {
       lost = 1 - m.replies / m.sent;
-      // In rest mode the console answers at an uneven pace, so only losses count.
+      // In Rest Mode the console answers at an uneven pace, so only losses count.
       if (m.standby && lost === 0) { net.step = 'restok'; }
       else {
         net.step = 'done';
