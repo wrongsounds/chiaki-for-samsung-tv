@@ -157,7 +157,7 @@ gamepad's PS button opens Samsung's own menu. See [dualsense-bridge/README.md](d
 | Samsung UE32N4300 (Tizen 4.0) | 2018 | PS5 | Works with the older-TV engine |
 | Samsung UA43T5300 (Tizen 5.5) | 2020 | PS4 | Pairs and connects with 0.5.0 (user report) |
 | Samsung UE65RU8005 (Tizen 5.0) | 2019 | PS5 | Works with the older-TV engine, about 10 seconds to settle, then stable (user report) |
-| Samsung QN55LS03BAFXZC, The Frame (Tizen 6.5) | 2022 | PS5 | Streams with the main engine once the console PIN is entered on the PS5; the PIN window fix is in 0.5.9 beta (user report) |
+| Samsung QN55LS03BAFXZC, The Frame (Tizen 6.5) | 2022 | PS5 | Streams with the main engine once the console PIN is entered on the PS5; the PIN window fix is in 0.5.9 and later (user report) |
 | Samsung QE55S90DAEXXU | 2024 | PS5 | Works with the main engine (user report) |
 
 Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one.
