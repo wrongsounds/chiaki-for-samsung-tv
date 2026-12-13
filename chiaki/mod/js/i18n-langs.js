@@ -14,9 +14,12 @@ window.I18N_LANGS = {
    "Association impossible : $1",
    "L'association automatique a échoué : $1",
    "Session PSN : $1",
-   "Connexion coupée. Reconnexion avec une charge réduite ($1)…"
+   "Connexion coupée. Reconnexion avec une charge réduite ($1)…",
+   "Qualité automatique : $1 (les dernières sessions avaient une connexion faible)"
   ],
   t: {
+   "Calidad automática": "Qualité automatique",
+   "Tras una sesión con cortes, la siguiente empieza con menos calidad; tras dos sesiones limpias, vuelve a subir.": "Après une session avec une connexion faible, la suivante démarre en qualité réduite ; après deux sessions sans problème, elle remonte.",
    "Escanea el QR con el móvil.": "Scannez le QR code avec votre téléphone.",
    "Datos del sistema en pantalla.": "Données système à l'écran.",
    "Escanea el QR con el móvil: se abre el formulario con tu versión y modelo ya puestos.": "Scannez le QR code avec votre téléphone : le formulaire s'ouvre avec votre version et votre modèle déjà remplis.",
@@ -301,9 +304,12 @@ window.I18N_LANGS = {
    "Kopplung nicht möglich: $1",
    "Automatische Kopplung fehlgeschlagen: $1",
    "PSN-Sitzung: $1",
-   "Verbindung unterbrochen. Verbinde neu mit geringerer Last ($1)…"
+   "Verbindung unterbrochen. Verbinde neu mit geringerer Last ($1)…",
+   "Automatische Qualität: $1 (die letzten Sitzungen hatten eine schwache Verbindung)"
   ],
   t: {
+   "Calidad automática": "Automatische Qualität",
+   "Tras una sesión con cortes, la siguiente empieza con menos calidad; tras dos sesiones limpias, vuelve a subir.": "Nach einer Sitzung mit schwacher Verbindung startet die nächste mit geringerer Qualität; nach zwei störungsfreien Sitzungen geht sie wieder hoch.",
    "Escanea el QR con el móvil.": "Scanne den QR-Code mit deinem Handy.",
    "Datos del sistema en pantalla.": "Systemdaten auf dem Bildschirm.",
    "Escanea el QR con el móvil: se abre el formulario con tu versión y modelo ya puestos.": "Scanne den QR-Code mit deinem Handy: Das Formular öffnet sich mit deiner Version und deinem Modell bereits ausgefüllt.",
@@ -588,9 +594,12 @@ window.I18N_LANGS = {
    "Não foi possível parear: $1",
    "Falha no pareamento automático: $1",
    "Sessão PSN: $1",
-   "A conexão caiu. Reconectando com menos carga ($1)…"
+   "A conexão caiu. Reconectando com menos carga ($1)…",
+   "Qualidade automática: $1 (as últimas sessões tiveram conexão fraca)"
   ],
   t: {
+   "Calidad automática": "Qualidade automática",
+   "Tras una sesión con cortes, la siguiente empieza con menos calidad; tras dos sesiones limpias, vuelve a subir.": "Depois de uma sessão com conexão fraca, a próxima começa com qualidade menor; depois de duas sessões sem problemas, ela volta a subir.",
    "Escanea el QR con el móvil.": "Leia o QR code com o celular.",
    "Datos del sistema en pantalla.": "Dados do sistema na tela.",
    "Escanea el QR con el móvil: se abre el formulario con tu versión y modelo ya puestos.": "Leia o QR code com o celular: o formulário abre com sua versão e seu modelo já preenchidos.",
@@ -875,9 +884,12 @@ window.I18N_LANGS = {
    "Не удалось привязать: $1",
    "Автоматическая привязка не удалась: $1",
    "Сессия PSN: $1",
-   "Соединение прервано. Переподключение с меньшей нагрузкой ($1)…"
+   "Соединение прервано. Переподключение с меньшей нагрузкой ($1)…",
+   "Автокачество: $1 (в последних сеансах было слабое соединение)"
   ],
   t: {
+   "Calidad automática": "Автокачество",
+   "Tras una sesión con cortes, la siguiente empieza con menos calidad; tras dos sesiones limpias, vuelve a subir.": "После сеанса со слабым соединением следующий начинается с меньшим качеством; после двух сеансов без проблем качество снова повышается.",
    "Escanea el QR con el móvil.": "Отсканируйте QR-код телефоном.",
    "Datos del sistema en pantalla.": "Системные данные на экране.",
    "Escanea el QR con el móvil: se abre el formulario con tu versión y modelo ya puestos.": "Отсканируйте QR-код телефоном: откроется форма с уже указанными версией и моделью.",

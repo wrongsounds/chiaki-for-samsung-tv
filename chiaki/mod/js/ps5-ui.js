@@ -196,6 +196,24 @@
 
     root.appendChild(el('div', 'ps5-preset-title', 'Calidad de vídeo'));
     root.appendChild(netRow());
+
+    var qr = row('Calidad automática', 'Tras una sesión con cortes, la siguiente empieza con menos calidad; tras dos sesiones limpias, vuelve a subir.');
+    var qseg = el('div', 'ps5-seg');
+    var qcur = '0';
+    try { qcur = localStorage.getItem('autoQuality') === '1' ? '1' : '0'; } catch (e) {}
+    [['0', 'Apagada'], ['1', 'Activada']].forEach(function(o) {
+      var qb = el('button', o[0] === qcur ? 'on' : null, o[1]);
+      qb.type = 'button';
+      qb.setAttribute('data-nav', '');
+      qb.addEventListener('click', function() {
+        try { localStorage.setItem('autoQuality', o[0]); } catch (e) {}
+        Array.prototype.forEach.call(qseg.children, function(x) { x.classList.toggle('on', x === qb); });
+        if (window.schedulePersistentBackup) { try { window.schedulePersistentBackup(); } catch (e) {} }
+      });
+      qseg.appendChild(qb);
+    });
+    qr.appendChild(qseg);
+    root.appendChild(qr);
     var pr = row('Preajuste', 'Elige uno y ajusta después los detalles si quieres.');
     var pseg = el('div', 'ps5-seg');
     presetDesc = pr.querySelector('p');

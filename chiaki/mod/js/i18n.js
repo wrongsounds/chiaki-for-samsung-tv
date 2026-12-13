@@ -216,7 +216,9 @@
     'Mando detectado en la tele. Pulsa para conectar un mando': 'Controller detected on the TV. Press to connect a controller',
     'Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).': 'To connect a controller: Settings › General › External Device Manager › Bluetooth Device List. Put the controller in pairing mode (PS + Share).',
     'Auto deja que la consola decida.': 'Auto lets the console decide.',
-    'Automático': 'Auto'
+    'Automático': 'Auto',
+    'Calidad automática': 'Auto quality',
+    'Tras una sesión con cortes, la siguiente empieza con menos calidad; tras dos sesiones limpias, vuelve a subir.': 'After a session with a weak connection, the next one starts at lower quality; after two clean sessions it goes back up.'
   };
 
   // textos con parte variable: [regex ES, reemplazo EN]
@@ -230,6 +232,7 @@
     [/^Falló la vinculación automática: (.*)$/, 'Automatic pairing failed: $1'],
     [/^Sesión PSN: (.*)$/, 'PSN session: $1'],
     [/^Se cortó la conexión\. Reconectando con menos carga \((.*)\)…$/, 'Connection lost. Reconnecting with a lighter load ($1)…'],
+    [/^Calidad automática: (.*) \(las últimas sesiones tuvieron mala conexión\)$/, 'Auto quality: $1 (recent sessions had a weak connection)'],
     [/^Desconectado\. (.*)$/, function(m, rest) { return 'Disconnected. ' + (Object.prototype.hasOwnProperty.call(ES2EN, rest) ? ES2EN[rest] : rest); }]
   ];
 

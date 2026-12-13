@@ -425,7 +425,7 @@ var PERSISTENT_BACKUP_KEYS = [
   'psnRemoteOnlineId',
   'streamResolution', 'streamFps', 'streamHdr', 'streamBitrateLocal', 'streamBitrateRemote',
   'streamCodec', 'streamCodecPS4', 'streamCodecLocalPS5', 'streamCodecRemotePS5',
-  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost'
+  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost', 'autoQuality', 'autoQualityState'
 ];
 
 function setPersistentBackupStatus(status, err) {
@@ -892,6 +892,7 @@ window.ChiakiTizen = {
                             height: ev.height, hdr: ev.hdr };
         monitorStreamHealth(ev);
         if (window.ChiakiMetrics) window.ChiakiMetrics.sample(ev);
+        if (window.ChiakiAutoQuality) window.ChiakiAutoQuality.sample(ev);
         if (state.hudOpen) populateHud();
         break;
       // PSN over-the-internet transport events -> the signaling module
@@ -2939,6 +2940,10 @@ function startStream(saved, isRetry) {
   // HDR is PS5-only HEVC Main10; the bridge already ignores it for PS4, but
   // gate here too so a PS4 stream never even requests it.
   var videoProfile = streamVideoProfileFor(ps5, false);
+  // Auto quality (opt-in): may lower the resolution or bitrate for this session.
+  if (window.ChiakiAutoQuality) {
+    try { window.ChiakiAutoQuality.apply(host, ps5, streamSettings, videoProfile, !!isRetry); } catch (e) {}
+  }
   if (state.retryCap && (!videoProfile.bitrate || videoProfile.bitrate > state.retryCap))
     videoProfile.bitrate = state.retryCap;
   state.currentVideoProfile = videoProfile;
@@ -2965,6 +2970,7 @@ function stopStream(sleep) {
     if (clearQuitTimer()) { show('consoles'); renderConsoleList(); }
     return;
   }
+  if (window.ChiakiAutoQuality) window.ChiakiAutoQuality.finish(false, 'closed');
   state.streaming = false;
   state.currentHost = null;
   state.currentIsPs5 = false;
@@ -3115,6 +3121,8 @@ function onStreamQuit(ev) {
     return;
   }
   var retry = shouldAutoRetry(ev);
+  if (window.ChiakiAutoQuality)
+    window.ChiakiAutoQuality.finish(!!(ev && ev.isError), String((ev && ev.reason) || '').slice(0, 60));
   if (C) C.sessionStop();
   state.streaming = false;
   state.currentHost = null;
