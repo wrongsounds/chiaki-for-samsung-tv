@@ -10,6 +10,8 @@
 
 **Project page:** https://wrongsounds.pages.dev/chiaki/en/ · [Español](https://wrongsounds.pages.dev/chiaki/es/)
 
+**New here?** Read the [guide: play your PS5 or PS4 on a Samsung TV](https://wrongsounds.pages.dev/chiaki/play-ps5-on-samsung-tv/) ([en español](https://wrongsounds.pages.dev/chiaki/jugar-ps5-en-tele-samsung/)). **Does it work on your TV?** Add your model to the [compatibility thread](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions/6).
+
 > ## 🎮 Now on Apps2Samsung
 > Install it in a few clicks, from a computer or a phone, **without Tizen Studio**: open
 > [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung/releases), pick your TV, then **Chiaki for Samsung TV**.
@@ -17,6 +19,10 @@
 
 **PlayStation Remote Play on Samsung (Tizen) TVs, with a Spanish, English, French, German, Portuguese and Russian interface.** Unofficial community project
 based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](https://github.com/trent407/chiaki-tizen).
+
+<p align="center">
+  <img src="docs/images/demo.gif" alt="Navigating the console list and switching Settings tabs with L1 and R1" width="70%">
+</p>
 
 ## Highlights
 - **Remote Play on Samsung TVs from 2016 to today.** One app: it checks what your TV can do and starts the right engine by itself.
@@ -59,9 +65,6 @@ Limits: 720p at 60 fps or 1080p at 30 fps, H.264 only, no rumble, no DualSense t
 PS4 only reaches 720p ([what to expect](docs/USER_GUIDE.md#picture-quality-what-to-expect)).
 
 ## Screenshots
-<p align="center">
-  <img src="docs/images/demo.gif" alt="Navigating the console list and switching Settings tabs with L1 and R1" width="70%">
-</p>
 <p align="center">
   <img src="docs/images/home.png" alt="Console list" width="49%">
   <img src="docs/images/settings.png" alt="Settings" width="49%">
