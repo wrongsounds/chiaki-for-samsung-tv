@@ -494,6 +494,33 @@
   if (document.readyState === 'loading')
     document.addEventListener('DOMContentLoaded', watch);
   else watch();
+  // Description bar: shows the description of the focused setting (the rows themselves only show their name).
+  function descBar() {
+    var bar = document.getElementById('settings-desc');
+    var panel = document.querySelector('.settings-panel');
+    if (!bar || !panel) return;
+    var page = panel.querySelector('.settings-page.active');
+    var useBar = !!(page && /^settings-page-(general|pad|video)$/.test(page.id));
+    bar.classList.toggle('hidden', !useBar);
+    if (!useBar) return;
+    var text = '';
+    var f = document.activeElement;
+    var r = f && f.closest ? f.closest('.ps5-video .ps5-row:not(.ps5-net)') : null;
+    var p = r && r.querySelector('.ps5-row-text p:not(.ps4-note)');
+    if (p) text = p.textContent;
+    if (bar.textContent !== text) bar.textContent = text;
+  }
+  var descTimer = 0;
+  function scheduleDescBar() { if (!descTimer) descTimer = setTimeout(function() { descTimer = 0; descBar(); }, 30); }
+  function watchDesc() {
+    var panel = document.querySelector('.settings-panel');
+    if (!panel) return;
+    document.addEventListener('focusin', scheduleDescBar);
+    new MutationObserver(scheduleDescBar).observe(panel, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    descBar();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchDesc);
+  else watchDesc();
   window.PS5Video = { refresh: function() { if (built) refresh(); } };
 })();
 

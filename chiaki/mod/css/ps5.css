@@ -912,6 +912,8 @@ body.input-pad .settings-tabs .shoulder { display: inline-block; }
 .pad-hero-actions .tv-btn { margin-right: 18px; }
 #settings-page-pad .ps5-video { margin-top: 0; }
 
-/* First row of every settings tab: text starts at the same height */
-.ps5-video > .ps5-row:first-child .ps5-row-text { align-self: flex-start; }
+/* Descriptions of the settings rows are shown in the bar under the list, for the focused row only */
+.ps5-video .ps5-row:not(.ps5-net) .ps5-row-text p:not(.ps4-note) { display: none; }
+.settings-desc { flex: 0 0 auto; box-sizing: border-box; height: 92px; margin: 10px 6px 0; padding: 0 24px; display: flex; align-items: center; border-radius: 18px; background: rgba(255,255,255,0.06); font-size: 24px; line-height: 1.35; color: #c9d1e8; overflow: hidden; }
+.settings-desc.hidden { display: none; }
 .pad-hero { margin-top: 0; }
