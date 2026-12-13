@@ -28,8 +28,8 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 
 ## Latest version: 0.6.0 (stable)
 **What's new since 0.5.8**
-- **TV Game Mode while you play** (with the optional helper): a clearly lower delay, switched on and off by the app.
 - **Frozen-picture fix built into the core**, and more accurate packet-loss figures.
+- **TV Game Mode while you play** (with the optional helper): a clearly lower delay, switched on and off by the app. An experimental package for 2022+ TVs that asks for Game Mode without the helper is attached to the release.
 - **Settings in clearer tabs** (General, Controller, Video) with a **controller test** screen, an optional **automatic quality**, reconnection on/off, on-screen stats and a menu shortcut of your choice.
 - **Six languages** (Russian is new), on both engines.
 - **New in-game menu** that covers less of the game, with **Exit and enter Rest Mode** that now works cleanly.

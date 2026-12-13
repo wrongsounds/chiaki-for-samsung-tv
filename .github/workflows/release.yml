@@ -30,6 +30,13 @@ jobs:
       - name: Build app package (.wgt)
         run: (cd chiaki/mod && zip -qr "../../ChiakiForSamsungTV-$GITHUB_REF_NAME.wgt" . -x "*.DS_Store")
 
+      - name: Build experimental Game Mode package (.wgt, 2022+ TVs)
+        run: |
+          rm -rf gm && cp -r chiaki/mod gm
+          sed -i 's|<tizen:profile name="tv-samsung"/>|<tizen:profile name="tv-samsung"/>\n    <tizen:metadata key="http://samsung.com/tv/metadata/use.game.mode" value="true"/>|' gm/config.xml
+          grep -q 'use.game.mode' gm/config.xml
+          (cd gm && zip -qr "../ChiakiForSamsungTV-GameMode-$GITHUB_REF_NAME.wgt" . -x "*.DS_Store")
+
       - name: Build bridge package
         run: (cd dualsense-bridge/prebuilt && zip -q ../../DsInputBridge-prebuilt.zip DsInputBridge.dll DsInputBridge.deps.json DsInputBridge.runtimeconfig.json SHA256.txt)
 
