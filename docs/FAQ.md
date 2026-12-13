@@ -109,6 +109,10 @@ before trying it. It is each person's own responsibility; we neither recommend n
 See [dualsense-bridge/README.md](dualsense-bridge/README.md) for what the helper needs and how to install it, and
 [docs/BRIDGE_FOR_AI.md](docs/BRIDGE_FOR_AI.md) for a step-by-step guide an AI assistant can follow.
 
+**In practice:** samsung-tv-root is a command-line tool, not a one-click app, so most people get it and the helper
+installed with the help of an AI assistant (for example Claude), by handing it [docs/BRIDGE_FOR_AI.md](docs/BRIDGE_FOR_AI.md)
+and saying which TV they have. Confirm each step before it runs.
+
 ## Can I use it away from home?
 Not reliably. Over-the-Internet Remote Play is experimental.
 
