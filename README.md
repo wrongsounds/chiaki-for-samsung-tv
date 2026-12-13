@@ -24,10 +24,13 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 - **Six languages:** Spanish, English, French, German, Portuguese and Russian.
 - **A PS5-style interface** made for the remote and the gamepad, with a **separate quality profile for each console**.
 - **Sign in to PSN from your phone** with a QR code, and your consoles appear by themselves.
-- **DualSense touchpad, gyroscope and battery** with an optional helper (newer TVs).
+- **DualSense touchpad, gyroscope and battery, and TV Game Mode,** with an optional helper (newer TVs).
 
-## Latest version: 0.5.8 (stable)
-**What's new since 0.5.3**
+## Latest version: 0.6.0 (stable)
+**What's new since 0.5.8**
+- **TV Game Mode while you play** (with the optional helper): a clearly lower delay, switched on and off by the app.
+- **Frozen-picture fix built into the core**, and more accurate packet-loss figures.
+- **Settings in clearer tabs** (General, Controller, Video) with a **controller test** screen, an optional **automatic quality**, reconnection on/off, on-screen stats and a menu shortcut of your choice.
 - **Six languages** (Russian is new), on both engines.
 - **New in-game menu** that covers less of the game, with **Exit and enter Rest Mode** that now works cleanly.
 - **L1 / R1 switch tabs** in Settings and on the home screen, like on a PlayStation. Plus a **numeric keypad for the console PIN** operated with the gamepad.
@@ -137,7 +140,7 @@ Only needed if you want to modify the WebAssembly core: see [docs/BUILD_CORE.md]
 The app (`chiaki/mod/`) already ships a compiled core; its source code is in `core-source/`. The engine for older TVs
 (`chiaki/mod/legacy/`) is built from `legacy-source/`.
 
-## DualSense touchpad and gyroscope (optional)
+## DualSense touchpad, gyroscope and TV Game Mode (optional)
 They need a helper that runs on the TV with administrator rights (not provided), and it is optional: without it the
 gamepad's PS button opens Samsung's own menu. See [dualsense-bridge/README.md](dualsense-bridge/README.md) and [docs/BRIDGE_FOR_AI.md](docs/BRIDGE_FOR_AI.md)
 (instructions you can hand to an AI assistant).
