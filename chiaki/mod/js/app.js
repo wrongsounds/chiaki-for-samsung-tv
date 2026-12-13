@@ -2514,18 +2514,30 @@ function openPadScreen() {
 }
 
 // Settings > Controller: which controller is in use.
+function padKind(id) {
+  id = String(id || '').toLowerCase();
+  if (/0ce6|0df2|dualsense/.test(id)) return 'PS5';
+  if (/05c4|09cc|dualshock|ds4/.test(id)) return 'PS4';
+  if (/045e|xbox|x-box/.test(id)) return 'Xbox';
+  return '';
+}
 function updatePadSettings() {
   var pads = navigator.getGamepads ? navigator.getGamepads() : [];
   var gp = pickGamepad(pads);
   var name = document.getElementById('pad-set-name');
   var pill = document.getElementById('pad-set-state');
-  if (!name || !pill) return;
-  var text = 'Ningún mando conectado', on = false;
-  if (gp) { text = String(gp.id || '').replace(/\s*\(.*$/, '') || 'Mando'; on = true; }
-  else if (phonePad.connected) { text = 'Móvil conectado'; on = true; }
+  var hero = document.getElementById('pad-hero');
+  if (!name || !pill || !hero) return;
+  var text = 'Ningún mando conectado', on = false, tag = '', phone = false;
+  if (gp) { text = String(gp.id || '').replace(/\s*\(.*$/, '') || 'Mando'; on = true; tag = padKind(gp.id); }
+  else if (phonePad.connected) { text = 'Móvil conectado'; on = true; phone = true; }
   name.textContent = text;
   pill.textContent = on ? 'Conectado' : 'Sin mando';
   pill.classList.toggle('on', on);
+  hero.classList.toggle('on', on);
+  document.getElementById('pad-art-pad').classList.toggle('hidden', phone);
+  document.getElementById('pad-art-phone').classList.toggle('hidden', !phone);
+  document.getElementById('pad-art-tag').textContent = tag;
 }
 window.addEventListener('gamepadconnected', function() { if (state.screen === 'settings' && settingsPage === 'pad') updatePadSettings(); });
 window.addEventListener('gamepaddisconnected', function() { if (state.screen === 'settings' && settingsPage === 'pad') updatePadSettings(); });

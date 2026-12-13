@@ -448,7 +448,8 @@ body.perf-ui .screen.active { animation: ps5-fade 160ms linear backwards; }
 .settings-tab, .settings-tab.active { width: auto; padding: 14px 40px; font-size: 26px; }
 html.no-flex-gap .settings-tabs > *:not(:last-child) { margin-right: 18px; margin-bottom: 0; }
 .settings-panel { flex: 1 1 auto; width: 100%; padding: 18px 64px 22px; }
-.ps5-preset-title { font-size: 22px; padding: 4px 6px 6px; }
+.ps5-preset-title { font-size: 22px; padding: 4px 6px 6px; margin-top: 30px; }
+.ps5-video > .ps5-preset-title:first-child { margin-top: 0; }
 .ps5-row { padding: 12px 6px; gap: 48px; }
 .ps5-row-text h4 { font-size: 34px; }
 .ps5-row-text p { font-size: 23px; margin-top: 6px; }
@@ -894,3 +895,19 @@ body.input-pad .settings-tabs .shoulder { display: inline-block; }
 .padtest-trig b { display: block; height: 100%; width: 0; border-radius: 13px; background: #fff; }
 .padtest-trig span { left: 0; right: auto; bottom: -34px; text-align: left; }
 .padtest-hint { margin: 10px 0 14px; font-size: 24px; color: #9aa3c0; }
+
+/* ---- Controller tab: main box ---- */
+.pad-hero { display: flex; flex-direction: row; align-items: center; margin: 6px 6px 8px; padding: 26px 36px; border-radius: 28px; background: rgba(255,255,255,0.06); }
+.pad-hero-art { flex: 0 0 230px; margin-right: 40px; text-align: center; }
+.pad-hero-art svg { display: block; width: 210px; height: 210px; margin: 0 auto; fill: #3a4468; }
+.pad-hero.on .pad-hero-art svg { fill: #ffffff; }
+.pad-hero-art svg.hidden { display: none; }
+.pad-hero-tag { display: block; min-height: 30px; margin-top: 2px; font-size: 24px; letter-spacing: 0.1em; color: #9aa3c0; }
+.pad-hero-main { flex: 1 1 auto; min-width: 0; }
+.pad-hero-top { display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+.pad-hero-top h4 { margin: 0 0 6px; font-size: 40px; font-weight: 400; }
+.pad-hero-top p { margin: 0; font-size: 26px; color: #9aa3c0; }
+.pad-hero .psn-pill { font-size: 26px; padding: 0 34px; height: 66px; line-height: 66px; border-radius: 999px; flex: 0 0 auto; margin-left: 30px; }
+.pad-hero-actions { margin-top: 26px; }
+.pad-hero-actions .tv-btn { margin-right: 18px; }
+#settings-page-pad .ps5-video { margin-top: 0; }

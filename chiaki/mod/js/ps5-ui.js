@@ -307,7 +307,7 @@
     page.insertBefore(root, page.firstChild);
     var pgGeneral = document.getElementById('settings-page-general'), pgPad = document.getElementById('settings-page-pad');
     if (pgGeneral) pgGeneral.appendChild(rootGeneral);
-    if (pgPad) pgPad.insertBefore(rootPad, pgPad.firstChild);
+    if (pgPad) pgPad.appendChild(rootPad);
     built = true;
     return true;
   }
