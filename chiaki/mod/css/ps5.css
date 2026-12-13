@@ -688,7 +688,7 @@ html.no-flex-gap .hud-actions > * { margin-right: 18px; }
 #regist-form .regist-account-ok, #regist-form .regist-account-none { padding-top: 10px; margin-bottom: 4px; }
 
 /* Mismas medidas en las tres pestañas (modelo: Vídeo) */
-#settings-page-psn .psn-auth { padding-top: 0; }
+#settings-page-psn .psn-auth { padding-top: 17px; }
 #settings-page-psn .ps5-row, #settings-page-maint .ps5-row, #settings-page-about .ps5-row { padding: 12px 6px; min-height: 103px; }
 #settings-page-psn .ps5-row > .tv-btn, #settings-page-maint .ps5-row > .tv-btn {
   font-size: 28px; height: 78px; padding: 0 42px; margin: 0 6px 0 0; border-radius: 999px; }
