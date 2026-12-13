@@ -425,7 +425,7 @@ var PERSISTENT_BACKUP_KEYS = [
   'psnRemoteOnlineId',
   'streamResolution', 'streamFps', 'streamHdr', 'streamBitrateLocal', 'streamBitrateRemote',
   'streamCodec', 'streamCodecPS4', 'streamCodecLocalPS5', 'streamCodecRemotePS5',
-  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost', 'autoQuality', 'autoQualityState', 'retryMax', 'showStats', 'menuShortcut'
+  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost', 'autoQuality', 'autoQualityState', 'retryMax', 'showStats', 'menuShortcut', 'gameMode'
 ];
 
 function setPersistentBackupStatus(status, err) {
@@ -3791,7 +3791,12 @@ function startDsBridgeLoop() {
   // ?grab=1 is the heartbeat that asks the bridge to grab Samsung's virtual keyboard
   // (so the PS button does not open TV menus); it is only sent during play and,
   // if it stops arriving, the bridge releases it by itself after 2.5 s.
-  var URL = 'http://127.0.0.1:8196/state?grab=1';
+  // &gm=1 asks the bridge to turn the TV's Game Mode on while the stream runs (setting "gameMode", on by default).
+  function bridgeUrl() {
+    var gm = '1';
+    try { gm = localStorage.getItem('gameMode') === '0' ? '0' : '1'; } catch (e) {}
+    return 'http://127.0.0.1:8196/state?grab=1' + (gm === '1' ? '&gm=1' : '');
+  }
   var lastPsCount = null;
   var failing = false;
   var failingSince = 0;
@@ -3831,7 +3836,7 @@ function startDsBridgeLoop() {
     if (state.streaming && !inFlight) {
       inFlight = true;
       var xhr = new XMLHttpRequest();
-      xhr.open('GET', URL, true);
+      xhr.open('GET', bridgeUrl(), true);
       xhr.timeout = 1500;
       xhr.onreadystatechange = function() {
         if (xhr.readyState !== 4) return;

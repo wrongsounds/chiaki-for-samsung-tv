@@ -231,6 +231,8 @@
     'Mantén ○ para salir. Con el mando de la tele, pulsa Volver.': 'Hold ○ to leave. With the TV remote, press Back.',
     'Reconectar si se corta': 'Reconnect if it drops',
     'Si se corta la conexión, la app vuelve a conectar sola con menos calidad.': 'If the connection drops, the app reconnects by itself at a lower quality.',
+    'Modo juego de la tele': 'TV Game Mode',
+    'Reduce el retraso de la imagen. Se activa solo durante la partida y se apaga al salir. Necesita el puente del DualSense.': 'Reduces the picture delay. It turns on only during play and off when you leave. Needs the DualSense bridge.',
     'Sí': 'Yes',
     'No': 'No',
     'Estadísticas en pantalla': 'On-screen stats',

@@ -174,6 +174,22 @@
     try { var rm = localStorage.getItem('retryMax'); if (rm !== null && rm !== '0' && rm !== '4') localStorage.setItem('retryMax', '4'); } catch (e) {}
     root.appendChild(choiceRow('Reconectar si se corta', 'Si se corta la conexión, la app vuelve a conectar sola con menos calidad.', 'retryMax', '4',
       [['4', 'Sí'], ['0', 'No']]));
+    // TV Game Mode: only offered when the optional DualSense bridge answers on this TV.
+    var gmRow = choiceRow('Modo juego de la tele', 'Reduce el retraso de la imagen. Se activa solo durante la partida y se apaga al salir. Necesita el puente del DualSense.', 'gameMode', '1',
+      [['1', 'Sí'], ['0', 'No']]);
+    gmRow.style.display = 'none';
+    root.appendChild(gmRow);
+    try {
+      var gx = new XMLHttpRequest();
+      gx.open('GET', 'http://127.0.0.1:8196/state', true);
+      gx.timeout = 1500;
+      gx.onreadystatechange = function() {
+        if (gx.readyState !== 4 || gx.status !== 200) return;
+        try { if (JSON.parse(gx.responseText).gameMode === 'unavailable') return; } catch (e) { return; }
+        gmRow.style.display = '';
+      };
+      gx.send();
+    } catch (e) {}
     root = rootPad;
 
     var hr = row('Vibración del mando', 'Intensidad de la vibración, en el juego y en los menús.');

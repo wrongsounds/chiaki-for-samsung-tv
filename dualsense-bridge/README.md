@@ -3,6 +3,11 @@
 Chiaki for Samsung TV works without this. The bridge only adds, with a DualSense connected over Bluetooth:
 **touchpad, gyroscope, battery level, PS button**, and the **adaptive triggers / light bar** commands sent by the console.
 
+It can also turn the TV's own **Game Mode** on while you play and off when the stream ends (the same setting as in the TV
+menu, through the firmware library `libavoc.so`; nothing happens if the library is missing). The app asks for it with a
+heartbeat, so it switches off by itself if the app closes. It can be turned off in Settings → General → TV Game Mode.
+On the one TV it was tried on (Samsung UE65AU9075) the difference in input delay is clearly noticeable.
+
 It is a small program (.NET Core 3.1) that runs **on the TV** and serves that data at `127.0.0.1:8196`; the app reads it.
 
 ## Honest requirements

@@ -49,6 +49,8 @@ namespace DsInputBridge
         public static bool PsDown;               // BTN_MODE (PS button) pressed now
         public static long PsCount;              // number of PS button presses
         public static long GrabUntilMs;          // heartbeat: keep the grab until this timestamp
+        public static long GameModeUntilMs;      // heartbeat (?gm=1): keep the TV's Game Mode on until this timestamp
+        public static string GameModeState = "off"; // off | on | unavailable
         public static bool KeyGrabbed;           // Samsung keyboard grabbed now
         public static string GrabError = "";
         public static int BatteryPct = -1;       // gamepad battery % (-1 = unknown)
@@ -59,6 +61,21 @@ namespace DsInputBridge
         // (window.onerror / unhandled promises) because there is no easy way to see the
         // TV browser's console from outside. Only for debugging a session; can be removed later.
         public static readonly List<string> DebugLog = new List<string>();
+    }
+
+    // The TV's own Game Mode (the same setting as in its menu), through the TV firmware library.
+    // Optional: if the library or the function is missing, this does nothing.
+    internal static class Avoc
+    {
+        [DllImport("/usr/lib/libavoc.so", EntryPoint = "avoc_set_game_mode")]
+        private static extern int SetGameMode(int saveType, int mode);
+
+        public static bool On() { try { return SetGameMode(0, 1) == 0; } catch { return false; } }
+
+        public static void Off()
+        {
+            try { SetGameMode(1, 0); SetGameMode(0, 0); } catch { }
+        }
     }
 
     internal static class Native
@@ -491,6 +508,7 @@ namespace DsInputBridge
             new Thread(ps5Pad.Run) { IsBackground = true }.Start();
             new Thread(ds4Pad.Run) { IsBackground = true }.Start();
             new Thread(KeyGrabLoop) { IsBackground = true }.Start();
+            new Thread(GameModeLoop) { IsBackground = true }.Start();
             new Thread(BatteryLoop) { IsBackground = true }.Start();
             new Thread(touch.Run) { IsBackground = true }.Start();
             new Thread(motion.Run) { IsBackground = true }.Start();
@@ -587,6 +605,36 @@ namespace DsInputBridge
             }
         }
 
+        // Game Mode follows the heartbeat from the app: on while a stream is running and the app asks for it
+        // (?gm=1), off a couple of seconds after the heartbeat stops (stream ended, app closed or crashed).
+        private static void GameModeLoop()
+        {
+            bool applied = false;
+            while (true)
+            {
+                try
+                {
+                    bool want;
+                    lock (State.Lock) want = Environment.TickCount64 < State.GameModeUntilMs;
+                    if (want && !applied)
+                    {
+                        bool ok = Avoc.On();
+                        lock (State.Lock) State.GameModeState = ok ? "on" : "unavailable";
+                        applied = ok;
+                        if (!ok) { lock (State.Lock) State.GameModeUntilMs = 0; }
+                    }
+                    else if (!want && applied)
+                    {
+                        Avoc.Off();
+                        applied = false;
+                        lock (State.Lock) State.GameModeState = "off";
+                    }
+                }
+                catch { }
+                Thread.Sleep(500);
+            }
+        }
+
         private static void KeyGrabLoop()
         {
             int fd = -1;
@@ -661,8 +709,11 @@ namespace DsInputBridge
             string body;
             if (path == "/state")
             {
-                if ((ctx.Request.Url.Query ?? "").Contains("grab=1"))
+                string query = ctx.Request.Url.Query ?? "";
+                if (query.Contains("grab=1"))
                     lock (State.Lock) State.GrabUntilMs = Environment.TickCount64 + 2500;
+                if (query.Contains("gm=1"))
+                    lock (State.Lock) State.GameModeUntilMs = Environment.TickCount64 + 2500;
                 body = BuildStateJson();
             }
             else if (path == "/health") body = "{\"ok\":true}";
@@ -726,6 +777,7 @@ namespace DsInputBridge
                 sb.Append("\"touchpadConnected\":").Append(State.TouchpadConnectedAt.HasValue ? "true" : "false").Append(',');
                 sb.Append("\"motionConnected\":").Append(State.MotionConnectedAt.HasValue ? "true" : "false").Append(',');
                 sb.Append("\"ps\":{\"down\":").Append(State.PsDown ? "true" : "false").Append(",\"count\":").Append(State.PsCount).Append(",\"grabbed\":").Append(State.KeyGrabbed ? "true" : "false").Append("},");
+                sb.Append("\"gameMode\":\"").Append(State.GameModeState).Append("\",");
                 sb.Append("\"battery\":{\"pct\":").Append(State.BatteryPct).Append(",\"status\":").Append(State.BatteryStatus).Append("},");
                 sb.Append("\"touchClick\":").Append(State.TouchClick ? "true" : "false").Append(',');
                 sb.Append("\"hidMode\":").Append(State.HidMode ? "true" : "false").Append(',');

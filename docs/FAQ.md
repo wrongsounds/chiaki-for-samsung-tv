@@ -70,7 +70,8 @@ confirmed on such a TV yet, so please report whether it helps.
 
 ## How do I reduce the delay?
 Turn off the TV's picture effects (motion smoothing, Contrast Enhancer, noise reduction), use Game Mode if it is
-offered, and connect by cable or 5 GHz Wi-Fi.
+offered, and connect by cable or 5 GHz Wi-Fi. If you use the optional DualSense bridge, the app turns the TV's Game Mode on for you while you play
+(Settings → General → TV Game Mode).
 
 ## The game opens the map when I touch the touchpad
 Some games react to a touch without a click, also with other Remote Play apps. With the DualSense helper,
