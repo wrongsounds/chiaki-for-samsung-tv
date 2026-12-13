@@ -3353,15 +3353,47 @@ function applyCombos(buttons) {
 }
 
 // Prefer a gamepad with the standard layout over other devices.
-function pickGamepad(pads) {
-  var first = null;
-  for (var i = 0; i < pads.length; i++) {
-    if (!pads[i]) continue;
-    if (pads[i].mapping === 'standard') return pads[i];
-    if (!first) first = pads[i];
-  }
-  return first;
+// Among connected pads, use the one that was used most recently. Taking the first
+// standard pad could pick a stale entry left behind by a Bluetooth reconnect (or a
+// second device) and hide the controller actually in use. Tizen can also freeze or
+// zero a pad's timestamp while its buttons keep working, so activity is judged by
+// the buttons and sticks changing as well as by the timestamp.
+var lastPadIndex = -1;
+var padActivity = {};   // index -> { id, sig, ts, at }
+function padSignature(p) {
+  var s = '';
+  for (var i = 0; i < p.buttons.length; i++) s += p.buttons[i] && p.buttons[i].pressed ? '1' : '0';
+  for (var j = 0; j < p.axes.length; j++) s += ',' + Math.round((p.axes[j] || 0) * 100);
+  return s;
 }
+function padLastActive(p, now) {
+  var a = padActivity[p.index];
+  var sig = padSignature(p), ts = p.timestamp || 0;
+  if (!a || a.id !== p.id) a = padActivity[p.index] = { id: p.id, sig: sig, ts: ts, at: 0 };
+  if (a.sig !== sig || a.ts !== ts) { a.sig = sig; a.ts = ts; a.at = now; }
+  return a.at;
+}
+function pickGamepad(pads) {
+  var best = null, bestAt = -1, current = null, currentAt = -1, now = Date.now();
+  for (var i = 0; i < pads.length; i++) {
+    var p = pads[i];
+    if (!p) continue;
+    var at = padLastActive(p, now);
+    if (p.connected === false && at < now - 1000) continue;
+    if (p.index === lastPadIndex) { current = p; currentAt = at; }
+    if (!best || at > bestAt || (at === bestAt && p.mapping === 'standard' && best.mapping !== 'standard')) {
+      best = p; bestAt = at;
+    }
+  }
+  if (current && currentAt >= bestAt) best = current;
+  if (best) lastPadIndex = best.index;
+  return best;
+}
+// Choose again after a controller connects or disconnects, or the app gets focus back.
+function resetPadChoice() { lastPadIndex = -1; padActivity = {}; }
+window.addEventListener('gamepadconnected', resetPadChoice);
+window.addEventListener('gamepaddisconnected', resetPadChoice);
+window.addEventListener('focus', resetPadChoice);
 
 function updatePadChip() {
   var chip = document.getElementById('pad-chip');
@@ -3462,8 +3494,10 @@ function createPadMenu() {
       }
       return true;
     }
-    // The press that closed the panel must not reach the game.
-    if (waitRelease && buttons) return true;
+    // The press that closed the panel must not reach the game. Only the menu
+    // buttons are waited for, so a button that reads as stuck cannot block the
+    // controller for the rest of the session.
+    if (waitRelease && (buttons & (MENU_COMBO | BTN.CROSS | BTN.MOON))) return true;
     waitRelease = false;
     return false;
   };
@@ -3493,8 +3527,10 @@ function startGamepadLoop() {
   var lastPadSig = '', lastPadSend = 0;
   var padMenu = createPadMenu();
   var pinPad = createPinPad();
+  var lastPoll = 0;
   function poll() {
     if (!state.streaming) return;
+    lastPoll = Date.now();
     var pads = navigator.getGamepads ? navigator.getGamepads() : [];
     var gp = pickGamepad(pads);
 
@@ -3551,15 +3587,44 @@ function startGamepadLoop() {
       lastPadSig = sig;
       lastPadSend = nowMs;
     }
-    state.gamepadTimer = requestAnimationFrame(poll);
   }
-  state.gamepadTimer = requestAnimationFrame(poll);
+  // An exception in one poll must not end the loop for the rest of the session.
+  function safePoll() {
+    try { poll(); } catch (e) { console.log('[pad] poll error: ' + (e && e.message)); }
+  }
+  function frame() {
+    if (!state.streaming) return;
+    safePoll();
+    state.gamepadTimer = requestAnimationFrame(frame);
+  }
+  state.gamepadTimer = requestAnimationFrame(frame);
+  // Backup: if animation frames stop arriving, poll from a timer instead.
+  state.gamepadWatchdog = setInterval(function() {
+    if (state.streaming && Date.now() - lastPoll > 40) safePoll();
+  }, 20);
+  // Frozen-picture watchdog: if the video clock stops for 6 s while the app is on
+  // screen, the link to the console has died without an error (seen on a 2024 TV
+  // when the stream socket closed). End the session as a timeout so the usual
+  // automatic reconnect runs instead of leaving a frozen frame.
+  var frozenLastT = -1, frozenSince = Date.now();
+  state.frozenWatch = setInterval(function() {
+    if (!state.streaming || document.hidden) { frozenSince = Date.now(); return; }
+    var v = document.getElementById('stream-video');
+    if (!v) return;
+    if (v.currentTime !== frozenLastT) { frozenLastT = v.currentTime; frozenSince = Date.now(); return; }
+    if (Date.now() - (state.streamStartedAt || 0) < 20000) return;
+    if (Date.now() - frozenSince < 6000) return;
+    clearInterval(state.frozenWatch); state.frozenWatch = null;
+    onStreamQuit({ isError: true, reason: 'stream frozen: no video for 6 s (timeout)' });
+  }, 1000);
 }
 
 function stopGamepadLoop() {
   setScreenSaver(true);
   if (state.gamepadTimer) cancelAnimationFrame(state.gamepadTimer);
   state.gamepadTimer = null;
+  clearInterval(state.gamepadWatchdog); state.gamepadWatchdog = null;
+  clearInterval(state.frozenWatch); state.frozenWatch = null;
   state.remoteButtons = 0;
   stopRumble();
   stopDsBridgeLoop();
