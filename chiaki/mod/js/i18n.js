@@ -224,6 +224,7 @@
     'Abre los ajustes de la tele para emparejar un mando DualSense, DualShock o Xbox.': 'Opens the TV settings to pair a DualSense, DualShock or Xbox controller.',
     'Con un QR, el móvil se convierte en un mando.': 'With a QR code, your phone becomes a controller.',
     'Abrir': 'Open',
+    'Cambiar mando': 'Change controller',
     'Móvil como mando': 'Phone as controller',
     'Probar el mando': 'Test the controller',
     'Comprueba que la tele reconoce los botones, los palos y los gatillos.': 'Checks that the TV recognizes the buttons, sticks and triggers.',
