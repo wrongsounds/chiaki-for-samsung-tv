@@ -167,12 +167,12 @@
       r.appendChild(sg);
       return r;
     }
-    root.appendChild(choiceRow('Reconexión automática', 'Si se corta la conexión, se reconecta con una calidad más baja.', 'retryMax', '2',
-      [['0', 'Apagada'], ['2', '2 intentos'], ['4', '4 intentos']]));
     root.appendChild(choiceRow('Estadísticas en pantalla', 'Muestra los fps y los Mbps en una esquina mientras juegas.', 'showStats', '0',
       [['0', 'Apagadas'], ['1', 'Activadas']]));
     root.appendChild(choiceRow('Atajo del menú de la partida', 'Cómo abrir el menú con el mando. El botón amarillo de la tele siempre funciona.', 'menuShortcut', 'normal',
       [['normal', 'L1 + R1 + L3 + R3'], ['sticks', 'L3 + R3'], ['off', 'Solo amarillo']]));
+    root.appendChild(choiceRow('Reconexión automática', 'Si se corta la conexión, se reconecta con una calidad más baja.', 'retryMax', '2',
+      [['0', 'Apagada'], ['2', '2 intentos'], ['4', '4 intentos']]));
     root = rootPad;
 
     var hr = row('Vibración del mando', 'Intensidad de la vibración, en el juego y en los menús.');
