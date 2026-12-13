@@ -448,7 +448,7 @@ body.perf-ui .screen.active { animation: ps5-fade 160ms linear backwards; }
 .settings-tab, .settings-tab.active { width: auto; padding: 14px 40px; font-size: 26px; }
 html.no-flex-gap .settings-tabs > *:not(:last-child) { margin-right: 18px; margin-bottom: 0; }
 .settings-panel { flex: 1 1 auto; width: 100%; padding: 18px 64px 22px; }
-.ps5-preset-title { font-size: 22px; padding: 4px 6px 6px; margin-top: 30px; }
+.ps5-preset-title { font-size: 22px; padding: 4px 6px 6px; margin-top: 20px; }
 .ps5-video > .ps5-preset-title:first-child { margin-top: 0; }
 .ps5-row { padding: 12px 6px; gap: 48px; }
 .ps5-row-text h4 { font-size: 34px; }
