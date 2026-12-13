@@ -78,15 +78,18 @@
   <div id="settings" class="page hidden">
     <h2 data-i18n="act_settings">Ajustes</h2>
     <div class="tabs">
+      <div class="tab item" id="tab-general" data-i18n="tab_general">General</div>
       <div class="tab item" id="tab-video" data-i18n="tab_video">Vídeo</div>
       <div class="tab item" id="tab-psn" data-i18n="act_account">Sesión PSN</div>
       <div class="tab item" id="tab-maint" data-i18n="tab_maint">Mantenimiento</div>
       <div class="tab item" id="tab-about" data-i18n="tab_about">Acerca de</div>
     </div>
     <div class="sheet fill">
-      <div id="page-video">
+      <div id="page-general" class="hidden">
 <div class="prow opt item" id="opt-lang"><div class="ptext"><h4 data-i18n="opt_lang">Idioma / Language</h4></div><div class="seg" id="seg-lang"></div></div>
 <div class="prow opt item" id="opt-auto"><div class="ptext"><h4 data-i18n="opt_auto">Conectar al abrir</h4><p data-i18n="auto_desc">Si solo hay una consola, conecta sola. Cualquier tecla lo cancela.</p></div><div class="seg" id="seg-auto"></div></div>
+      </div>
+      <div id="page-video" class="hidden">
 <div class="section" data-i18n="video_quality">CALIDAD DE VÍDEO</div>
 <div class="prow opt item hidden" id="opt-for"><div class="ptext"><h4 data-i18n="opt_for">Ajustes para</h4><p data-i18n="for_desc">Cada consola puede tener su calidad. Pulsa Guardar.</p></div><div class="seg" id="seg-for"></div></div>
 <div class="prow opt item" id="opt-net"><div class="ptext"><h4 data-i18n="opt_net">Prueba de red</h4><p><span class="net-dot hidden" id="net-dot"></span><span id="net-text"></span></p></div><div class="seg" id="seg-net"></div></div>

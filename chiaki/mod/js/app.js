@@ -1059,15 +1059,16 @@ function handleSettingsDirectionalFocus(code) {
   if (state.screen !== 'settings') return false;
   var el = document.activeElement;
   if (!el) return false;
-  var tabs = ['btn-settings-video-tab', 'btn-settings-psn-tab', 'btn-settings-maint-tab', 'btn-settings-about-tab'];
+  var pagesList = ['general', 'video', 'psn', 'maint', 'about'];
+  var tabs = pagesList.map(function(p) { return 'btn-settings-' + p + '-tab'; });
   var ti = tabs.indexOf(el.id);
 
   if (ti >= 0) {
     if (code === KEY.RIGHT && ti < tabs.length - 1) return focusById(tabs[ti + 1]);
     if (code === KEY.LEFT && ti > 0) return focusById(tabs[ti - 1]);
     if (code === KEY.DOWN) {
-      var firstEl = document.querySelector('#settings-page-' + ['video', 'psn', 'maint', 'about'][ti] + ' [data-nav]');
-      if (ti === 0) return focusById('setting-resolution-button');
+      var firstEl = document.querySelector('#settings-page-' + pagesList[ti] + ' [data-nav]');
+      if (pagesList[ti] === 'video') return focusById('setting-resolution-button');
       if (firstEl && firstEl.offsetParent !== null) { firstEl.focus(); return true; }
       return focusById('btn-settings-cancel');
     }
@@ -2203,8 +2204,8 @@ function renderStarQr() {
 }
 
 function showSettingsPage(page, focusPanel) {
-  settingsPage = (page === 'psn' || page === 'maint' || page === 'about') ? page : 'video';
-  var pages = ['video', 'psn', 'maint', 'about'];
+  settingsPage = (page === 'general' || page === 'psn' || page === 'maint' || page === 'about') ? page : 'video';
+  var pages = ['general', 'video', 'psn', 'maint', 'about'];
   pages.forEach(function(p) {
     var pg = document.getElementById('settings-page-' + p);
     var tab = document.getElementById('btn-settings-' + p + '-tab');
@@ -2365,6 +2366,7 @@ function openSettings() {
   document.getElementById('settings-status').textContent = '';
   showSettingsPage('video', false);
   show('settings');
+  focusById('btn-settings-video-tab');   // the tab bar now starts with General, so focus the open page's tab
 }
 
 function setSettingsStatus(message, cls) {
@@ -3902,7 +3904,7 @@ REMOTE_MAP[KEY.PLAY] = BTN.OPTIONS;
 // Settings, next or previous action on the main screen.
 function shoulderStep(dir) {
   if (state.screen === 'settings') {
-    var pages = ['video', 'psn', 'maint', 'about'];
+    var pages = ['general', 'video', 'psn', 'maint', 'about'];
     var i = pages.indexOf(settingsPage) + dir;
     if (i < 0 || i >= pages.length) return;
     showSettingsPage(pages[i], false);
@@ -4118,6 +4120,9 @@ document.getElementById('console-list').addEventListener('focusin', function(e) 
 });
 document.getElementById('btn-settings').addEventListener('click', function() {
   openSettings();
+});
+document.getElementById('btn-settings-general-tab').addEventListener('click', function() {
+  showSettingsPage('general', true);
 });
 document.getElementById('btn-settings-video-tab').addEventListener('click', function() {
   showSettingsPage('video', true);

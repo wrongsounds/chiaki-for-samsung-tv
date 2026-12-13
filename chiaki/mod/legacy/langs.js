@@ -5,6 +5,7 @@ window.LEGACY_LANGS = {
   name: "Français",
   i: {
    add_console: "Ajouter une console",
+   tab_general: "Général",
    tab_video: "Vidéo",
    tab_maint: "Maintenance",
    tab_about: "À propos",
@@ -276,6 +277,7 @@ window.LEGACY_LANGS = {
   name: "Deutsch",
   i: {
    add_console: "Konsole hinzufügen",
+   tab_general: "Allgemein",
    tab_video: "Video",
    tab_maint: "Wartung",
    tab_about: "Über",
@@ -547,6 +549,7 @@ window.LEGACY_LANGS = {
   name: "Português",
   i: {
    add_console: "Adicionar console",
+   tab_general: "Geral",
    tab_video: "Vídeo",
    tab_maint: "Manutenção",
    tab_about: "Sobre",
@@ -818,6 +821,7 @@ window.LEGACY_LANGS = {
   name: "Русский",
   i: {
    add_console: "Добавить консоль",
+   tab_general: "Общие",
    tab_video: "Видео",
    tab_maint: "Обслуживание",
    tab_about: "О программе",

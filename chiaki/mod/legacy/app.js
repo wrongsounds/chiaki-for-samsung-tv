@@ -49,7 +49,7 @@
   var LANG_KEY = 'uiLang';   // misma clave que la interfaz principal
   var I18N = {
     en: {
-      add_console: 'Add console', tab_video: 'Video', tab_maint: 'Maintenance', tab_about: 'About', video_quality: 'VIDEO QUALITY',
+      add_console: 'Add console', tab_general: 'General', tab_video: 'Video', tab_maint: 'Maintenance', tab_about: 'About', video_quality: 'VIDEO QUALITY',
       opt_for: 'Settings for', for_desc: 'Each console can have its own quality. Press Save.', for_all: 'All',
       reconnecting: 'Connection lost. Reconnecting ({0} of {1})',
       opt_preset: 'Preset', preset_desc: 'Pick one, then fine-tune if you like.', preset_fast: 'Fast', preset_bal: 'Balanced', preset_max: 'Best quality',
@@ -196,7 +196,7 @@
       retry: 'Retry'
     },
     es: {
-      add_console: 'Añadir consola', tab_video: 'Vídeo', tab_maint: 'Mantenimiento', tab_about: 'Acerca de', video_quality: 'CALIDAD DE VÍDEO',
+      add_console: 'Añadir consola', tab_general: 'General', tab_video: 'Vídeo', tab_maint: 'Mantenimiento', tab_about: 'Acerca de', video_quality: 'CALIDAD DE VÍDEO',
       opt_preset: 'Preajuste', preset_desc: 'Elige uno y ajusta después los detalles si quieres.', preset_fast: 'Rápido', preset_bal: 'Equilibrado', preset_max: 'Máxima calidad',
       opt_auto: 'Conectar al abrir', auto_desc: 'Si solo hay una consola, conecta sola. Cualquier tecla lo cancela.', auto_soon: 'Conectando con {0}… pulsa cualquier tecla para cancelar',
       advanced: 'AVANZADO', opt_exact: 'Intentar 1080p en PS4 (experimental)', exact_desc: 'No baja sola a 720p y 10 Mbit/s. Si no conecta, apágala.',
@@ -1330,12 +1330,13 @@
     var ids;
     if (panel === 'pad') { return byIds(['btn-pad-back', 'btn-pad-bt']); }
     if (panel === 'add') { return byIds((S && S.loggedIn && targetConsole() ? ['btn-add-pair'] : []).concat(S && S.loggedIn ? ['btn-add-ps4'] : [], ['btn-add-go'], S && !S.loggedIn ? ['btn-add-manual'] : [], ['btn-add-cancel'])); }
-    ids = ['tab-video', 'tab-psn', 'tab-maint', 'tab-about'];
-    if (tab === 'video') { ids = ids.concat(['opt-lang', 'opt-auto'], S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-net', 'opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat'], hasPs4(draft && draft.target) ? ['opt-exact'] : [], ['btn-save']); }
+    ids = ['tab-general', 'tab-video', 'tab-psn', 'tab-maint', 'tab-about'];
+    if (tab === 'general') { ids = ids.concat(['opt-lang', 'opt-auto', 'btn-save']); }
+    else if (tab === 'video') { ids = ids.concat(S && S.consoles && S.consoles.length ? ['opt-for'] : [], ['opt-net', 'opt-preset', 'opt-res', 'opt-fps', 'opt-rate', 'opt-lat'], hasPs4(draft && draft.target) ? ['opt-exact'] : [], ['btn-save']); }
     else if (tab === 'psn') { if (S && S.loggedIn) { ids.push('btn-logout'); } }
     else if (tab === 'maint') { ids = ids.concat($('report').className.indexOf('hidden') < 0 ? ['btn-report'] : ['btn-report', 'btn-wipe']); }
     else if (tab === 'about') { ids = ids.concat(['row-support']); }
-    return byIds(tab === 'video' ? ids.concat(['btn-cancel']) : ids);
+    return byIds(tab === 'video' || tab === 'general' ? ids.concat(['btn-cancel']) : ids);
   }
   function refocus() {
     var el = focusables[focusIndex], i;
@@ -1454,7 +1455,7 @@
     try { xhr.send(); } catch (e) { updateChecked = false; }
   }
   function showTab(name) {
-    var names = ['video', 'psn', 'maint', 'about'], i;
+    var names = ['general', 'video', 'psn', 'maint', 'about'], i;
     tab = name;
     for (i = 0; i < names.length; i++) {
       show($('page-' + names[i]), names[i] === name);
@@ -1462,8 +1463,8 @@
     }
     if (name === 'about') { checkForUpdate(); renderStarQr(); }
     if (name === 'maint') { renderIssueQr(); }
-    show($('btn-save'), name === 'video');
-    show($('btn-cancel'), name === 'video');
+    show($('btn-save'), name === 'video' || name === 'general');
+    show($('btn-cancel'), name === 'video' || name === 'general');
     show($('report'), false);
     show($('wipe-card'), true);
     setClass($('page-maint'), 'rep', false);
@@ -1590,7 +1591,7 @@
     if (!panel && k === KEY.BLUE) { openPanel('settings'); return; }
     if (!panel && k === KEY.GREEN) { wakeSelected(cardDuid); return; }
     if (!el) { return; }
-    if (panel === 'settings' && tab === 'video' && (k === KEY.UP || k === KEY.DOWN)) {
+    if (panel === 'settings' && (tab === 'video' || tab === 'general') && (k === KEY.UP || k === KEY.DOWN)) {
       if (isOpt) { setFocus(focusIndex + (k === KEY.UP ? -1 : 1)); return; }
       if (k === KEY.UP && (el.id === 'btn-save' || el.id === 'btn-cancel')) {
         setFocus(focusables.indexOf($('btn-save')) - 1); return;
@@ -1669,7 +1670,7 @@
   (function () {
     var l = false, r = false;
     function step(d) {
-      var names = ['video', 'psn', 'maint', 'about'], i;
+      var names = ['general', 'video', 'psn', 'maint', 'about'], i;
       if (panel === 'settings') {
         i = names.indexOf(tab) + d;
         if (i >= 0 && i < names.length) { showTab(names[i]); refocus(); setFocus(focusables.indexOf($('tab-' + names[i]))); }

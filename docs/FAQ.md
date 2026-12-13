@@ -74,7 +74,7 @@ offered, and connect by cable or 5 GHz Wi-Fi.
 
 ## The game opens the map when I touch the touchpad
 Some games react to a touch without a click, also with other Remote Play apps. With the DualSense helper,
-set **Settings → Controller touchpad → Click only** (version 0.5.2 or newer).
+set **Settings → General → Controller touchpad → Click only** (version 0.5.2 or newer).
 
 ## What does the PS button on the gamepad do?
 Without the optional DualSense helper, it usually opens Samsung's own menu. Press **L1 + R1 + Options** to send PS to

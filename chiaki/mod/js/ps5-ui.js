@@ -112,6 +112,10 @@
     if (!page || !sel('res') || !sel('local').options.length) return false;
     root = el('div', 'ps5-video');
     root.id = 'ps5-video-ui';
+    // General holds the settings that are not video (language, connect on start, controller); they apply as soon as they are changed.
+    var rootGeneral = el('div', 'ps5-video');
+    var videoRoot = root;
+    root = rootGeneral;
 
     var lr = row('Idioma / Language', null);
     var lseg = el('div', 'ps5-seg');
@@ -144,6 +148,7 @@
     });
     ar.appendChild(aseg);
     root.appendChild(ar);
+    root.appendChild(el('div', 'ps5-preset-title', 'Mando'));
 
     var hr = row('Vibración del mando', 'Más bajo = menos vibración, en el juego y en los menús.');
     var hseg = el('div', 'ps5-seg');
@@ -180,6 +185,7 @@
     });
     tr.appendChild(tseg);
     root.appendChild(tr);
+    root = videoRoot;
 
     profRow = row('Ajustes para', 'Cada consola puede tener su propia calidad. Pulsa Guardar para aplicarla.');
     profSeg = el('div', 'ps5-seg');
@@ -274,6 +280,8 @@
     root.appendChild(vr);
 
     page.insertBefore(root, page.firstChild);
+    var pgGeneral = document.getElementById('settings-page-general');
+    if (pgGeneral) pgGeneral.appendChild(rootGeneral);
     built = true;
     return true;
   }

@@ -17,9 +17,10 @@ The first time the app opens (and only then; updating never shows it) a short we
 
 ## Settings
 
-Open **Settings** from the home screen. It has four tabs; with a gamepad, **L1 / R1** switch between them (and between **Add console** and **Settings** on the home screen):
+Open **Settings** from the home screen. It has five tabs; with a gamepad, **L1 / R1** switch between them (and between **Add console** and **Settings** on the home screen):
 
-- **Video**: language, rumble strength, and quality (presets, resolution, frame rate). Settings can apply to all consoles or to one console.
+- **General**: language, **Connect on start** and, under *Controller*, rumble strength and touchpad mode (older TVs only have language and Connect on start).
+- **Video**: quality (presets, resolution, frame rate, bitrate, codec), the optional network test and **Auto quality**. Settings can apply to all consoles or to one console.
 - **PSN session**:
   - Signed out: a QR code and a 4-digit code are shown. Scan the QR with your phone, type the code, sign in at Sony and paste the address you are given. The TV saves the session automatically. If you have no phone at hand, open "No phone handy?" to paste the address with the TV keyboard.
   - Signed in: shows the active account, the state of the session, the consoles saved on your account and a **Sign out** button.
@@ -69,7 +70,7 @@ Wi-Fi close to the router helps too.
 
 ## Connect on start
 
-**Settings → Video → Connect on start** makes the app connect by itself when there is only one
+**Settings → General → Connect on start** makes the app connect by itself when there is only one
 console. It waits a few seconds first: press any key to stop it. It is off unless you turn it on.
 
 ## During play
@@ -90,7 +91,7 @@ A gamepad paired with the TV may not send the PS button or the touchpad click to
 On 2016 to 2020 TVs these need version 0.5.2 or newer; the red button on the TV remote is also the PS button there.
 
 **Games that react to a mere touch** (for example, opening the map when a thumb rests on the pad): with the DualSense helper, set
-**Settings → Controller touchpad → Click only** (version 0.5.2 or newer). Fingers are then sent only while the pad is
+**Settings → General → Controller touchpad → Click only** (version 0.5.2 or newer). Fingers are then sent only while the pad is
 pressed, so swipes without a click are not sent.
 
 ## Older TVs (2016 to 2020)
