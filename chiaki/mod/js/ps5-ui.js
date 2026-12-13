@@ -319,7 +319,7 @@
 
   // Optional network test. The two buttons are kept (only their text changes) so
   // the remote does not lose its place.
-  var NET_HELP = 'Opcional. Comprueba la conexión con tu consola y recomienda una calidad.';
+  var NET_HELP = 'Comprueba la conexión con tu consola y recomienda una calidad.';
   var NET_RESULT = {
     max: ['good', 'Red buena: estable y sin pérdidas. Recomendado: Máxima calidad.'],
     balanced: ['fair', 'Red normal: algún altibajo. Recomendado: Equilibrado.'],
@@ -341,6 +341,7 @@
 
     function say(text, dot, extra) {
       desc.textContent = '';
+      desc.classList.toggle('net-result', !(text === NET_HELP && !dot));
       if (dot) desc.appendChild(el('span', 'ps5-net-dot ' + dot));
       desc.appendChild(el('span', null, text));
       if (extra) desc.appendChild(el('span', null, ' ' + extra));
@@ -534,8 +535,8 @@
     if (!useBar) return;
     var text = '';
     var f = document.activeElement;
-    var r = f && f.closest ? f.closest('.ps5-video .ps5-row:not(.ps5-net)') : null;
-    var p = r && r.querySelector('.ps5-row-text p:not(.ps4-note)');
+    var r = f && f.closest ? f.closest('.ps5-video .ps5-row') : null;
+    var p = r && r.querySelector('.ps5-row-text p:not(.ps4-note):not(.net-result)');
     if (p) text = p.textContent;
     if (bar.textContent !== text) bar.textContent = text;
   }

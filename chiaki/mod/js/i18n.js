@@ -97,7 +97,7 @@
     'Esperando al móvil': 'Waiting for the phone', 'Móvil conectado': 'Phone connected',
     'Escribe en el móvil': 'Type on your phone',
     'Prueba de red': 'Network test', 'Probar': 'Test', 'Repetir': 'Again', 'Usar': 'Use it', 'Midiendo…': 'Measuring…',
-    'Opcional. Comprueba la conexión con tu consola y recomienda una calidad.': 'Optional. Checks the connection to your console and recommends a quality.',
+    'Comprueba la conexión con tu consola y recomienda una calidad.': 'Checks the connection to your console and recommends a quality.',
     'Red buena: estable y sin pérdidas. Recomendado: Máxima calidad.': 'Good network: steady, no losses. Recommended: Max quality.',
     'Red normal: algún altibajo. Recomendado: Equilibrado.': 'Fair network: a few ups and downs. Recommended: Balanced.',
     'Red débil: se pierden datos o va a tirones. Recomendado: Rápido.': 'Weak network: data is lost or the picture stutters. Recommended: Fast.',
