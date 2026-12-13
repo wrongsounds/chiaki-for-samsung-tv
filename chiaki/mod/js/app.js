@@ -425,7 +425,7 @@ var PERSISTENT_BACKUP_KEYS = [
   'psnRemoteOnlineId',
   'streamResolution', 'streamFps', 'streamHdr', 'streamBitrateLocal', 'streamBitrateRemote',
   'streamCodec', 'streamCodecPS4', 'streamCodecLocalPS5', 'streamCodecRemotePS5',
-  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost', 'autoQuality', 'autoQualityState', 'retryMax', 'showStats', 'menuShortcut', 'gameMode'
+  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost', 'autoQuality', 'autoQualityState', 'retryMax', 'showStats', 'menuShortcut', 'gameMode', 'padDeadzone', 'padMap'
 ];
 
 function setPersistentBackupStatus(status, err) {
@@ -3657,7 +3657,40 @@ function hideStreamTip() {
   if (tip) tip.classList.remove('show');
 }
 
+// Stick dead zone and button layout (Settings -> Controller). Both only touch what is
+// sent to the console from the TV's gamepad: menus, the combos and the phone pad
+// keep using the physical buttons, so nobody can lock themselves out.
+var PAD_DEADZONE = { low: 0.08, mid: 0.15, high: 0.25 };
+function readPadSetting(key, def) {
+  var v = def;
+  try { v = localStorage.getItem(key) || def; } catch (e) {}
+  return v;
+}
+// Radial dead zone: inside the circle the stick reads 0; outside it the range is
+// stretched so full travel still reaches full value.
+function applyDeadzone(x, y, dz) {
+  var nx = x / 32767, ny = y / 32767, m = Math.sqrt(nx * nx + ny * ny);
+  if (m <= dz) return [0, 0];
+  var k = Math.min(1, (m - dz) / (1 - dz)) / m;
+  return [Math.round(nx * k * 32767), Math.round(ny * k * 32767)];
+}
+function applyPadMap(mode, b, l2, r2) {
+  if (mode === 'swapxo') {
+    var c = (b & BTN.CROSS) ? BTN.MOON : 0, o = (b & BTN.MOON) ? BTN.CROSS : 0;
+    return [(b & ~(BTN.CROSS | BTN.MOON)) | c | o, l2, r2];
+  }
+  if (mode === 'swapbump') {
+    var nb = b & ~(BTN.L1 | BTN.R1);
+    if (l2 > 128) nb |= BTN.L1;
+    if (r2 > 128) nb |= BTN.R1;
+    return [nb, (b & BTN.L1) ? 255 : 0, (b & BTN.R1) ? 255 : 0];
+  }
+  return [b, l2, r2];
+}
+
 function startGamepadLoop() {
+  var padDz = PAD_DEADZONE[readPadSetting('padDeadzone', 'off')] || 0;
+  var padMapMode = readPadSetting('padMap', 'normal');
   setScreenSaver(false);
   startDsBridgeLoop();
   var AXIS = 32767;
@@ -3700,6 +3733,10 @@ function startGamepadLoop() {
       ly = Math.round((gp.axes[1] || 0) * AXIS);
       rx = Math.round((gp.axes[2] || 0) * AXIS);
       ry = Math.round((gp.axes[3] || 0) * AXIS);
+      if (padDz > 0) {
+        var dl = applyDeadzone(lx, ly, padDz), dr = applyDeadzone(rx, ry, padDz);
+        lx = dl[0]; ly = dl[1]; rx = dr[0]; ry = dr[1];
+      }
     }
 
     var phone = readPhonePad();
@@ -3717,6 +3754,10 @@ function startGamepadLoop() {
     }
     if (state.padClick && !state.hudOpen) buttons |= BTN.TOUCHPAD;   // physical click, read by the DualSense helper
     buttons = applyCombos(buttons | state.remoteButtons);
+    if (gp && !phone && padMapMode !== 'normal') {
+      var mapped = applyPadMap(padMapMode, buttons, l2, r2);
+      buttons = mapped[0]; l2 = mapped[1]; r2 = mapped[2];
+    }
     var sig = (buttons >>> 0) + ',' + l2 + ',' + r2 + ',' + lx + ',' + ly + ',' + rx + ',' + ry;
     var nowMs = Date.now();
     if (sig !== lastPadSig || nowMs - lastPadSend > 100) {

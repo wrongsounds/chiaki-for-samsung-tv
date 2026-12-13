@@ -227,6 +227,11 @@
     });
     tr.appendChild(tseg);
     root.appendChild(tr);
+
+    root.appendChild(choiceRow('Zona muerta de los palos', 'Ignora los movimientos pequeños de los palos. Úsala si el mando se mueve solo.', 'padDeadzone', 'off',
+      [['off', 'Apagada'], ['low', 'Baja'], ['mid', 'Media'], ['high', 'Alta']]));
+    root.appendChild(choiceRow('Disposición de los botones', 'Cambia qué botón hace qué en la partida. No afecta a los menús ni al móvil como mando.', 'padMap', 'normal',
+      [['normal', 'Normal'], ['swapxo', '✕ y ○ cambiados'], ['swapbump', 'L1/R1 y L2/R2 cambiados']]));
     root = videoRoot;
 
     profRow = row('Ajustes para', 'Cada consola puede tener su propia calidad. Guarda para aplicar los cambios.');

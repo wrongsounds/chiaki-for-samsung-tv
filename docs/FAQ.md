@@ -73,6 +73,9 @@ Turn off the TV's picture effects (motion smoothing, Contrast Enhancer, noise re
 offered, and connect by cable or 5 GHz Wi-Fi. If you use the optional DualSense bridge, the app turns the TV's Game Mode on for you while you play
 (Settings → General → TV Game Mode).
 
+## My stick moves by itself, or I want ✕ and ○ swapped
+On TVs from 2021, Settings → **Controller** has a **Stick dead zone** (try Low, then Medium) and a **Button layout** (✕ and ○ swapped, or L1/R1 and L2/R2 swapped). The menus keep the normal buttons, so you can always get out of a game.
+
 ## The DualSense battery drains fast when I am not playing
 A DualSense that stays connected to the TV with its light bar on uses roughly 10% of its battery per hour, even idle, and the TV does not put it to sleep while an app is open. When you stop playing, leave the app and turn the gamepad off (hold the PS button for about 10 seconds), or disconnect it in the TV's Bluetooth settings. With the optional DualSense helper, the app also turns the light bar off and resets the adaptive triggers when a stream ends.
 
