@@ -364,6 +364,23 @@
   </div>
 </section>
 
+<!-- ======================= Controller test ======================= -->
+<section id="screen-padtest" class="screen">
+  <h2>Probar el mando</h2>
+  <p id="padtest-none" class="padtest-none">Pulsa un botón del mando para empezar.</p>
+  <div class="padtest-body">
+    <div id="padtest-buttons" class="padtest-buttons"></div>
+    <div class="padtest-analog">
+      <div class="padtest-stick"><i id="padtest-ls"></i><span>L</span></div>
+      <div class="padtest-stick"><i id="padtest-rs"></i><span>R</span></div>
+      <div class="padtest-trig"><b id="padtest-l2"></b><span>L2</span></div>
+      <div class="padtest-trig"><b id="padtest-r2"></b><span>R2</span></div>
+    </div>
+  </div>
+  <p class="padtest-hint">Mantén ○ para salir. Con el mando de la tele, pulsa Volver.</p>
+  <div class="actions"><button id="btn-padtest-back" class="tv-btn primary" data-nav>Salir</button></div>
+</section>
+
 <!-- ======================= Settings ======================= -->
 <section id="screen-settings" class="screen">
   <div class="settings-topbar">
@@ -371,6 +388,7 @@
     <div class="settings-tabs">
       <span class="shoulder">L1</span>
       <button id="btn-settings-general-tab" class="tv-btn settings-tab" data-nav>General</button>
+      <button id="btn-settings-pad-tab" class="tv-btn settings-tab" data-nav>Mando</button>
       <button id="btn-settings-video-tab" class="tv-btn settings-tab active" data-nav>Vídeo</button>
       <button id="btn-settings-psn-tab" class="tv-btn settings-tab" data-nav>Sesión PSN</button>
       <button id="btn-settings-maint-tab" class="tv-btn settings-tab" data-nav>Mantenimiento</button>
@@ -380,6 +398,36 @@
   </div>
   <div class="settings-panel">
     <div id="settings-page-general" class="settings-page"></div>
+    <div id="settings-page-pad" class="settings-page">
+      <div class="ps5-row">
+        <div class="ps5-row-text">
+          <h4>Mando en uso</h4>
+          <p id="pad-set-name">Ningún mando conectado</p>
+        </div>
+        <span id="pad-set-state" class="psn-pill">Sin mando</span>
+      </div>
+      <div class="ps5-row">
+        <div class="ps5-row-text">
+          <h4>Mando Bluetooth</h4>
+          <p>Abre los ajustes de la tele para emparejar un mando DualSense, DualShock o Xbox.</p>
+        </div>
+        <button id="btn-set-bluetooth" class="tv-btn" data-nav>Conectar</button>
+      </div>
+      <div class="ps5-row">
+        <div class="ps5-row-text">
+          <h4>Usar el móvil como mando</h4>
+          <p>Con un QR, el móvil se convierte en un mando.</p>
+        </div>
+        <button id="btn-set-phonepad" class="tv-btn" data-nav>Abrir</button>
+      </div>
+      <div class="ps5-row">
+        <div class="ps5-row-text">
+          <h4>Probar el mando</h4>
+          <p>Comprueba que la tele reconoce los botones, los palos y los gatillos.</p>
+        </div>
+        <button id="btn-set-padtest" class="tv-btn" data-nav>Probar</button>
+      </div>
+    </div>
     <div id="settings-page-video" class="settings-page active">
       <label>Resolución
         <div class="tv-select-wrap">
@@ -569,6 +617,7 @@
 <section id="screen-stream" class="screen">
   <!-- EMSS renders onto this element in kMediaElement mode -->
   <video id="stream-video" autoplay></video>
+  <div id="stream-stats" class="stream-stats"></div>
   <div id="stream-overlay" class="stream-overlay">
     <img class="overlay-logo" src="icon_small.png" alt="">
     <div class="spinner" aria-hidden="true"></div>

@@ -17,9 +17,10 @@ The first time the app opens (and only then; updating never shows it) a short we
 
 ## Settings
 
-Open **Settings** from the home screen. It has five tabs; with a gamepad, **L1 / R1** switch between them (and between **Add console** and **Settings** on the home screen):
+Open **Settings** from the home screen. It has six tabs (five on older TVs, which have no Controller tab); with a gamepad, **L1 / R1** switch between them (and between **Add console** and **Settings** on the home screen):
 
-- **General**: language, **Connect on start** and, under *Controller*, rumble strength and touchpad mode (older TVs only have language and Connect on start).
+- **General**: language, **Connect on start**, **Automatic reconnection** (off, 2 or 4 attempts), **On-screen stats** (a discreet line with fps and Mbps while playing) and the **In-game menu shortcut** (L1 + R1 + L3 + R3, only L3 + R3, or only the yellow button of the TV remote). Older TVs only have language and Connect on start.
+- **Controller**: which controller is in use, a button to open the TV's Bluetooth settings, **Use your phone as a controller**, **Test the controller** (shows buttons, sticks and triggers live; hold ○ or press Back to leave), rumble strength and touchpad mode.
 - **Video**: quality (presets, resolution, frame rate, bitrate, codec), the optional network test and **Auto quality**. Settings can apply to all consoles or to one console.
 - **PSN session**:
   - Signed out: a QR code and a 4-digit code are shown. Scan the QR with your phone, type the code, sign in at Sony and paste the address you are given. The TV saves the session automatically. If you have no phone at hand, open "No phone handy?" to paste the address with the TV keyboard.
@@ -91,7 +92,7 @@ A gamepad paired with the TV may not send the PS button or the touchpad click to
 On 2016 to 2020 TVs these need version 0.5.2 or newer; the red button on the TV remote is also the PS button there.
 
 **Games that react to a mere touch** (for example, opening the map when a thumb rests on the pad): with the DualSense helper, set
-**Settings → General → Controller touchpad → Click only** (version 0.5.2 or newer). Fingers are then sent only while the pad is
+**Settings → Controller → Controller touchpad → Click only** (version 0.5.2 or newer). Fingers are then sent only while the pad is
 pressed, so swipes without a click are not sent.
 
 ## Older TVs (2016 to 2020)

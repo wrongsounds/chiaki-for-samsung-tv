@@ -425,7 +425,7 @@ var PERSISTENT_BACKUP_KEYS = [
   'psnRemoteOnlineId',
   'streamResolution', 'streamFps', 'streamHdr', 'streamBitrateLocal', 'streamBitrateRemote',
   'streamCodec', 'streamCodecPS4', 'streamCodecLocalPS5', 'streamCodecRemotePS5',
-  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost', 'autoQuality', 'autoQualityState'
+  'perfDefaultsV1', 'welcomeDone', 'lastConsoleHost', 'autoQuality', 'autoQualityState', 'retryMax', 'showStats', 'menuShortcut'
 ];
 
 function setPersistentBackupStatus(status, err) {
@@ -894,6 +894,7 @@ window.ChiakiTizen = {
         if (window.ChiakiMetrics) window.ChiakiMetrics.sample(ev);
         if (window.ChiakiAutoQuality) window.ChiakiAutoQuality.sample(ev);
         if (state.hudOpen) populateHud();
+        updateStatsOverlay(ev);
         break;
       // PSN over-the-internet transport events -> the signaling module
       case 'psnWsOpen':
@@ -1059,7 +1060,7 @@ function handleSettingsDirectionalFocus(code) {
   if (state.screen !== 'settings') return false;
   var el = document.activeElement;
   if (!el) return false;
-  var pagesList = ['general', 'video', 'psn', 'maint', 'about'];
+  var pagesList = ['general', 'pad', 'video', 'psn', 'maint', 'about'];
   var tabs = pagesList.map(function(p) { return 'btn-settings-' + p + '-tab'; });
   var ti = tabs.indexOf(el.id);
 
@@ -2204,8 +2205,8 @@ function renderStarQr() {
 }
 
 function showSettingsPage(page, focusPanel) {
-  settingsPage = (page === 'general' || page === 'psn' || page === 'maint' || page === 'about') ? page : 'video';
-  var pages = ['general', 'video', 'psn', 'maint', 'about'];
+  settingsPage = (page === 'general' || page === 'pad' || page === 'psn' || page === 'maint' || page === 'about') ? page : 'video';
+  var pages = ['general', 'pad', 'video', 'psn', 'maint', 'about'];
   pages.forEach(function(p) {
     var pg = document.getElementById('settings-page-' + p);
     var tab = document.getElementById('btn-settings-' + p + '-tab');
@@ -2224,6 +2225,7 @@ function showSettingsPage(page, focusPanel) {
   document.getElementById('settings-status').textContent = '';
   if (settingsPage === 'about') { checkForUpdate(); renderStarQr(); }
   if (settingsPage === 'maint') renderIssueQr();
+  if (settingsPage === 'pad') updatePadSettings();
   if (settingsPage === 'psn') updatePsnSessionView(); else stopPhoneLogin();
   if (focusPanel) {
     var first = document.querySelector('#settings-page-' + settingsPage + ' [data-nav]');
@@ -2509,6 +2511,84 @@ function openPadScreen() {
   renderPadQr('', '');
   updatePadScreen();
   ensurePhoneServer(renderPadQr);
+}
+
+// Settings > Controller: which controller is in use.
+function updatePadSettings() {
+  var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  var gp = pickGamepad(pads);
+  var name = document.getElementById('pad-set-name');
+  var pill = document.getElementById('pad-set-state');
+  if (!name || !pill) return;
+  var text = 'Ningún mando conectado', on = false;
+  if (gp) { text = String(gp.id || '').replace(/\s*\(.*$/, '') || 'Mando'; on = true; }
+  else if (phonePad.connected) { text = 'Móvil conectado'; on = true; }
+  name.textContent = text;
+  pill.textContent = on ? 'Conectado' : 'Sin mando';
+  pill.classList.toggle('on', on);
+}
+window.addEventListener('gamepadconnected', function() { if (state.screen === 'settings' && settingsPage === 'pad') updatePadSettings(); });
+window.addEventListener('gamepaddisconnected', function() { if (state.screen === 'settings' && settingsPage === 'pad') updatePadSettings(); });
+
+// Settings > Controller > Test: shows what the TV receives from the controller.
+var PADTEST_BUTTONS = [['✕', 0], ['○', 1], ['□', 2], ['△', 3], ['L1', 4], ['R1', 5], ['L2', 6], ['R2', 7],
+  ['Create', 8], ['Options', 9], ['L3', 10], ['R3', 11], ['↑', 12], ['↓', 13], ['←', 14], ['→', 15], ['PS', 16], ['Touchpad', 17]];
+var padTest = { raf: 0, built: false, holdFrom: 0, closing: false };
+function openPadTest() {
+  var box = document.getElementById('padtest-buttons');
+  if (!padTest.built && box) {
+    PADTEST_BUTTONS.forEach(function(b) {
+      var chip = document.createElement('span');
+      chip.className = 'padtest-chip';
+      chip.id = 'padtest-b' + b[1];
+      chip.textContent = b[0];
+      box.appendChild(chip);
+    });
+    padTest.built = true;
+  }
+  show('padtest');
+  padTest.holdFrom = 0;
+  padTest.closing = false;
+  function frame() {
+    if (state.screen !== 'padtest') { padTest.raf = 0; return; }
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    var gp = pickGamepad(pads);
+    var none = document.getElementById('padtest-none');
+    if (none) none.classList.toggle('hidden', !!gp);
+    var i;
+    for (i = 0; i < PADTEST_BUTTONS.length; i++) {
+      var idx = PADTEST_BUTTONS[i][1], chip = document.getElementById('padtest-b' + idx);
+      if (chip) chip.classList.toggle('on', !!(gp && gp.buttons[idx] && gp.buttons[idx].pressed));
+    }
+    function stick(id, x, y) {
+      var dot = document.getElementById(id);
+      if (dot) dot.style.transform = 'translate(' + Math.round((x || 0) * 46) + 'px,' + Math.round((y || 0) * 46) + 'px)';
+    }
+    stick('padtest-ls', gp && gp.axes[0], gp && gp.axes[1]);
+    stick('padtest-rs', gp && gp.axes[2], gp && gp.axes[3]);
+    var l2 = document.getElementById('padtest-l2'), r2 = document.getElementById('padtest-r2');
+    if (l2) l2.style.width = Math.round(((gp && gp.buttons[6] && gp.buttons[6].value) || 0) * 100) + '%';
+    if (r2) r2.style.width = Math.round(((gp && gp.buttons[7] && gp.buttons[7].value) || 0) * 100) + '%';
+    // Hold ○ for a second to leave (the pad cannot navigate while testing).
+    var circle = !!(gp && gp.buttons[1] && gp.buttons[1].pressed);
+    if (padTest.closing) {
+      // Leave only after ○ is released, or the menus would take that press as "back".
+      if (!circle) { padTest.closing = false; closePadTest(); return; }
+    } else if (circle) {
+      if (!padTest.holdFrom) padTest.holdFrom = Date.now();
+      else if (Date.now() - padTest.holdFrom > 1100) padTest.closing = true;
+    } else padTest.holdFrom = 0;
+    padTest.raf = requestAnimationFrame(frame);
+  }
+  if (padTest.raf) cancelAnimationFrame(padTest.raf);
+  padTest.raf = requestAnimationFrame(frame);
+}
+function closePadTest() {
+  if (padTest.raf) cancelAnimationFrame(padTest.raf);
+  padTest.raf = 0;
+  show('settings');
+  showSettingsPage('pad', false);
+  focusById('btn-set-padtest');
 }
 
 function disconnectPhonePad() {
@@ -3107,9 +3187,16 @@ function showStreamWarn(losing) {
   state.warnTimer = setTimeout(function() { box.classList.remove('show'); }, 9000);
 }
 
-var RETRY_CAPS = [15000, 8000];
+var RETRY_CAPS = [15000, 8000, 6000, 4000];
+// Settings > General > Automatic reconnection: 0 (off), 2 (default) or 4 attempts.
+function retryLimit() {
+  var v = 2;
+  try { var raw = localStorage.getItem('retryMax'); if (raw !== null) v = parseInt(raw, 10); } catch (e) {}
+  if (isNaN(v)) v = 2;
+  return Math.max(0, Math.min(RETRY_CAPS.length, v));
+}
 function shouldAutoRetry(ev) {
-  return ev && ev.isError && state.lastEntry && state.retryCount < RETRY_CAPS.length &&
+  return ev && ev.isError && state.lastEntry && state.retryCount < retryLimit() &&
     /unexpected|disconnect|timeout|timed out|expired|lost/i.test(String(ev.reason || '')) &&
     !/regist|auth|key|pin|in use|refused/i.test(String(ev.reason || ''));
 }
@@ -3141,7 +3228,7 @@ function onStreamQuit(ev) {
     state.retryCount++;
     overlay.classList.remove('error');
     document.getElementById('stream-status').textContent =
-      'Se cortó la conexión. Reconectando con menos carga (' + state.retryCount + '/' + RETRY_CAPS.length + ')\u2026';
+      'Se cortó la conexión. Reconectando con menos carga (' + state.retryCount + '/' + retryLimit() + ')\u2026';
     clearQuitTimer();
     quitTimer = setTimeout(function() {
       quitTimer = null;
@@ -3307,6 +3394,21 @@ function pulsePs() {
   state.remoteButtons |= BTN.PS;
   setTimeout(function() { state.remoteButtons &= ~BTN.PS; }, 200);
 }
+// Settings > General > On-screen stats: one discreet line while playing.
+function updateStatsOverlay(ev) {
+  var el = document.getElementById('stream-stats');
+  if (!el) return;
+  var on = false;
+  try { on = localStorage.getItem('showStats') === '1'; } catch (e) {}
+  if (!on || !state.streaming || state.hudOpen || !ev || !ev.fps) { el.classList.remove('show'); return; }
+  var parts = [];
+  if (ev.height) parts.push(ev.height + 'p');
+  parts.push(ev.fps + ' fps');
+  if (typeof ev.kbps === 'number') parts.push((ev.kbps / 1000).toFixed(1) + ' Mbps');
+  el.textContent = parts.join(' · ');
+  el.classList.add('show');
+}
+
 function populateHud() {
   var s = loadStreamSettings();
   var st = state.lastStats;
@@ -3480,6 +3582,14 @@ window.addEventListener('gamepaddisconnected', updatePadChip);
 
 // L1 + R1 + L3 + R3 opens and closes the in-game panel (same shortcut as the old-TV mode).
 var MENU_COMBO = BTN.L1 | BTN.R1 | BTN.L3 | BTN.R3;
+// Settings > General > In-game menu shortcut: normal (all four), sticks (L3 + R3) or off (yellow button of the TV remote only).
+function menuComboMask() {
+  var v = 'normal';
+  try { v = localStorage.getItem('menuShortcut') || 'normal'; } catch (e) {}
+  if (v === 'sticks') return BTN.L3 | BTN.R3;
+  if (v === 'off') return 0;
+  return MENU_COMBO;
+}
 
 // Returns a function that takes the gamepad buttons and says whether the panel
 // is using them; in that case nothing from the gamepad goes to the console.
@@ -3488,7 +3598,8 @@ function createPadMenu() {
   return function(buttons) {
     var fresh = buttons & ~previous;
     previous = buttons;
-    var combo = (buttons & MENU_COMBO) === MENU_COMBO;
+    var mask = menuComboMask();
+    var combo = mask !== 0 && (buttons & mask) === mask;
     if (combo && !comboHeld) {
       if (state.hudOpen) closeHud(); else openHud();
       waitRelease = true;
@@ -3507,7 +3618,7 @@ function createPadMenu() {
     // The press that closed the panel must not reach the game. Only the menu
     // buttons are waited for, so a button that reads as stuck cannot block the
     // controller for the rest of the session.
-    if (waitRelease && (buttons & (MENU_COMBO | BTN.CROSS | BTN.MOON))) return true;
+    if (waitRelease && (buttons & (MENU_COMBO | mask | BTN.CROSS | BTN.MOON))) return true;
     waitRelease = false;
     return false;
   };
@@ -3630,6 +3741,8 @@ function startGamepadLoop() {
 }
 
 function stopGamepadLoop() {
+  var statsEl = document.getElementById('stream-stats');
+  if (statsEl) statsEl.classList.remove('show');
   setScreenSaver(true);
   if (state.gamepadTimer) cancelAnimationFrame(state.gamepadTimer);
   state.gamepadTimer = null;
@@ -3904,7 +4017,7 @@ REMOTE_MAP[KEY.PLAY] = BTN.OPTIONS;
 // Settings, next or previous action on the main screen.
 function shoulderStep(dir) {
   if (state.screen === 'settings') {
-    var pages = ['general', 'video', 'psn', 'maint', 'about'];
+    var pages = ['general', 'pad', 'video', 'psn', 'maint', 'about'];
     var i = pages.indexOf(settingsPage) + dir;
     if (i < 0 || i >= pages.length) return;
     showSettingsPage(pages[i], false);
@@ -4071,6 +4184,7 @@ document.addEventListener('keydown', function(e) {
     case KEY.BACK:
       e.preventDefault();
       if (state.screen === 'welcome') { if (welcome.step > 1) welcomeShowStep(welcome.step - 1); }
+      else if (state.screen === 'padtest') closePadTest();
       else if (state.screen === 'regist' || state.screen === 'settings' || state.screen === 'pad') show('consoles');
       else if (window.tizen && tizen.application)
         tizen.application.getCurrentApplication().exit();
@@ -4124,6 +4238,13 @@ document.getElementById('btn-settings').addEventListener('click', function() {
 document.getElementById('btn-settings-general-tab').addEventListener('click', function() {
   showSettingsPage('general', true);
 });
+document.getElementById('btn-settings-pad-tab').addEventListener('click', function() {
+  showSettingsPage('pad', true);
+});
+document.getElementById('btn-set-bluetooth').addEventListener('click', openBluetoothSettings);
+document.getElementById('btn-set-phonepad').addEventListener('click', openPadScreen);
+document.getElementById('btn-set-padtest').addEventListener('click', openPadTest);
+document.getElementById('btn-padtest-back').addEventListener('click', closePadTest);
 document.getElementById('btn-settings-video-tab').addEventListener('click', function() {
   showSettingsPage('video', true);
 });

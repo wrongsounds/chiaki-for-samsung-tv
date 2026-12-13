@@ -860,3 +860,37 @@ body.input-pad .settings-tabs .shoulder { display: inline-block; }
 .settings-tabs .shoulder { align-self: center; min-width: 46px; text-align: center; padding: 6px 12px; margin: 0 14px; border-radius: 12px; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; font-weight: 500; }
 .hint-pad .shoulder { min-width: 0; padding: 3px 10px; margin-right: 6px; border-radius: 10px; background: rgba(255,255,255,.18); color: #fff; font-size: 18px; font-style: normal; display: inline-block; }
 .hint-pad span:last-child .shoulder:last-of-type { margin-right: 14px; }
+
+/* ---- On-screen stats while playing (Settings > General) ---- */
+.stream-stats {
+  position: absolute; right: 36px; top: 28px; z-index: 3; padding: 8px 20px; border-radius: 22px;
+  background: rgba(8,12,26,0.6); color: #e2e8f0; font-size: 24px; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s ease-out;
+}
+.stream-stats.show { opacity: 1; }
+
+/* ---- Controller test ---- */
+#screen-padtest.active { display: flex; flex-direction: column; padding: 56px 120px 44px; }
+#screen-padtest h2 { margin: 0 0 18px; font-size: 56px; }
+.padtest-none { margin: 0 0 14px; font-size: 26px; color: #ffd60a; }
+.padtest-none.hidden { display: none; }
+.padtest-body { display: flex; flex-direction: row; flex: 1 1 auto; min-height: 0; }
+.padtest-buttons { flex: 1 1 auto; align-content: flex-start; }
+.padtest-chip {
+  display: inline-block; min-width: 130px; padding: 20px 14px; margin: 0 16px 16px 0; box-sizing: border-box;
+  border-radius: 18px; background: rgba(255,255,255,0.08); color: #c9d1e8; font-size: 30px; text-align: center;
+}
+.padtest-chip.on { background: #fff; color: #0a0f1c; font-weight: 600; }
+.padtest-analog { flex: 0 0 520px; padding-left: 40px; }
+.padtest-stick {
+  position: relative; display: inline-block; width: 200px; height: 200px; margin: 0 40px 36px 0; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.25); vertical-align: top;
+}
+.padtest-stick i {
+  position: absolute; left: 82px; top: 82px; width: 36px; height: 36px; border-radius: 50%; background: #fff;
+}
+.padtest-stick span, .padtest-trig span { position: absolute; left: 0; right: 0; bottom: -34px; text-align: center; font-size: 22px; color: #9aa3c0; }
+.padtest-trig { position: relative; width: 420px; height: 26px; margin: 0 0 44px; border-radius: 13px; background: rgba(255,255,255,0.1); }
+.padtest-trig b { display: block; height: 100%; width: 0; border-radius: 13px; background: #fff; }
+.padtest-trig span { left: 0; right: auto; bottom: -34px; text-align: left; }
+.padtest-hint { margin: 10px 0 14px; font-size: 24px; color: #9aa3c0; }

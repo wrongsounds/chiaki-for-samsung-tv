@@ -112,8 +112,8 @@
     if (!page || !sel('res') || !sel('local').options.length) return false;
     root = el('div', 'ps5-video');
     root.id = 'ps5-video-ui';
-    // General holds the settings that are not video (language, connect on start, controller); they apply as soon as they are changed.
-    var rootGeneral = el('div', 'ps5-video');
+    // General and Mando hold the settings that are not video; they apply as soon as they are changed.
+    var rootGeneral = el('div', 'ps5-video'), rootPad = el('div', 'ps5-video');
     var videoRoot = root;
     root = rootGeneral;
 
@@ -148,7 +148,32 @@
     });
     ar.appendChild(aseg);
     root.appendChild(ar);
-    root.appendChild(el('div', 'ps5-preset-title', 'Mando'));
+
+    // Simple one-of-N setting stored in localStorage and applied at once.
+    function choiceRow(title, hint, key, def, options) {
+      var r = row(title, hint), sg = el('div', 'ps5-seg'), cur = def;
+      try { cur = localStorage.getItem(key) || def; } catch (e) {}
+      options.forEach(function(o) {
+        var b = el('button', o[0] === cur ? 'on' : null, o[1]);
+        b.type = 'button';
+        b.setAttribute('data-nav', '');
+        b.addEventListener('click', function() {
+          try { localStorage.setItem(key, o[0]); } catch (e) {}
+          Array.prototype.forEach.call(sg.children, function(x) { x.classList.toggle('on', x === b); });
+          if (window.schedulePersistentBackup) { try { window.schedulePersistentBackup(); } catch (e) {} }
+        });
+        sg.appendChild(b);
+      });
+      r.appendChild(sg);
+      return r;
+    }
+    root.appendChild(choiceRow('Reconexión automática', 'Si se corta la conexión, vuelve a conectar con menos carga.', 'retryMax', '2',
+      [['0', 'Apagada'], ['2', '2 intentos'], ['4', '4 intentos']]));
+    root.appendChild(choiceRow('Estadísticas en pantalla', 'Una línea discreta con los fps y los Mbps mientras juegas.', 'showStats', '0',
+      [['0', 'Apagadas'], ['1', 'Activadas']]));
+    root.appendChild(choiceRow('Atajo del menú de la partida', 'Con el mando. El botón amarillo del mando de la tele siempre lo abre.', 'menuShortcut', 'normal',
+      [['normal', 'L1 + R1 + L3 + R3'], ['sticks', 'L3 + R3'], ['off', 'Solo amarillo']]));
+    root = rootPad;
 
     var hr = row('Vibración del mando', 'Más bajo = menos vibración, en el juego y en los menús.');
     var hseg = el('div', 'ps5-seg');
@@ -280,8 +305,9 @@
     root.appendChild(vr);
 
     page.insertBefore(root, page.firstChild);
-    var pgGeneral = document.getElementById('settings-page-general');
+    var pgGeneral = document.getElementById('settings-page-general'), pgPad = document.getElementById('settings-page-pad');
     if (pgGeneral) pgGeneral.appendChild(rootGeneral);
+    if (pgPad) pgPad.insertBefore(rootPad, pgPad.firstChild);
     built = true;
     return true;
   }
@@ -476,8 +502,8 @@
   'use strict';
 
   function inStream() {
-    var st = document.getElementById('screen-stream');
-    return !!(st && st.classList.contains('active'));
+    var st = document.getElementById('screen-stream'), tp = document.getElementById('screen-padtest');
+    return !!((st && st.classList.contains('active')) || (tp && tp.classList.contains('active')));
   }
 
   // ---- DualSense navigates the menus -------------------------------------------
