@@ -88,9 +88,26 @@ Without the optional DualSense helper, it usually opens Samsung's own menu. Pres
 the console, and **Create + Options** to click the touchpad (on 2016 to 2020 TVs, from version 0.5.2). With the helper
 installed, PS is a normal button during play. See [dualsense-bridge/README.md](../dualsense-bridge/README.md).
 
-## Do the touchpad and gyroscope work?
-Only with the optional helper, which needs administrator access on the TV that this project does not provide. Without
-it, everything else works with a regular controller.
+## Do I need the DualSense helper? (No)
+| | App alone (normal) | With the DualSense helper (advanced) |
+|---|---|---|
+| Play, controller, rumble, 1080p | ✅ | ✅ |
+| Touchpad, gyroscope, battery level | ❌ | ✅ |
+| Light bar and adaptive triggers | ❌ | ✅ |
+| TV Game Mode | Only on 2022+ TVs, with the experimental package | ✅ |
+| What it needs | Nothing else | Administrator access on the TV |
+
+The app works fully for playing without the helper. The helper needs administrator (root) access on the TV, which
+Samsung does not offer and this project does not include a way to get. It has only been tried on one TV. If you do not
+already know what that means, you do not need it.
+
+Some people get that access with a third-party project, [samsung-tv-root](https://github.com/chris-ritsen/samsung-tv-root)
+(public domain, not affiliated with this project or with Samsung), which modifies the TV and only covers some models:
+check its [compatibility record](https://github.com/chris-ritsen/samsung-tv-root/blob/main/docs/user/COMPATIBILITY.md)
+before trying it. It is each person's own responsibility; we neither recommend nor discourage it.
+
+See [dualsense-bridge/README.md](dualsense-bridge/README.md) for what the helper needs and how to install it, and
+[docs/BRIDGE_FOR_AI.md](docs/BRIDGE_FOR_AI.md) for a step-by-step guide an AI assistant can follow.
 
 ## Can I use it away from home?
 Not reliably. Over-the-Internet Remote Play is experimental.

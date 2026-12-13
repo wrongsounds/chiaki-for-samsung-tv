@@ -14,6 +14,10 @@ It is a small program (.NET Core 3.1) that runs **on the TV** and serves that da
 
 - **It needs administrator (root) rights on the TV to start.** Samsung does not offer this. This project does
   **not** include a way to get it. That is up to you, at your own risk and only on your own TV.
+  Some people get that access with a third-party project, [samsung-tv-root](https://github.com/chris-ritsen/samsung-tv-root)
+  (public domain, not affiliated with this project or with Samsung), which modifies the TV and only covers some
+  models: check its [compatibility record](https://github.com/chris-ritsen/samsung-tv-root/blob/main/docs/user/COMPATIBILITY.md)
+  before trying it. It is each person's own responsibility; we neither recommend nor discourage it.
 - Tested on **a single TV** (Samsung UE65AU9075, 2021) with one DualSense over Bluetooth.
 - Copying the files does NOT need root (Developer Mode and `sdb` are enough). Starting it does.
 - The bridge stops when the TV restarts; it has to be launched again.
