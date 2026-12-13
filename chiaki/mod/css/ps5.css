@@ -922,7 +922,7 @@ body.input-pad .settings-tabs .shoulder { display: inline-block; }
 .pad-hero { position: relative; overflow: hidden; padding-left: 440px; }
 .pad-hero::before {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 560px; pointer-events: none;
-  background: url("../img/dualsense.png") no-repeat left 10px center; background-size: auto 112%;
+  background: url("../img/dualsense.png") no-repeat left -50px center; background-size: auto 112%;
   opacity: 0.35; -webkit-filter: grayscale(1) brightness(0.8); filter: grayscale(1) brightness(0.8);
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 100%);
   mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 100%);
