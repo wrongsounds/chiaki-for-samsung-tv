@@ -73,6 +73,9 @@ Turn off the TV's picture effects (motion smoothing, Contrast Enhancer, noise re
 offered, and connect by cable or 5 GHz Wi-Fi. If you use the optional DualSense bridge, the app turns the TV's Game Mode on for you while you play
 (Settings → General → TV Game Mode).
 
+## The DualSense battery drains fast when I am not playing
+A DualSense that stays connected to the TV with its light bar on uses roughly 10% of its battery per hour, even idle, and the TV does not put it to sleep while an app is open. When you stop playing, leave the app and turn the gamepad off (hold the PS button for about 10 seconds), or disconnect it in the TV's Bluetooth settings. With the optional DualSense helper, the app also turns the light bar off and resets the adaptive triggers when a stream ends.
+
 ## The game opens the map when I touch the touchpad
 Some games react to a touch without a click, also with other Remote Play apps. With the DualSense helper,
 set **Settings → Controller → Controller touchpad → Click only** (version 0.5.2 or newer).

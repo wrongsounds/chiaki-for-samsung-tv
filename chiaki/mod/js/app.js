@@ -3075,6 +3075,7 @@ function stopStream(sleep) {
   state.currentVideoProfile = null;
   stopGamepadLoop();
   closeHud();
+  resetPadLights();
   if (sleep === true) {
     state.noStartUntil = Date.now() + 3000;
     state.quietUntil = Date.now() + 10000;
@@ -3234,6 +3235,7 @@ function onStreamQuit(ev) {
   state.currentVideoProfile = null;
   stopGamepadLoop();
   closeHud();
+  resetPadLights();
   var overlay = document.getElementById('stream-overlay');
   overlay.classList.remove('hidden');
   if (retry) {
@@ -3920,6 +3922,25 @@ function onPlayerIndex(index) {
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.send(JSON.stringify({ index: index }));
   } catch (e) { /* no helper: nothing else happens */ }
+}
+
+// When a stream ends, put the gamepad back to rest: light bar off and the adaptive
+// triggers back to normal. Without this they keep what the game last set (a lit
+// bar, a resistance), and the pad keeps using battery while it sits idle on the
+// menu. Uses the same helper endpoints as above; no helper, nothing happens.
+function resetPadLights() {
+  function post(path, body) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', 'http://127.0.0.1:8196/' + path, true);
+      xhr.timeout = 1000;
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.send(JSON.stringify(body));
+    } catch (e) { /* no helper: nothing else happens */ }
+  }
+  var off = '0000000000000000000000'; // 11 bytes: mode 0 = no effect
+  post('trigger', { left: off, right: off });
+  setTimeout(function() { post('led', { r: 0, g: 0, b: 0 }); }, 150);
 }
 
 // ---------------------------------------------------------------------------
