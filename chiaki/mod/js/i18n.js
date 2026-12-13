@@ -132,7 +132,7 @@
     'Vincular': 'Pair', 'Vincular automáticamente': 'Pair automatically',
     'Vincular con la consola': 'Pair with console', 'Vídeo': 'Video', '◉ Botón PS': '◉ PS button',
     'Encendida': 'On', 'En reposo': 'Rest Mode', 'Sin conexión': 'Offline',
-    'Vinculada': 'Paired', 'Sin vincular': 'Not paired', 'Despertar': 'Wake', 'Quitar': 'Remove', 'Usuario sin nombre': 'Unnamed user', 'Conectado': 'Connected',
+    'Vinculada': 'Paired', 'Sin vincular': 'Not paired', 'Despertar': 'Wake', 'Eliminar': 'Remove', 'Usuario sin nombre': 'Unnamed user', 'Conectado': 'Connected',
     'Recibiendo toque': 'Receiving touch', 'Guardado.': 'Saved.', 'Datos borrados.': 'Data deleted.',
     '¿Borrar?': 'Delete?', 'Cargando Chiaki': 'Loading Chiaki',
     'NAT: comprobando': 'NAT: checking', 'NAT: buena': 'NAT: good', 'NAT: moderada': 'NAT: moderate',

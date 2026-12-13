@@ -208,7 +208,7 @@
       pad_wait: 'Esperando al móvil', pad_on: 'Móvil conectado', pad_step3: 'Pon el móvil en horizontal y juega', pad_bt: 'Conectar mando Bluetooth',
       bt_help: 'Para conectar el mando: Ajustes › General › Administrador de dispositivos externos › Lista de dispositivos Bluetooth. Pon el mando en modo vinculación (PS + Compartir).',
       add_title: 'Tus consolas salen de tu cuenta PSN', add_desc: 'Inicia sesión y aparecerán solas. Después pulsa Vincular con código y escribe las 8 cifras que muestra la consola.',
-      wake: 'Despertar', wake_console: 'Despertar consola', pres_ready: 'Encendida', pres_standby: 'En reposo', pres_waking: 'Despertando', pres_offline: 'Sin conexión', remove: 'Quitar', remove_confirm: '¿Borrar?',
+      wake: 'Despertar', wake_console: 'Despertar consola', pres_ready: 'Encendida', pres_standby: 'En reposo', pres_waking: 'Despertando', pres_offline: 'Sin conexión', remove: 'Eliminar', remove_confirm: '¿Borrar?',
       ps4_pair: 'Vincular PS4', ps4_manual: 'Vincular PS4 sin PSN', acct_title: 'Identificador de la cuenta', acct_sub: 'El Account ID de la cuenta de tu PS4 (12 caracteres, acaba en =). No es el nombre de usuario.', acct_bad: 'Ese identificador no es válido.', acct_next: 'Continuar', ps4_desc: 'La PS4 funciona solo en la red de casa. En la PS4: Ajustes > Ajustes de conexión de uso a distancia > Añadir dispositivo.',
       direct_title: 'Conexión directa en casa', direct_desc: 'Vincula una vez y conectará mucho antes. En la PS5: Ajustes > Sistema > Uso a distancia > Vincular dispositivo.',
       direct_on: 'Vinculada', direct_off: 'Sin vincular', direct_pair: 'Vincular con código', direct_unpair: 'Quitar vinculación', rp_direct: 'Conexión directa en casa',

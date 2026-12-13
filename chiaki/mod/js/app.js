@@ -1516,7 +1516,7 @@ function renderConsoleList() {
                 ? '<button class="cc-btn" tabindex="0" data-act="wake">Despertar</button>' : '') +
               (e.saved && firstProfile
                 ? '<button class="cc-btn cc-del" tabindex="0" data-id="' + escapeHtml(firstProfile.id) +
-                  '" data-del="' + escapeHtml(firstProfile.id) + '">Quitar</button>'
+                  '" data-del="' + escapeHtml(firstProfile.id) + '">Eliminar</button>'
                 : '') +
             '</span>') +
       '</div>' +
