@@ -812,7 +812,11 @@ window.ChiakiTizen = {
       netTest: Module.cwrap('ct_net_test', null, ['string', 'number']),
       psnStunGather: Module.cwrap('ct_psn_stun_gather', 'number', ['string', 'string']),
       psnPunch: Module.cwrap('ct_psn_punch', 'number',
-        ['string', 'number', 'string', 'string', 'number', 'number'])
+        ['string', 'number', 'string', 'string', 'number', 'number']),
+      // Party chat microphone (see micInit() below and ct_mic_* in bridge.cc)
+      micInit: Module.cwrap('ct_mic_init', null, []),
+      micFrame: Module.cwrap('ct_mic_frame', null, ['number', 'number']),
+      micToggle: Module.cwrap('ct_mic_toggle', null, ['number'])
     };
 
     // Expose the transport to the PSN signaling module (fire-and-forget; the
@@ -886,6 +890,7 @@ window.ChiakiTizen = {
       case 'haptic': onHaptic(ev.l, ev.r); break;
       case 'triggerEffects': onTriggerEffects(ev.left, ev.right); break;
       case 'ledColor': onLedColor(ev.r, ev.g, ev.b); break;
+      case 'micState': onMicState(ev); break;
       case 'playerIndex': onPlayerIndex(ev.index); break;
       case 'streamStats':
         state.lastStats = { kbps: ev.kbps, fps: ev.fps, width: ev.width,
@@ -3076,6 +3081,7 @@ function stopStream(sleep) {
   stopGamepadLoop();
   closeHud();
   resetPadLights();
+  stopMicCapture();
   if (sleep === true) {
     state.noStartUntil = Date.now() + 3000;
     state.quietUntil = Date.now() + 10000;
@@ -3236,6 +3242,7 @@ function onStreamQuit(ev) {
   stopGamepadLoop();
   closeHud();
   resetPadLights();
+  stopMicCapture();
   var overlay = document.getElementById('stream-overlay');
   overlay.classList.remove('hidden');
   if (retry) {
@@ -3359,6 +3366,7 @@ function openHud() {
   hideStreamTip();
   state.hudOpen = true;
   updateRumbleButton();
+  updateMicButton();
   document.getElementById('stream-hud').classList.remove('hidden');
   state.hudFocusIndex = 0;
   populateHud();
@@ -3396,6 +3404,7 @@ function hudActivate() {
   if (el.id === 'hud-home') pulsePs();
   else if (el.id === 'hud-close') closeHud();
   else if (el.id === 'hud-rumble') cycleRumbleLevel();
+  else if (el.id === 'hud-mic') micHudActivate();
   else if (el.id === 'hud-reconnect') {
     var again = state.lastEntry;
     stopStream();
@@ -3982,6 +3991,98 @@ function resetPadLights() {
   var off = '0000000000000000000000'; // 11 bytes: mode 0 = no effect
   post('trigger', { left: off, right: off });
   setTimeout(function() { post('led', { r: 0, g: 0, b: 0 }); }, 150);
+}
+
+// --- Party chat microphone --------------------------------------------------
+//
+// Captures the browser's microphone and feeds it to the console's party
+// chat, same as a real DualSense or headset mic. Matches chiaki-ng's own
+// desktop app (see ct_mic_init in bridge.cc): 48 kHz, mono duplicated into
+// both channels, 10 ms (480-sample) frames. Starts muted every session —
+// pressing the in-game menu's Microphone button once turns it on and
+// unmutes it; pressing it again just mutes/unmutes, it does not stop the
+// capture (stopMicCapture, called when the stream ends, does that).
+var mic = { ctx: null, src: null, proc: null, stream: null,
+  active: false, muted: true, starting: false, pendingUnmute: false, pending: [] };
+
+function micHudLabel() {
+  if (!mic.active) return 'Micrófono: Apagado';
+  return mic.muted ? 'Micrófono: Silenciado' : 'Micrófono: Encendido';
+}
+function updateMicButton() {
+  var b = document.getElementById('hud-mic');
+  if (b) b.textContent = micHudLabel();
+}
+function onMicState(ev) {
+  if (ev.active === true && mic.pendingUnmute) {
+    mic.pendingUnmute = false;
+    mic.muted = false;
+    C.micToggle(0);
+  } else if (ev.active === false) {
+    mic.pendingUnmute = false;
+  }
+  updateMicButton();
+}
+function micSendFrame(samples) {
+  if (!C || !C.micFrame || !Module || !Module._malloc) return;
+  var ptr = Module._malloc(960 * 2); // 960 int16 samples (480 frames x stereo)
+  var base = ptr >> 1;
+  for (var i = 0; i < 480; i++) {
+    var v = Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32767)));
+    Module.HEAP16[base + i * 2] = v;
+    Module.HEAP16[base + i * 2 + 1] = v; // mono -> both channels
+  }
+  C.micFrame(ptr, 960);
+  Module._free(ptr);
+}
+function micStart() {
+  if (mic.active || mic.starting) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  mic.starting = true;
+  navigator.mediaDevices.getUserMedia({ audio: {
+    channelCount: 1, sampleRate: 48000, echoCancellation: true, noiseSuppression: true
+  } }).then(function(stream) {
+    mic.stream = stream;
+    mic.ctx = new (window.AudioContext || window.webkitAudioContext)({ sample_rate: 48000 });
+    mic.src = mic.ctx.createMediaStreamSource(stream);
+    // ScriptProcessorNode is deprecated but needs no separate AudioWorklet
+    // module file; it only fires while connected through to the destination,
+    // so it is wired up silently (nothing is written to the output buffer).
+    mic.proc = mic.ctx.createScriptProcessor(512, 1, 1);
+    mic.pending = [];
+    mic.proc.onaudioprocess = function(ev) {
+      if (!mic.active) return;
+      var input = ev.inputBuffer.getChannelData(0);
+      for (var i = 0; i < input.length; i++) mic.pending.push(input[i]);
+      while (mic.pending.length >= 480) micSendFrame(mic.pending.splice(0, 480));
+    };
+    mic.src.connect(mic.proc);
+    mic.proc.connect(mic.ctx.destination);
+    mic.active = true;
+    mic.starting = false;
+    mic.pendingUnmute = true;
+    C.micInit();
+    updateMicButton();
+  }, function(e) {
+    mic.starting = false; // getUserMedia denied or no mic: button stays "Apagado"
+  });
+}
+function micHudActivate() {
+  if (!mic.active) { micStart(); return; }
+  mic.muted = !mic.muted;
+  C.micToggle(mic.muted ? 1 : 0);
+  updateMicButton();
+}
+function stopMicCapture() {
+  if (mic.proc) { mic.proc.disconnect(); mic.proc.onaudioprocess = null; mic.proc = null; }
+  if (mic.src) { mic.src.disconnect(); mic.src = null; }
+  if (mic.stream) { mic.stream.getTracks().forEach(function(t) { t.stop(); }); mic.stream = null; }
+  if (mic.ctx) { mic.ctx.close(); mic.ctx = null; }
+  mic.active = false;
+  mic.muted = true;
+  mic.starting = false;
+  mic.pendingUnmute = false;
+  mic.pending = [];
 }
 
 // ---------------------------------------------------------------------------
