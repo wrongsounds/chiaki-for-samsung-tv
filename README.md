@@ -49,7 +49,7 @@ Get it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/rele
 They use the main engine: up to 1080p at 60 fps, H.265 and HDR with a PS5, rumble, and the DualSense touchpad and
 gyroscope with the optional helper. Three TVs from this range have been tried so far (2021, 2022 and 2024); nothing from
 2023 or 2025 yet. On 2025 models a compatible video mode is used automatically; it is not confirmed on a real TV.
-If you have one, a [test report](../../issues/new?template=tv-test-report.yml) helps a lot.
+If you have one, a [test report](../../discussions/6) helps a lot.
 
 ## Older TVs (2016 to 2020)
 The same app now also runs on older Samsung TVs. It checks what the TV can do and starts the matching engine, so there is
@@ -168,7 +168,7 @@ gamepad's PS button opens Samsung's own menu. See [dualsense-bridge/README.md](d
 
 Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one.
 
-Tried it on another TV? [Open a test report](../../issues/new?template=tv-test-report.yml) and it will be added here.
+Tried it on another TV? [Add a comment](../../discussions/6) and it will be added here.
 
 ## Other devices
 This app is for Samsung TVs. For anything else, these are separate community projects. They are not affiliated with this

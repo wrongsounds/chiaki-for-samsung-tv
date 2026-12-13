@@ -2,8 +2,8 @@
 
 Thanks for helping. The most useful things, in order:
 
-1. **Test report for your TV.** Use the [TV test report](https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new?template=tv-test-report.yml)
-   form, especially for 2022 to 2025 models, which have not been tried yet.
+1. **Test report for your TV.** Add a comment to the [compatibility list](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions/6),
+   especially for 2023 and 2025 models, which have not been tried yet (see the [tested TVs table](README.md#tested-tvs)).
 2. **Bug reports.** Use the [bug report](https://github.com/wrongsounds/chiaki-for-samsung-tv/issues/new?template=bug-report.yml)
    form. In the app, Settings → Maintenance has a QR that opens it with your version and model filled in, and
    "View report" shows technical data you can paste.
