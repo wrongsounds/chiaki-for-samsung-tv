@@ -117,7 +117,7 @@
     var videoRoot = root;
     root = rootGeneral;
 
-    var lr = row('Idioma / Language', null);
+    var lr = row('Idioma', null);
     var lseg = el('div', 'ps5-seg');
     ((window.I18N && window.I18N.langs) || [['es', 'Español'], ['en', 'English']]).forEach(function(l) {
       var b = el('button', l[0] === (window.I18N ? window.I18N.lang : 'es') ? 'on' : null, l[1]);
