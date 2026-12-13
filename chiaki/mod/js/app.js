@@ -3203,12 +3203,11 @@ function showStreamWarn(losing) {
 }
 
 var RETRY_CAPS = [15000, 8000, 6000, 4000];
-// Settings > General > Automatic reconnection: 0 (off), 2 (default) or 4 attempts.
+// Settings > General > Reconnect if it drops: on (4 attempts, default) or off (0).
 function retryLimit() {
-  var v = 2;
-  try { var raw = localStorage.getItem('retryMax'); if (raw !== null) v = parseInt(raw, 10); } catch (e) {}
-  if (isNaN(v)) v = 2;
-  return Math.max(0, Math.min(RETRY_CAPS.length, v));
+  var raw = null;
+  try { raw = localStorage.getItem('retryMax'); } catch (e) {}
+  return raw === '0' ? 0 : RETRY_CAPS.length;
 }
 function shouldAutoRetry(ev) {
   return ev && ev.isError && state.lastEntry && state.retryCount < retryLimit() &&

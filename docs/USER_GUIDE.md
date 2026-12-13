@@ -19,7 +19,7 @@ The first time the app opens (and only then; updating never shows it) a short we
 
 Open **Settings** from the home screen. It has six tabs (five on older TVs, which have no Controller tab); with a gamepad, **L1 / R1** switch between them (and between **Add console** and **Settings** on the home screen):
 
-- **General**: language, **Connect on start**, **Automatic reconnection** (off, 2 or 4 attempts), **On-screen stats** (a discreet line with fps and Mbps while playing) and the **In-game menu shortcut** (L1 + R1 + L3 + R3, only L3 + R3, or only the yellow button of the TV remote). Older TVs only have language and Connect on start.
+- **General**: language, **Connect on start**, **Reconnect if it drops** (yes or no), **On-screen stats** (a discreet line with fps and Mbps while playing) and the **In-game menu shortcut** (L1 + R1 + L3 + R3, only L3 + R3, or only the yellow button of the TV remote). Older TVs only have language and Connect on start.
 - **Controller**: a main box with the controller in use (PS5, PS4, Xbox or generic icon), a **Bluetooth** button that opens the TV's Bluetooth settings, **Phone as controller** and **Test the controller** (shows buttons, sticks and triggers live; hold ○ or press Back to leave). Below: rumble strength and touchpad mode.
 - **Video**: quality (presets, resolution, frame rate, bitrate, codec), the optional network test and **Auto quality**. Settings can apply to all consoles or to one console.
 - **PSN session**:

@@ -171,8 +171,9 @@
       [['0', 'Apagadas'], ['1', 'Activadas']]));
     root.appendChild(choiceRow('Atajo del menú de la partida', 'Cómo abrir el menú con el mando. El botón amarillo de la tele siempre funciona.', 'menuShortcut', 'normal',
       [['normal', 'L1 + R1 + L3 + R3'], ['sticks', 'L3 + R3'], ['off', 'Solo amarillo']]));
-    root.appendChild(choiceRow('Reconexión automática', 'Si se corta la conexión, se reconecta con una calidad más baja.', 'retryMax', '2',
-      [['0', 'Apagada'], ['2', '2 intentos'], ['4', '4 intentos']]));
+    try { var rm = localStorage.getItem('retryMax'); if (rm !== null && rm !== '0' && rm !== '4') localStorage.setItem('retryMax', '4'); } catch (e) {}
+    root.appendChild(choiceRow('Reconectar si se corta', 'Si se corta la conexión, la app vuelve a conectar sola con menos calidad.', 'retryMax', '4',
+      [['4', 'Sí'], ['0', 'No']]));
     root = rootPad;
 
     var hr = row('Vibración del mando', 'Intensidad de la vibración, en el juego y en los menús.');
