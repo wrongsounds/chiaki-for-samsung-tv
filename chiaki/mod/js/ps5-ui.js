@@ -433,7 +433,35 @@
   // ---- spatial navigation in Settings -------------------------------------
   function visible(e) { return e.offsetParent !== null; }
 
+  // Up / Down inside the settings lists move from row to row (to the button of the next row that is
+  // nearest horizontally), so a row whose buttons sit far to the side is not skipped.
+  function rowStep(code) {
+    if (code !== UP && code !== DOWN) return undefined;
+    var cur = document.activeElement;
+    var page = document.querySelector('.settings-page.active');
+    if (!cur || !page || !page.contains(cur)) return undefined;
+    var blocks = Array.prototype.filter.call(page.querySelectorAll('.ps5-row, .pad-hero'), function(b) {
+      return visible(b) && b.querySelector('[data-nav]');
+    });
+    var block = cur.closest ? cur.closest('.ps5-row, .pad-hero') : null;
+    var i = blocks.indexOf(block);
+    if (i < 0) return undefined;
+    var target = blocks[i + (code === DOWN ? 1 : -1)];
+    if (!target) return code === UP ? (document.querySelector('.settings-tab.active') || undefined) : undefined;
+    var r = cur.getBoundingClientRect(), cx = r.left + r.width / 2;
+    var best = null, bestD = Infinity;
+    Array.prototype.forEach.call(target.querySelectorAll('[data-nav]'), function(e) {
+      if (!visible(e)) return;
+      var b = e.getBoundingClientRect();
+      var d = Math.abs(b.left + b.width / 2 - cx);
+      if (d < bestD) { bestD = d; best = e; }
+    });
+    return best || undefined;
+  }
+
   function spatial(code) {
+    var viaRow = rowStep(code);
+    if (viaRow) return viaRow;
     var cur = document.activeElement;
     var scr = document.querySelector('.screen.active');
     var list = Array.prototype.filter.call(
