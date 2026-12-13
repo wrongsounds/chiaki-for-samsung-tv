@@ -917,3 +917,22 @@ body.input-pad .settings-tabs .shoulder { display: inline-block; }
 .settings-desc { flex: 0 0 auto; box-sizing: border-box; height: 74px; margin: 8px 6px 0; padding: 0 6px; display: flex; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); background: none; font-size: 23px; line-height: 1.3; color: #9aa3c0; overflow: hidden; }
 .settings-desc.hidden { display: none; }
 .pad-hero { margin-top: 0; }
+
+/* Controller photo as the background of the main box, fading out to the right like the console on the home cards */
+.pad-hero { position: relative; overflow: hidden; padding-left: 440px; }
+.pad-hero::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 560px; pointer-events: none;
+  background: url("../img/dualsense.png") no-repeat left 10px center; background-size: auto 112%;
+  opacity: 0.35; -webkit-filter: grayscale(1) brightness(0.8); filter: grayscale(1) brightness(0.8);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 100%);
+}
+.pad-hero.on::before { opacity: 0.9; -webkit-filter: none; filter: none; }
+.pad-hero.phone::before { display: none; }
+.pad-hero::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 640px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(42,140,240,0.18), rgba(42,140,240,0));
+}
+.pad-hero-main { position: relative; z-index: 1; }
+.pad-hero-art { position: absolute; left: 60px; top: 50%; margin: 0; width: 230px; margin-top: -115px; z-index: 1; }
+.pad-hero-art #pad-art-pad, .pad-hero-art .pad-hero-tag { display: none; }

@@ -2537,6 +2537,7 @@ function updatePadSettings() {
   hero.classList.toggle('on', on);
   var bt = document.getElementById('btn-set-bluetooth');
   if (bt) bt.textContent = on ? 'Cambiar mando' : 'Bluetooth';
+  hero.classList.toggle('phone', phone);
   document.getElementById('pad-art-pad').classList.toggle('hidden', phone);
   document.getElementById('pad-art-phone').classList.toggle('hidden', !phone);
   document.getElementById('pad-art-tag').textContent = tag;
