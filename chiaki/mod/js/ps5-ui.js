@@ -24,7 +24,7 @@
   var built = false;
   var presetDesc = null;
   var ps4Note = null;
-  var PRESET_HELP = 'Elige uno y ajusta después los detalles si quieres.';
+  var PRESET_HELP = 'Elige un punto de partida y afina los detalles si quieres.';
   var PRESET_CUSTOM = 'Personalizado: has cambiado algún detalle.';
   var root = null;
   var profRow = null, profSeg = null, profClear = null, profSig = '';
@@ -131,7 +131,7 @@
     lr.appendChild(lseg);
     root.appendChild(lr);
 
-    var ar = row('Conectar al abrir', 'Si solo hay una consola, conecta sola. Cualquier tecla lo cancela.');
+    var ar = row('Conectar al abrir', 'Con una sola consola, se conecta al abrir la app. Cualquier tecla lo cancela.');
     var aseg = el('div', 'ps5-seg');
     var acur = '0';
     try { acur = localStorage.getItem('autoConnect') === '1' ? '1' : '0'; } catch (e) {}
@@ -167,15 +167,15 @@
       r.appendChild(sg);
       return r;
     }
-    root.appendChild(choiceRow('Reconexión automática', 'Si se corta la conexión, vuelve a conectar con menos carga.', 'retryMax', '2',
+    root.appendChild(choiceRow('Reconexión automática', 'Si se corta la conexión, se reconecta con una calidad más baja.', 'retryMax', '2',
       [['0', 'Apagada'], ['2', '2 intentos'], ['4', '4 intentos']]));
-    root.appendChild(choiceRow('Estadísticas en pantalla', 'Una línea discreta con los fps y los Mbps mientras juegas.', 'showStats', '0',
+    root.appendChild(choiceRow('Estadísticas en pantalla', 'Muestra los fps y los Mbps en una esquina mientras juegas.', 'showStats', '0',
       [['0', 'Apagadas'], ['1', 'Activadas']]));
-    root.appendChild(choiceRow('Atajo del menú de la partida', 'Con el mando. El botón amarillo del mando de la tele siempre lo abre.', 'menuShortcut', 'normal',
+    root.appendChild(choiceRow('Atajo del menú de la partida', 'Cómo abrir el menú con el mando. El botón amarillo de la tele siempre funciona.', 'menuShortcut', 'normal',
       [['normal', 'L1 + R1 + L3 + R3'], ['sticks', 'L3 + R3'], ['off', 'Solo amarillo']]));
     root = rootPad;
 
-    var hr = row('Vibración del mando', 'Más bajo = menos vibración, en el juego y en los menús.');
+    var hr = row('Vibración del mando', 'Intensidad de la vibración, en el juego y en los menús.');
     var hseg = el('div', 'ps5-seg');
     var hcur = 'soft';
     try { hcur = localStorage.getItem('hapticsLevel') || 'soft'; } catch (e) {}
@@ -193,7 +193,7 @@
     hr.appendChild(hseg);
     root.appendChild(hr);
 
-    var tr = row('Panel táctil del mando', 'Solo al pulsar: rozarlo no hace nada. Necesita el complemento DualSense.');
+    var tr = row('Panel táctil del mando', 'Con «Solo al pulsar», rozar el panel no hace nada. Requiere el complemento DualSense.');
     var tseg = el('div', 'ps5-seg');
     var tcur = '0';
     try { tcur = localStorage.getItem('touchClickOnly') === '1' ? '1' : '0'; } catch (e) {}
@@ -212,7 +212,7 @@
     root.appendChild(tr);
     root = videoRoot;
 
-    profRow = row('Ajustes para', 'Cada consola puede tener su propia calidad. Pulsa Guardar para aplicarla.');
+    profRow = row('Ajustes para', 'Cada consola puede tener su propia calidad. Guarda para aplicar los cambios.');
     profSeg = el('div', 'ps5-seg');
     profRow.appendChild(profSeg);
     profClear = el('button', null, 'Usar los generales');
@@ -228,7 +228,7 @@
     root.appendChild(el('div', 'ps5-preset-title', 'Calidad de vídeo'));
     root.appendChild(netRow());
 
-    var qr = row('Calidad automática', 'Tras una sesión con cortes, la siguiente empieza con menos calidad; tras dos sesiones limpias, vuelve a subir.');
+    var qr = row('Calidad automática', 'Baja la calidad de la siguiente sesión si la conexión falló y la recupera tras dos sesiones estables.');
     var qseg = el('div', 'ps5-seg');
     var qcur = '0';
     try { qcur = localStorage.getItem('autoQuality') === '1' ? '1' : '0'; } catch (e) {}
@@ -245,7 +245,7 @@
     });
     qr.appendChild(qseg);
     root.appendChild(qr);
-    var pr = row('Preajuste', 'Elige uno y ajusta después los detalles si quieres.');
+    var pr = row('Preajuste', 'Elige un punto de partida y afina los detalles si quieres.');
     var pseg = el('div', 'ps5-seg');
     presetDesc = pr.querySelector('p');
     PRESETS.forEach(function(p) {
@@ -262,31 +262,31 @@
     pr.appendChild(pseg);
     root.appendChild(pr);
 
-    var r1 = row('Resolución', 'Más resolución = imagen más nítida, pero necesita más ancho de banda.');
-    ps4Note = el('p', 'ps4-note', 'Una PS4 normal o Slim llega como mucho a 720p.');
+    var r1 = row('Resolución', 'Más resolución da una imagen más nítida y necesita más ancho de banda.');
+    ps4Note = el('p', 'ps4-note', 'La PS4 y la PS4 Slim llegan como máximo a 720p.');
     ps4Note.style.display = 'none';
     r1.querySelector('.ps5-row-text').appendChild(ps4Note);
     r1.appendChild(buildSegment('res'));
     root.appendChild(r1);
 
-    var r2 = row('Fluidez', '60 fps se ve más suave en juegos de acción.');
+    var r2 = row('Fluidez', '60 fps se nota más en juegos de acción.');
     r2.appendChild(buildSegment('fps'));
     root.appendChild(r2);
 
-    var r3 = row('Calidad en casa (Wi-Fi / cable)', 'Auto deja que la consola decida.');
+    var r3 = row('Calidad en casa (Wi-Fi / cable)', 'En Auto, la consola elige la calidad.');
     r3.appendChild(buildSlider('local'));
     root.appendChild(r3);
 
-    var r4 = row('Calidad por internet', 'Más bajo = menos cortes fuera de casa.');
+    var r4 = row('Calidad por internet', 'Un valor más bajo evita cortes fuera de casa.');
     r4.appendChild(buildSlider('remote'));
     root.appendChild(r4);
 
-    var r5 = row('Códec de vídeo', 'H.265 comprime mejor; HDR10 añade rango dinámico si tu tele lo soporta.');
+    var r5 = row('Códec de vídeo', 'H.265 comprime mejor. HDR10 añade rango dinámico si tu tele es compatible.');
     r5.appendChild(buildSegment('codec'));
     root.appendChild(r5);
 
     root.appendChild(el('div', 'ps5-preset-title', 'Avanzado'));
-    var vr = row('Modo de vídeo compatible', 'Automático lo usa en teles de 2025 en adelante. Actívalo si la imagen sale negra o congelada.');
+    var vr = row('Modo de vídeo compatible', 'En Automático se activa en teles de 2025 en adelante. Actívalo si la imagen sale negra o congelada.');
     var vseg = el('div', 'ps5-seg');
     var vcur = 'auto';
     try { vcur = localStorage.getItem('videoCompat') || 'auto'; } catch (e) {}
@@ -318,14 +318,14 @@
 
   // Optional network test. The two buttons are kept (only their text changes) so
   // the remote does not lose its place.
-  var NET_HELP = 'Opcional. Comprueba si la conexión con tu consola es estable y te recomienda una calidad.';
+  var NET_HELP = 'Opcional. Comprueba la conexión con tu consola y recomienda una calidad.';
   var NET_RESULT = {
-    max: ['good', 'Red buena: estable y sin pérdidas. Te va bien Máxima calidad.'],
-    balanced: ['fair', 'Red normal: algún altibajo. Te va bien Equilibrado.'],
-    fast: ['weak', 'Red débil: se pierden datos o va a tirones. Te va mejor Rápido.'],
+    max: ['good', 'Red buena: estable y sin pérdidas. Recomendado: Máxima calidad.'],
+    balanced: ['fair', 'Red normal: algún altibajo. Recomendado: Equilibrado.'],
+    fast: ['weak', 'Red débil: se pierden datos o va a tirones. Recomendado: Rápido.'],
     none: ['weak', 'La consola no responde. Enciéndela o ponla en reposo y repite.'],
     // In rest mode the console answers at an uneven pace, so only losses count.
-    restLost: ['fair', 'Se pierde algún dato. Te va bien Equilibrado.'],
+    restLost: ['fair', 'Se pierde algún dato. Recomendado: Equilibrado.'],
     restOk: ['good', 'No se pierde nada. Para recomendarte calidad, enciende la consola y repite.']
   };
   function netRow() {
