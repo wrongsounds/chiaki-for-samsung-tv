@@ -49,8 +49,8 @@ Get it from [Releases](https://github.com/wrongsounds/chiaki-for-samsung-tv/rele
 
 ## Newer TVs (2021 and later)
 They use the main engine: up to 1080p at 60 fps, H.265 and HDR with a PS5, rumble, and the DualSense touchpad and
-gyroscope with the optional helper. Three TVs from this range have been tried so far (2021, 2022 and 2024); nothing from
-2023 or 2025 yet. On 2025 models a compatible video mode is used automatically; it is not confirmed on a real TV.
+gyroscope with the optional helper. Five TVs from this range have been tried so far (2021, 2022, 2023 and 2024); nothing
+from 2025 yet. On 2025 models a compatible video mode is used automatically; it is not confirmed on a real TV.
 If you have one, a [test report](../../discussions/6) helps a lot.
 
 ## Older TVs (2016 to 2020)
@@ -167,6 +167,8 @@ gamepad's PS button opens Samsung's own menu. See [dualsense-bridge/README.md](d
 | Samsung UE65RU8005 (Tizen 5.0) | 2019 | PS5 | Works with the older-TV engine, about 10 seconds to settle, then stable (user report) |
 | Samsung QN55LS03BAFXZC, The Frame (Tizen 6.5) | 2022 | PS5 | Streams with the main engine once the console PIN is entered on the PS5; the PIN window fix is in 0.5.9 and later (user report) |
 | Samsung QE55S90DAEXXU | 2024 | PS5 | Works with the main engine (user report) |
+| Samsung QE55Q60BAUXCE (Q60B) | 2022 | PS5 | Works with the main engine, 1080p at 60 fps over 5 GHz Wi-Fi with 0.6.0 (user report) |
+| Samsung QN90C | 2023 | PS5 | Works with the main engine over Wi-Fi (user report) |
 
 Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one.
 
