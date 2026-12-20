@@ -4,9 +4,10 @@ Only the latest stable version receives fixes.
 
 ## Reporting a vulnerability
 
-Please do **not** put exploit details in a public issue. Open an issue titled "Security" that only says you found a
-problem and which part it affects (the app, the installer, the DualSense helper or the project page). I will reply and
-agree on how to receive the details.
+Please do **not** report security problems in a public issue. Use
+[**Report a vulnerability**](https://github.com/wrongsounds/chiaki-for-samsung-tv/security/advisories/new) in the
+Security tab: only you and the maintainer can see the report. Say which part it affects (the app, the installer, the
+DualSense helper or the project page) and how to reproduce it.
 
 ## What the app handles
 
