@@ -322,6 +322,34 @@ void DispatchToWorker(std::function<void()> fn)
 // Contadores de recuperación de red (los lee el evento streamStats).
 static std::atomic<unsigned> g_cnt_resend{0}, g_cnt_fec{0}, g_cnt_idr{0};
 
+// Motivo del último fallo de emparejamiento, sacado de los logs de regist.c:
+// esa librería no lo expone en ChiakiRegistEvent, solo lo registra como texto.
+// RegistStartImpl lo reinicia a "unknown" antes de cada intento; LogCb lo
+// actualiza según lo que vea; RegistCb lo lee al terminar con fallo.
+static std::atomic<int> g_regist_fail_reason{0};
+enum {
+	REGIST_FAIL_UNKNOWN = 0,
+	REGIST_FAIL_NETWORK = 1,
+	REGIST_FAIL_TIMEOUT = 2,
+	REGIST_FAIL_PIN = 3,
+	REGIST_FAIL_ACCOUNT = 4,
+	REGIST_FAIL_IN_USE = 5,
+	REGIST_FAIL_VERSION = 6,
+};
+static const char *RegistFailReasonStr(int reason)
+{
+	switch(reason)
+	{
+		case REGIST_FAIL_NETWORK: return "network";
+		case REGIST_FAIL_TIMEOUT: return "timeout";
+		case REGIST_FAIL_PIN: return "pin";
+		case REGIST_FAIL_ACCOUNT: return "account";
+		case REGIST_FAIL_IN_USE: return "in_use";
+		case REGIST_FAIL_VERSION: return "version";
+		default: return "unknown";
+	}
+}
+
 // Medidas del audio (se leen y reinician en cada streamStats).
 static std::atomic<unsigned> g_audio_plc{0};
 static std::atomic<long long> g_audio_gap_max_us{0}, g_audio_last_us{0};
@@ -342,6 +370,27 @@ static void CountingAudioCb(uint8_t *buf, size_t buf_size, void *user)
 void LogCb(ChiakiLogLevel level, const char *msg, void *user)
 {
 	(void)user;
+	if(msg)
+	{
+		// Motivo del emparejamiento, en orden: lo de más abajo pisa lo de
+		// arriba, así que el último log visto (el más concreto, normalmente)
+		// es el que queda. Frases literales de regist.c/session.c.
+		if(std::strstr(msg, "Regist connect failed") ||
+			std::strstr(msg, "Regist failed to getaddrinfo") ||
+			std::strstr(msg, "Regist search failed") ||
+			std::strstr(msg, "eventually failed to connect"))
+			g_regist_fail_reason.store(REGIST_FAIL_NETWORK, std::memory_order_relaxed);
+		else if(std::strstr(msg, "Regist timed out"))
+			g_regist_fail_reason.store(REGIST_FAIL_TIMEOUT, std::memory_order_relaxed);
+		else if(std::strstr(msg, "Regist failed, probably invalid PIN"))
+			g_regist_fail_reason.store(REGIST_FAIL_PIN, std::memory_order_relaxed);
+		else if(std::strstr(msg, "Invalid PSN ID"))
+			g_regist_fail_reason.store(REGIST_FAIL_ACCOUNT, std::memory_order_relaxed);
+		else if(std::strstr(msg, "Remote is already in use"))
+			g_regist_fail_reason.store(REGIST_FAIL_IN_USE, std::memory_order_relaxed);
+		else if(std::strstr(msg, "RP-Version mismatch"))
+			g_regist_fail_reason.store(REGIST_FAIL_VERSION, std::memory_order_relaxed);
+	}
 	if(msg)
 	{
 		if(std::strstr(msg, "Takion Send Buffer re-sending packet"))
@@ -862,9 +911,14 @@ void RegistCb(ChiakiRegistEvent *event, void *user)
 				break;
 			}
 		case CHIAKI_REGIST_EVENT_TYPE_FINISHED_FAILED:
+		{
 			CT_CHECKPOINT("RegistCb failed");
-			EmitEvent("registFinished", "\"success\":false");
+			std::string fields = "\"success\":false,\"error\":\"";
+			fields += RegistFailReasonStr(g_regist_fail_reason.load(std::memory_order_relaxed));
+			fields += "\"";
+			EmitEvent("registFinished", fields);
 			break;
+		}
 		case CHIAKI_REGIST_EVENT_TYPE_FINISHED_CANCELED:
 			CT_CHECKPOINT("RegistCb canceled");
 			EmitEvent("registFinished", "\"success\":false,\"canceled\":true");
@@ -1228,6 +1282,7 @@ void RegistStartImpl(const char *host, int ps5, const char *psn_account_id_b64, 
 	}
 	CT_CHECKPOINT("regist_start base64 decode done");
 
+	g_regist_fail_reason.store(REGIST_FAIL_UNKNOWN, std::memory_order_relaxed);
 	CT_CHECKPOINT("chiaki_regist_start begin");
 	ChiakiErrorCode err = chiaki_regist_start(&g_state->regist, &g_state->log, &info, RegistCb, g_state);
 	CT_CHECKPOINT("chiaki_regist_start done");

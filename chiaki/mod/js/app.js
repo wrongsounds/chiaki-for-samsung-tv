@@ -1899,6 +1899,16 @@ function submitAutoRegist() {
   });
 }
 
+// Reasons reported by the engine when pairing fails
+var REGIST_ERRORS = {
+  network: 'No se pudo conectar con la consola. Revisa la IP y que la consola y la tele estén en la misma red.',
+  timeout: 'La consola no respondió a tiempo. Comprueba que esté encendida y vuelve a intentarlo.',
+  pin: 'La consola ha rechazado el código de vinculación. Genera uno nuevo e inténtalo otra vez.',
+  account: 'El Account ID no es válido para vincular. Revisa que sea el de la cuenta de la consola.',
+  in_use: 'La consola ya está ocupada con otra sesión. Ciérrala o reinicia la consola.',
+  version: 'La versión de uso a distancia de la consola no es compatible. Actualiza el software de la consola.'
+};
+
 function onRegistFinished(ev) {
   var status = document.getElementById('regist-status');
   C.registStop();
@@ -1918,7 +1928,9 @@ function onRegistFinished(ev) {
     restartDiscovery(); // start polling the newly-paired console's status
     setTimeout(function() { show('consoles'); renderConsoleList(); }, 1200);
   } else {
-    status.textContent = ev.error ? ('No se pudo vincular: ' + ev.error)
+    var reason = ev.error === 'unknown' ? '' : ev.error;
+    status.textContent = Object.prototype.hasOwnProperty.call(REGIST_ERRORS, reason) ? REGIST_ERRORS[reason]
+      : reason ? ('No se pudo vincular: ' + reason)
       : 'No se pudo vincular. Revisa el código y que el uso a distancia esté activado.';
     status.className = 'status err';
   }
