@@ -169,6 +169,7 @@ gamepad's PS button opens Samsung's own menu. See [dualsense-bridge/README.md](d
 | Samsung QE55S90DAEXXU | 2024 | PS5 | Works with the main engine (user report) |
 | Samsung QE55Q60BAUXCE (Q60B) | 2022 | PS5 | Works with the main engine, 1080p at 60 fps over 5 GHz Wi-Fi with 0.6.0 (user report) |
 | Samsung QN90C | 2023 | PS5 | Works with the main engine over Wi-Fi (user report) |
+| Samsung QE75Q7FNA (Tizen 4.0) | 2018 | - | Works with the older-TV engine, no issues; console test pending (user report) |
 
 Models from 2021 onwards use the main engine; 2016 to 2020 use the older-TV one.
 
