@@ -60,8 +60,18 @@ On the PS5: Settings → System → Remote Play → Link Device. It shows an 8-d
 Settings → Remote Play Connection Settings → Add Device.
 
 ## The picture is blurry or stutters
-Open Settings and lower the resolution or bitrate, or pick the **Fast** preset. Each console can have its own profile.
-A wired connection (or 5 GHz Wi‑Fi close to the router) makes the biggest difference.
+The network matters most: connect the TV by cable or use 5 GHz Wi‑Fi close to the router. Then, in Settings → Video,
+you can run the **network test**, which suggests a quality.
+
+For a sharper picture, pick 1080p and, with a PS5 on a TV from 2021 or newer, the H.265 codec. Raise the bitrate step by
+step; if stutter or broken blocks appear, go back one step. On a PS4 other than the Pro the limit is 720p.
+
+If it stutters, do the opposite: lower the resolution or bitrate, or pick the **Fast** preset. Each console can have its
+own profile.
+
+## The PSN session stopped working
+If playing over the internet or pairing through PSN starts failing, the saved session may have expired. In
+Settings → PSN session press **Sign out** and sign in again with the QR code. Your paired consoles are kept.
 
 ## The picture is black or frozen on a newer TV
 From version 0.5.2 a compatible video mode is used automatically on TVs from 2025. If the picture is still black or
