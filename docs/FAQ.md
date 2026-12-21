@@ -71,7 +71,8 @@ own profile.
 
 ## The PSN session stopped working
 If playing over the internet or pairing through PSN starts failing, the saved session may have expired. In
-Settings → PSN session press **Sign out** and sign in again with the QR code. Your paired consoles are kept.
+Settings → PSN session press **Sign out** and sign in again with the QR code. On TVs from 2021 or newer your paired consoles
+are kept; on 2016 to 2020 TVs they are removed and you have to pair them again.
 
 ## The picture is black or frozen on a newer TV
 From version 0.5.2 a compatible video mode is used automatically on TVs from 2025. If the picture is still black or
