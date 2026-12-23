@@ -73,6 +73,12 @@ void ws_close(ws_client *c);
 
 const char *ws_strerror(ws_status s);
 
+// DIAGNOSTIC: lets the caller observe connect/handshake/upgrade progress for
+// the one push-WS connection attempt. Remove once the "timeout waiting for
+// psnWsOpen" hang is diagnosed.
+typedef void (*ws_debug_hook_fn)(const char *stage);
+void ws_set_debug_hook(ws_debug_hook_fn fn);
+
 // ---- pure helpers, exposed for unit testing --------------------------------
 
 // Sec-WebSocket-Accept = base64(SHA1(client_key + RFC6455_GUID)).

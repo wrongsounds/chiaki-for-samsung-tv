@@ -7,6 +7,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <sys/select.h>
+#include <sys/time.h>
+#include <netdb.h>
+#include <time.h>
+#include <pthread.h>
 
 #include <mbedtls/net_sockets.h>
 #include <mbedtls/ssl.h>
@@ -17,6 +25,245 @@
 #include <mbedtls/base64.h>
 
 static const char WS_GUID[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+
+// DIAGNOSTIC: lets the bridge tag the one push-WS connection attempt with
+// stage events, the same way http_client.c's debug hook does. Remove once
+// the "timeout waiting for psnWsOpen" hang is diagnosed.
+static ws_debug_hook_fn g_ws_debug_hook = NULL;
+void ws_set_debug_hook(ws_debug_hook_fn fn) { g_ws_debug_hook = fn; }
+static void ws_dbg(const char *stage)
+{
+	if(g_ws_debug_hook)
+		g_ws_debug_hook(stage);
+}
+
+// Plain mbedtls_net_connect() (and a blocking getaddrinfo() in general) can
+// hang indefinitely on this target -- see http_client.c's tcp_connect_timeout
+// for the full explanation (same Sony-host-level black-holed-SYN risk, plus
+// the Tizen Sockets Extension's JS-bridged getaddrinfo() having no timeout
+// of its own). This file used to call mbedtls_net_connect() directly, which
+// made it vulnerable to the exact same indefinite hang that was already
+// fixed in http_client.c. Duplicate that fix here: a watchdog-bounded DNS
+// lookup, then a non-blocking connect() + select() with a timeout.
+#define WS_CONNECT_TIMEOUT_MS 8000
+#define WS_IO_TIMEOUT_MS 8000
+#define WS_DNS_TIMEOUT_MS 5000
+
+static int ws_deadline_passed(time_t deadline)
+{
+	return time(NULL) >= deadline;
+}
+
+typedef struct {
+	char host[256];
+	char port[16];
+	struct addrinfo *result;
+	int rc;
+	int done;
+	int abandoned;
+	pthread_mutex_t mutex;
+	pthread_cond_t cond;
+} ws_dns_lookup_ctx;
+
+static void *ws_dns_lookup_thread(void *arg)
+{
+	ws_dns_lookup_ctx *ctx = (ws_dns_lookup_ctx *)arg;
+	ws_dbg("dnsThreadStarted");
+	struct addrinfo hints;
+	struct addrinfo *res = NULL;
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_family = AF_UNSPEC;
+	hints.ai_socktype = SOCK_STREAM;
+	int rc = getaddrinfo(ctx->host, ctx->port, &hints, &res);
+	ws_dbg("dnsThreadGetaddrinfoReturned");
+
+	pthread_mutex_lock(&ctx->mutex);
+	if(ctx->abandoned)
+	{
+		pthread_mutex_unlock(&ctx->mutex);
+		if(res)
+			freeaddrinfo(res);
+		pthread_mutex_destroy(&ctx->mutex);
+		pthread_cond_destroy(&ctx->cond);
+		free(ctx);
+		return NULL;
+	}
+	ctx->rc = rc;
+	ctx->result = res;
+	ctx->done = 1;
+	pthread_cond_signal(&ctx->cond);
+	pthread_mutex_unlock(&ctx->mutex);
+	return NULL;
+}
+
+static int ws_getaddrinfo_with_timeout(const char *host, const char *port, struct addrinfo **out)
+{
+	ws_dns_lookup_ctx *ctx = calloc(1, sizeof(*ctx));
+	if(!ctx)
+		return -1;
+	snprintf(ctx->host, sizeof(ctx->host), "%s", host);
+	snprintf(ctx->port, sizeof(ctx->port), "%s", port);
+	pthread_mutex_init(&ctx->mutex, NULL);
+	pthread_cond_init(&ctx->cond, NULL);
+
+	ws_dbg("dnsPthreadCreate");
+	pthread_t th;
+	if(pthread_create(&th, NULL, ws_dns_lookup_thread, ctx) != 0)
+	{
+		ws_dbg("dnsPthreadCreateFailed");
+		pthread_mutex_destroy(&ctx->mutex);
+		pthread_cond_destroy(&ctx->cond);
+		free(ctx);
+		return -1;
+	}
+	pthread_detach(th);
+
+	struct timespec ts;
+	clock_gettime(CLOCK_REALTIME, &ts);
+	ts.tv_sec += WS_DNS_TIMEOUT_MS / 1000;
+	ts.tv_nsec += (long)(WS_DNS_TIMEOUT_MS % 1000) * 1000000L;
+	if(ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
+
+	pthread_mutex_lock(&ctx->mutex);
+	int rc = -1;
+	struct addrinfo *res = NULL;
+	while(!ctx->done)
+	{
+		int r = pthread_cond_timedwait(&ctx->cond, &ctx->mutex, &ts);
+		if(r == ETIMEDOUT)
+			break;
+	}
+	if(ctx->done)
+	{
+		rc = ctx->rc;
+		res = ctx->result;
+		pthread_mutex_unlock(&ctx->mutex);
+		pthread_mutex_destroy(&ctx->mutex);
+		pthread_cond_destroy(&ctx->cond);
+		free(ctx);
+	}
+	else
+	{
+		ctx->abandoned = 1; // ws_dns_lookup_thread frees ctx itself when it eventually wakes up
+		pthread_mutex_unlock(&ctx->mutex);
+	}
+	*out = res;
+	return rc;
+}
+
+// See http_client.c's tcp_connect_timeout: cannot use fcntl(F_SETFL,
+// O_NONBLOCK) here either -- Tizen hard-aborts the whole runtime on that for
+// a socket fd. Non-blocking is requested via the SOCK_NONBLOCK bit in
+// socket()'s type argument instead.
+static ws_status ws_tcp_connect_timeout(const char *host, const char *port, mbedtls_net_context *net)
+{
+	struct addrinfo *res = NULL, *rp;
+	ws_dbg("dnsResolving");
+	if(ws_getaddrinfo_with_timeout(host, port, &res) != 0 || !res)
+	{
+		ws_dbg("dnsFailed");
+		return WS_ERR_TCP;
+	}
+	ws_dbg("dnsResolved");
+
+	ws_status status = WS_ERR_TCP;
+	for(rp = res; rp; rp = rp->ai_next)
+	{
+		int fd = socket(rp->ai_family, rp->ai_socktype | SOCK_NONBLOCK, rp->ai_protocol);
+		if(fd < 0)
+			continue;
+
+		int r = connect(fd, rp->ai_addr, rp->ai_addrlen);
+		if(r == 0)
+		{
+			net->fd = fd;
+			status = WS_OK;
+			break;
+		}
+		if(errno != EINPROGRESS)
+		{
+			close(fd);
+			continue;
+		}
+		fd_set wfds;
+		FD_ZERO(&wfds);
+		FD_SET(fd, &wfds);
+		struct timeval tv;
+		tv.tv_sec = WS_CONNECT_TIMEOUT_MS / 1000;
+		tv.tv_usec = (WS_CONNECT_TIMEOUT_MS % 1000) * 1000;
+		int sel = select(fd + 1, NULL, &wfds, NULL, &tv);
+		int err = -1;
+		socklen_t elen = sizeof(err);
+		if(sel > 0 && getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &elen) == 0 && err == 0)
+		{
+			net->fd = fd;
+			status = WS_OK;
+			break;
+		}
+		close(fd);
+	}
+	freeaddrinfo(res);
+	return status;
+}
+
+// mbedtls_net_send/recv decide "would block" via fcntl(F_GETFL)/O_NONBLOCK,
+// which doesn't reflect Tizen's SOCK_NONBLOCK-at-creation-time flag -- see
+// http_client.c's bio_send/bio_recv for the full explanation. Same fix here.
+//
+// Unlike http_client.c's one-shot request, this socket stays open and idle
+// for the whole life of the push WebSocket (often minutes between
+// notifications). The callers (tls_write_all/tls_read_all) retry WANT_READ/
+// WANT_WRITE in a tight loop with no sleep of their own, which was harmless
+// for http_client.c's short-lived blocking-socket connect+one-shot-request,
+// but would peg the CPU at 100% here: on a non-blocking socket, recv()
+// returns EAGAIN *immediately* when idle, so with no wait at all the retry
+// loop would spin as fast as the CPU allows for up to WS_IO_TIMEOUT_MS. Block
+// in select() for a short slice on EAGAIN before returning the WANT_*
+// code, so each retry costs one timer tick instead of a CPU core.
+#define WS_BIO_POLL_MS 200
+static int ws_bio_send(void *ctx, const unsigned char *buf, size_t len)
+{
+	int fd = *(int *)ctx;
+	int ret = (int)send(fd, buf, len, 0);
+	if(ret < 0)
+	{
+		if(errno == EAGAIN || errno == EWOULDBLOCK)
+		{
+			fd_set wfds;
+			FD_ZERO(&wfds);
+			FD_SET(fd, &wfds);
+			struct timeval tv = { 0, WS_BIO_POLL_MS * 1000 };
+			select(fd + 1, NULL, &wfds, NULL, &tv);
+			return MBEDTLS_ERR_SSL_WANT_WRITE;
+		}
+		if(errno == EINTR)
+			return MBEDTLS_ERR_SSL_WANT_WRITE;
+		return MBEDTLS_ERR_NET_SEND_FAILED;
+	}
+	return ret;
+}
+
+static int ws_bio_recv(void *ctx, unsigned char *buf, size_t len)
+{
+	int fd = *(int *)ctx;
+	int ret = (int)recv(fd, buf, len, 0);
+	if(ret < 0)
+	{
+		if(errno == EAGAIN || errno == EWOULDBLOCK)
+		{
+			fd_set rfds;
+			FD_ZERO(&rfds);
+			FD_SET(fd, &rfds);
+			struct timeval tv = { 0, WS_BIO_POLL_MS * 1000 };
+			select(fd + 1, &rfds, NULL, NULL, &tv);
+			return MBEDTLS_ERR_SSL_WANT_READ;
+		}
+		if(errno == EINTR)
+			return MBEDTLS_ERR_SSL_WANT_READ;
+		return MBEDTLS_ERR_NET_RECV_FAILED;
+	}
+	return ret;
+}
 
 struct ws_client {
 	mbedtls_net_context net;
@@ -150,14 +397,22 @@ ws_status ws_verify_accept(const char *response, const char *sent_key)
 // TLS I/O
 // ---------------------------------------------------------------------------
 
+// IO_TIMEOUT-bounded: a WANT_READ/WANT_WRITE loop with no deadline check can
+// hang forever on this target just like the raw connect() used to -- see the
+// WS_IO_TIMEOUT_MS comment above.
 static ws_status tls_write_all(ws_client *c, const uint8_t *buf, size_t len)
 {
+	time_t deadline = time(NULL) + (WS_IO_TIMEOUT_MS / 1000);
 	size_t off = 0;
 	while(off < len)
 	{
 		int r = mbedtls_ssl_write(&c->ssl, buf + off, len - off);
 		if(r == MBEDTLS_ERR_SSL_WANT_READ || r == MBEDTLS_ERR_SSL_WANT_WRITE)
+		{
+			if(ws_deadline_passed(deadline))
+				return WS_ERR_IO;
 			continue;
+		}
 		if(r <= 0)
 			return WS_ERR_IO;
 		off += (size_t)r;
@@ -168,6 +423,7 @@ static ws_status tls_write_all(ws_client *c, const uint8_t *buf, size_t len)
 // Read exactly len bytes, draining the stash first.
 static ws_status tls_read_all(ws_client *c, uint8_t *buf, size_t len)
 {
+	time_t deadline = time(NULL) + (WS_IO_TIMEOUT_MS / 1000);
 	size_t off = 0;
 	if(c->stash_len)
 	{
@@ -181,7 +437,11 @@ static ws_status tls_read_all(ws_client *c, uint8_t *buf, size_t len)
 	{
 		int r = mbedtls_ssl_read(&c->ssl, buf + off, len - off);
 		if(r == MBEDTLS_ERR_SSL_WANT_READ || r == MBEDTLS_ERR_SSL_WANT_WRITE)
+		{
+			if(ws_deadline_passed(deadline))
+				return WS_ERR_IO;
 			continue;
+		}
 		if(r == 0 || r == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY)
 			return WS_ERR_CLOSED;
 		if(r < 0)
@@ -230,12 +490,18 @@ static ws_status do_ws_upgrade(ws_client *c, const ws_config *cfg)
 	memcpy(req + n, "\r\n", 3); // include NUL room; only 2 bytes sent below
 	n += 2;
 
+	ws_dbg("wsUpgradeWriting");
 	ws_status s = tls_write_all(c, (const uint8_t *)req, (size_t)n);
 	if(s != WS_OK)
+	{
+		ws_dbg("wsUpgradeWriteFailed");
 		return s;
+	}
+	ws_dbg("wsUpgradeReading");
 
 	// Read response headers up to and including the blank line. Anything read
 	// past the terminator is stashed for the frame reader.
+	time_t deadline = time(NULL) + (WS_IO_TIMEOUT_MS / 1000);
 	char resp[4096];
 	size_t rlen = 0;
 	int terminated = 0;
@@ -244,9 +510,19 @@ static ws_status do_ws_upgrade(ws_client *c, const ws_config *cfg)
 		uint8_t ch;
 		int r = mbedtls_ssl_read(&c->ssl, &ch, 1);
 		if(r == MBEDTLS_ERR_SSL_WANT_READ || r == MBEDTLS_ERR_SSL_WANT_WRITE)
+		{
+			if(ws_deadline_passed(deadline))
+			{
+				ws_dbg("wsUpgradeReadTimedOut");
+				return WS_ERR_IO;
+			}
 			continue;
+		}
 		if(r <= 0)
+		{
+			ws_dbg("wsUpgradeReadFailed");
 			return WS_ERR_IO;
+		}
 		resp[rlen++] = (char)ch;
 		if(rlen >= 4 && resp[rlen-4] == '\r' && resp[rlen-3] == '\n'
 			&& resp[rlen-2] == '\r' && resp[rlen-1] == '\n')
@@ -256,12 +532,18 @@ static ws_status do_ws_upgrade(ws_client *c, const ws_config *cfg)
 		}
 	}
 	if(!terminated)
+	{
+		ws_dbg("wsUpgradeNotTerminated");
 		return WS_ERR_HTTP;
+	}
 	resp[rlen] = '\0';
+	ws_dbg("wsUpgradeResponseReceived");
 
 	// Status line 101 + Sec-WebSocket-Accept validation (base64 value compared
 	// case-sensitively — see ws_verify_accept).
-	return ws_verify_accept(resp, key);
+	ws_status verify = ws_verify_accept(resp, key);
+	ws_dbg(verify == WS_OK ? "wsUpgradeDone" : "wsUpgradeRejected");
+	return verify;
 }
 
 // ---------------------------------------------------------------------------
@@ -291,15 +573,20 @@ ws_status ws_connect(const ws_config *cfg, ws_client **out)
 		(const unsigned char *)pers, sizeof(pers) - 1) != 0)
 		goto fail;
 
-	// NOTE (Tizen): mbedtls_net_connect uses POSIX sockets. On the Tizen target
-	// the raw TCP is created via the Tizen Sockets Extension instead; swap this
-	// call + mbedtls_ssl_set_bio for a BIO backed by that fd. The TLS/WS logic
-	// below is unchanged. Kept as net layer here so the spike runs natively.
-	if(mbedtls_net_connect(&c->net, cfg->host, cfg->port, MBEDTLS_NET_PROTO_TCP) != 0)
+	// Plain mbedtls_net_connect() (blocking getaddrinfo() + connect(), no
+	// timeout) used to be called here directly, which could hang this thread
+	// forever -- the exact same class of bug already found and fixed in
+	// http_client.c's tcp_connect_timeout. Use the same watchdog-bounded
+	// DNS lookup + non-blocking connect()+select() here instead.
+	ws_dbg("connecting");
+	status = ws_tcp_connect_timeout(cfg->host, cfg->port, &c->net);
+	if(status != WS_OK)
 	{
+		ws_dbg("connectFailed");
 		status = WS_ERR_TCP;
 		goto fail;
 	}
+	ws_dbg("connected");
 
 	if(mbedtls_ssl_config_defaults(&c->conf, MBEDTLS_SSL_IS_CLIENT,
 		MBEDTLS_SSL_TRANSPORT_STREAM, MBEDTLS_SSL_PRESET_DEFAULT) != 0)
@@ -326,17 +613,30 @@ ws_status ws_connect(const ws_config *cfg, ws_client **out)
 		goto fail;
 	if(mbedtls_ssl_set_hostname(&c->ssl, cfg->host) != 0) // SNI + cert CN check
 		goto fail;
-	mbedtls_ssl_set_bio(&c->ssl, &c->net, mbedtls_net_send, mbedtls_net_recv, NULL);
+	// See http_client.c's bio_send/bio_recv: mbedtls_net_send/recv misdetect
+	// "would block" on a Tizen SOCK_NONBLOCK socket, turning a plain EAGAIN
+	// into a hard failure. Use the same errno-based bio here.
+	mbedtls_ssl_set_bio(&c->ssl, &c->net.fd, ws_bio_send, ws_bio_recv, NULL);
 
+	ws_dbg("tlsHandshake");
+	time_t hs_deadline = time(NULL) + (WS_IO_TIMEOUT_MS / 1000);
 	int hs;
 	while((hs = mbedtls_ssl_handshake(&c->ssl)) != 0)
 	{
 		if(hs != MBEDTLS_ERR_SSL_WANT_READ && hs != MBEDTLS_ERR_SSL_WANT_WRITE)
 		{
+			ws_dbg("tlsHandshakeFailed");
+			status = WS_ERR_TLS;
+			goto fail;
+		}
+		if(ws_deadline_passed(hs_deadline))
+		{
+			ws_dbg("tlsHandshakeTimedOut");
 			status = WS_ERR_TLS;
 			goto fail;
 		}
 	}
+	ws_dbg("tlsHandshakeDone");
 
 	status = do_ws_upgrade(c, cfg);
 	if(status != WS_OK)

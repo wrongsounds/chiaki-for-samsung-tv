@@ -16,6 +16,7 @@
 #include <chiaki/discoveryservice.h>
 #include <chiaki/regist.h>
 #include <chiaki/opusdecoder.h>
+#include <chiaki/opusencoder.h>
 #include <chiaki/base64.h>
 #include <chiaki/sock.h>
 #include <chiaki/stoppipe.h>
@@ -48,6 +49,7 @@
 #include "holepunch_bridge.h"
 // PSN over-the-internet transport (promoted from the verified spikes)
 #include "net/ws_client.h"
+#include "net/http_client.h"
 #include "net/stun.h"
 #include "net/punch.h"
 
@@ -239,6 +241,14 @@ struct BridgeState
 	bool session_active = false;
 	ChiakiOpusDecoder opus_decoder;
 	bool opus_decoder_active = false;
+	// Party chat microphone (see ct_mic_init below). Matches chiaki-ng's own
+	// desktop GUI: 48 kHz, stereo (mono input is duplicated into both
+	// channels), 480-sample (10 ms) frames — gui/src/streamsession.cpp,
+	// MICROPHONE_SAMPLES.
+	ChiakiOpusEncoder opus_encoder;
+	bool opus_encoder_active = false;
+	bool mic_connected = false;
+	bool mic_muted = true;
 	std::unique_ptr<chiaki_tizen::EmssPlayer> player;
 	ChiakiControllerState controller_state;
 
@@ -312,6 +322,34 @@ void DispatchToWorker(std::function<void()> fn)
 // Contadores de recuperación de red (los lee el evento streamStats).
 static std::atomic<unsigned> g_cnt_resend{0}, g_cnt_fec{0}, g_cnt_idr{0};
 
+// Motivo del último fallo de emparejamiento, sacado de los logs de regist.c:
+// esa librería no lo expone en ChiakiRegistEvent, solo lo registra como texto.
+// RegistStartImpl lo reinicia a "unknown" antes de cada intento; LogCb lo
+// actualiza según lo que vea; RegistCb lo lee al terminar con fallo.
+static std::atomic<int> g_regist_fail_reason{0};
+enum {
+	REGIST_FAIL_UNKNOWN = 0,
+	REGIST_FAIL_NETWORK = 1,
+	REGIST_FAIL_TIMEOUT = 2,
+	REGIST_FAIL_PIN = 3,
+	REGIST_FAIL_ACCOUNT = 4,
+	REGIST_FAIL_IN_USE = 5,
+	REGIST_FAIL_VERSION = 6,
+};
+static const char *RegistFailReasonStr(int reason)
+{
+	switch(reason)
+	{
+		case REGIST_FAIL_NETWORK: return "network";
+		case REGIST_FAIL_TIMEOUT: return "timeout";
+		case REGIST_FAIL_PIN: return "pin";
+		case REGIST_FAIL_ACCOUNT: return "account";
+		case REGIST_FAIL_IN_USE: return "in_use";
+		case REGIST_FAIL_VERSION: return "version";
+		default: return "unknown";
+	}
+}
+
 // Medidas del audio (se leen y reinician en cada streamStats).
 static std::atomic<unsigned> g_audio_plc{0};
 static std::atomic<long long> g_audio_gap_max_us{0}, g_audio_last_us{0};
@@ -332,6 +370,27 @@ static void CountingAudioCb(uint8_t *buf, size_t buf_size, void *user)
 void LogCb(ChiakiLogLevel level, const char *msg, void *user)
 {
 	(void)user;
+	if(msg)
+	{
+		// Motivo del emparejamiento, en orden: lo de más abajo pisa lo de
+		// arriba, así que el último log visto (el más concreto, normalmente)
+		// es el que queda. Frases literales de regist.c/session.c.
+		if(std::strstr(msg, "Regist connect failed") ||
+			std::strstr(msg, "Regist failed to getaddrinfo") ||
+			std::strstr(msg, "Regist search failed") ||
+			std::strstr(msg, "eventually failed to connect"))
+			g_regist_fail_reason.store(REGIST_FAIL_NETWORK, std::memory_order_relaxed);
+		else if(std::strstr(msg, "Regist timed out"))
+			g_regist_fail_reason.store(REGIST_FAIL_TIMEOUT, std::memory_order_relaxed);
+		else if(std::strstr(msg, "Regist failed, probably invalid PIN"))
+			g_regist_fail_reason.store(REGIST_FAIL_PIN, std::memory_order_relaxed);
+		else if(std::strstr(msg, "Invalid PSN ID"))
+			g_regist_fail_reason.store(REGIST_FAIL_ACCOUNT, std::memory_order_relaxed);
+		else if(std::strstr(msg, "Remote is already in use"))
+			g_regist_fail_reason.store(REGIST_FAIL_IN_USE, std::memory_order_relaxed);
+		else if(std::strstr(msg, "RP-Version mismatch"))
+			g_regist_fail_reason.store(REGIST_FAIL_VERSION, std::memory_order_relaxed);
+	}
 	if(msg)
 	{
 		if(std::strstr(msg, "Takion Send Buffer re-sending packet"))
@@ -852,9 +911,14 @@ void RegistCb(ChiakiRegistEvent *event, void *user)
 				break;
 			}
 		case CHIAKI_REGIST_EVENT_TYPE_FINISHED_FAILED:
+		{
 			CT_CHECKPOINT("RegistCb failed");
-			EmitEvent("registFinished", "\"success\":false");
+			std::string fields = "\"success\":false,\"error\":\"";
+			fields += RegistFailReasonStr(g_regist_fail_reason.load(std::memory_order_relaxed));
+			fields += "\"";
+			EmitEvent("registFinished", fields);
 			break;
+		}
 		case CHIAKI_REGIST_EVENT_TYPE_FINISHED_CANCELED:
 			CT_CHECKPOINT("RegistCb canceled");
 			EmitEvent("registFinished", "\"success\":false,\"canceled\":true");
@@ -1218,6 +1282,7 @@ void RegistStartImpl(const char *host, int ps5, const char *psn_account_id_b64, 
 	}
 	CT_CHECKPOINT("regist_start base64 decode done");
 
+	g_regist_fail_reason.store(REGIST_FAIL_UNKNOWN, std::memory_order_relaxed);
 	CT_CHECKPOINT("chiaki_regist_start begin");
 	ChiakiErrorCode err = chiaki_regist_start(&g_state->regist, &g_state->log, &info, RegistCb, g_state);
 	CT_CHECKPOINT("chiaki_regist_start done");
@@ -1631,9 +1696,17 @@ static int PsnUdpFdForPortType(int port_type)
 	return port_type == 0 ? g_state->psn_ctrl_fd : g_state->psn_data_fd;
 }
 
+// DIAGNOSTIC: see ws_client.h's ws_set_debug_hook. Remove once the
+// "timeout waiting for psnWsOpen" hang is diagnosed.
+static void PsnWsDebugHook(const char *stage)
+{
+	EmitEvent("psnWsDebug", std::string("\"stage\":\"") + JsonEscape(stage) + "\"");
+}
+
 // Runs on its own worker thread for the lifetime of the push channel.
 static void PsnWsListen(std::string token, std::string fqdn)
 {
+	ws_set_debug_hook(PsnWsDebugHook);
 	std::string auth = "Authorization: Bearer " + token;
 	const char *headers[] = {
 		auth.c_str(),
@@ -1709,6 +1782,91 @@ CT_EXPORT void ct_psn_ws_close()
 		if(g_state->psn_ws_thread.joinable())
 			g_state->psn_ws_thread.detach(); // ws_recv unblocks and the thread exits
 	});
+}
+
+// Plain HTTP/1.1 request/response over the same mbedTLS stack as the push
+// WebSocket above, for the same reason: Sony's sessionManager REST API
+// rejects the request when it is shaped by the browser's own fetch() (the
+// Origin/Sec-Fetch-* headers a WebView adds cannot be removed or spoofed
+// from JS). One-shot, runs on its own thread so it never blocks the shared
+// worker queue; result comes back as a "psnHttpResponse" event keyed by
+// req_id so JS can match it to the call that started it.
+static void PsnHttpRun(int req_id, std::string method, std::string host,
+	std::string path, std::string headers_joined, std::string body)
+{
+	// DIAGNOSTIC: confirms the spawned thread actually started executing,
+	// to tell apart "thread never starts" (pthread pool exhausted on Tizen)
+	// from "thread starts but hangs inside https_request()". Remove once
+	// the reqId:2 hang is diagnosed.
+	EmitEvent("psnHttpDebug", "\"reqId\":" + std::to_string(req_id) + ",\"stage\":\"threadStarted\"");
+	std::vector<std::string> header_lines;
+	size_t pos = 0;
+	while(pos < headers_joined.size())
+	{
+		size_t nl = headers_joined.find('\n', pos);
+		if(nl == std::string::npos)
+			nl = headers_joined.size();
+		if(nl > pos)
+			header_lines.push_back(headers_joined.substr(pos, nl - pos));
+		pos = nl + 1;
+	}
+	std::vector<const char *> headers;
+	for(auto &h : header_lines)
+		headers.push_back(h.c_str());
+
+	http_config cfg;
+	memset(&cfg, 0, sizeof(cfg));
+	cfg.host = host.c_str();
+	cfg.port = "443";
+	cfg.method = method.c_str();
+	cfg.path = path.c_str();
+	cfg.headers = headers.data();
+	cfg.n_headers = (int)headers.size();
+	cfg.body = body.empty() ? nullptr : body.c_str();
+	cfg.body_len = body.size();
+	cfg.verify_peer = 0; // TODO: bundle Sony CA roots and verify
+	cfg.debug_req_id = req_id;
+
+	http_response resp;
+	memset(&resp, 0, sizeof(resp));
+	http_status s = https_request(&cfg, &resp);
+	std::string fields = "\"reqId\":" + std::to_string(req_id);
+	if(s != HTTP_OK)
+	{
+		fields += ",\"error\":\"" + JsonEscape(http_strerror(s)) + "\"";
+		EmitEvent("psnHttpResponse", fields);
+		return;
+	}
+	fields += ",\"status\":" + std::to_string(resp.status_code);
+	fields += ",\"body\":\"" + b64(reinterpret_cast<const uint8_t *>(resp.body), resp.body_len) + "\"";
+	http_response_free(&resp);
+	EmitEvent("psnHttpResponse", fields);
+}
+
+// DIAGNOSTIC: fires for every stage https_request() passes through
+// (dnsResolving/connecting/tlsHandshake/writing/reading/etc, see
+// http_client.h) when debug_req_id != 0, so JS can see exactly where a
+// stuck call gets stuck. Remove once the reqId:2 hang is diagnosed.
+static void PsnHttpDebugHook(int req_id, const char *stage)
+{
+	EmitEvent("psnHttpDebug", "\"reqId\":" + std::to_string(req_id) + ",\"stage\":\"" + JsonEscape(stage) + "\"");
+}
+
+CT_EXPORT int ct_psn_http_request(int req_id, const char *method, const char *host,
+	const char *path, const char *headers_joined, const char *body)
+{
+	std::string m = method ? method : "GET";
+	std::string h = host ? host : "";
+	std::string p = path ? path : "/";
+	std::string hdrs = headers_joined ? headers_joined : "";
+	std::string b = body ? body : "";
+	http_set_debug_hook(PsnHttpDebugHook);
+	// DIAGNOSTIC: confirms the JS->C call itself arrived and a thread object
+	// was constructed, before we know whether it ever gets to run. Remove
+	// once the reqId:2 hang is diagnosed.
+	EmitEvent("psnHttpDebug", "\"reqId\":" + std::to_string(req_id) + ",\"stage\":\"spawning\",\"host\":\"" + JsonEscape(h.c_str()) + "\"");
+	std::thread(PsnHttpRun, req_id, m, h, p, hdrs, b).detach();
+	return 0;
 }
 
 // Phone sign-in: start the local web server (port, 4-digit code), update the
@@ -1905,14 +2063,29 @@ static void StopSessionOnWorker(bool rest_console)
 {
 	if(!g_state || !g_state->session_active)
 		return;
-	if(rest_console && chiaki_session_goto_bed(&g_state->session) == CHIAKI_ERR_SUCCESS)
-		usleep(400 * 1000); // let the command reach the console before closing
+	if(rest_console)
+	{
+		ChiakiErrorCode e = chiaki_session_goto_bed(&g_state->session);
+		CHIAKI_LOGI(&g_state->log, "sleep: goto_bed -> %s", chiaki_error_string(e));
+		if(e == CHIAKI_ERR_SUCCESS)
+			usleep(400 * 1000); // let the command reach the console before closing
+	}
+	CHIAKI_LOGI(&g_state->log, "stop: session_stop");
 	chiaki_session_stop(&g_state->session);
+	CHIAKI_LOGI(&g_state->log, "stop: session_join");
 	chiaki_session_join(&g_state->session);
+	CHIAKI_LOGI(&g_state->log, "stop: joined");
 	if(g_state->opus_decoder_active)
 	{
 		chiaki_opus_decoder_fini(&g_state->opus_decoder);
 		g_state->opus_decoder_active = false;
+	}
+	if(g_state->opus_encoder_active)
+	{
+		chiaki_opus_encoder_fini(&g_state->opus_encoder);
+		g_state->opus_encoder_active = false;
+		g_state->mic_connected = false;
+		g_state->mic_muted = true;
 	}
 	chiaki_session_fini(&g_state->session);
 	if(g_state->player)
@@ -1921,6 +2094,7 @@ static void StopSessionOnWorker(bool rest_console)
 		g_state->player.reset();
 	}
 	g_state->session_active = false;
+	CHIAKI_LOGI(&g_state->log, "stop: done");
 }
 
 CT_EXPORT void ct_session_stop()
@@ -1930,7 +2104,11 @@ CT_EXPORT void ct_session_stop()
 
 CT_EXPORT void ct_session_sleep()
 {
-	DispatchToWorker([]() { StopSessionOnWorker(true); });
+	// The console shuts the connection down while it goes to rest, and closing
+	// the session can then take long or never return. Do it on its own thread so
+	// the worker stays free for "wake" and "connect" (starting a new session
+	// still waits until this one is gone).
+	DispatchToWorker([]() { std::thread([]() { StopSessionOnWorker(true); }).detach(); });
 }
 
 CT_EXPORT void ct_session_set_login_pin(const char *pin)
@@ -1960,6 +2138,62 @@ CT_EXPORT void ct_controller_state(uint32_t buttons,
 	s.right_x = static_cast<int16_t>(right_x);
 	s.right_y = static_cast<int16_t>(right_y);
 	chiaki_session_set_controller_state(&g_state->session, &s);
+}
+
+// --- Party chat microphone ---------------------------------------------------
+//
+// Mirrors chiaki-ng's own desktop GUI (gui/src/streamsession.cpp): a fixed
+// 48 kHz/stereo/480-sample format chosen by the app itself, not negotiated
+// with the console. JS captures the browser's microphone (getUserMedia +
+// AudioWorklet), duplicates mono into both channels if needed, and calls
+// ct_mic_frame once per 480-sample chunk.
+
+CT_EXPORT void ct_mic_init()
+{
+	DispatchToWorker([]() {
+		if(!g_state || !g_state->session_active || g_state->opus_encoder_active)
+			return;
+		chiaki_opus_encoder_init(&g_state->opus_encoder, &g_state->log);
+		ChiakiAudioHeader header;
+		chiaki_audio_header_set(&header, /* channels */ 2, /* bits */ 16, /* rate */ 48000, /* frame_size */ 480);
+		chiaki_opus_encoder_header(&header, &g_state->opus_encoder, &g_state->session);
+		if(!g_state->opus_encoder.opus_encoder)
+		{
+			EmitEvent("micState", "\"active\":false");
+			return;
+		}
+		g_state->opus_encoder_active = true;
+		chiaki_session_connect_microphone(&g_state->session);
+		g_state->mic_connected = true;
+		g_state->mic_muted = true; // starts muted; ct_mic_toggle(false) unmutes
+		chiaki_session_toggle_microphone(&g_state->session, true);
+		EmitEvent("micState", "\"active\":true");
+	});
+}
+
+// pcm: interleaved stereo int16 samples, 480 frames (960 samples, 1920 bytes).
+CT_EXPORT void ct_mic_frame(uintptr_t pcm_ptr, int num_samples)
+{
+	if(!g_state || !g_state->opus_encoder_active || num_samples != 960)
+		return;
+	int16_t *pcm = reinterpret_cast<int16_t *>(pcm_ptr);
+	std::vector<int16_t> copy(pcm, pcm + num_samples);
+	DispatchToWorker([copy = std::move(copy)]() mutable {
+		if(!g_state || !g_state->opus_encoder_active)
+			return;
+		chiaki_opus_encoder_frame(copy.data(), &g_state->opus_encoder);
+	});
+}
+
+CT_EXPORT void ct_mic_toggle(int muted)
+{
+	DispatchToWorker([muted]() {
+		if(!g_state || !g_state->mic_connected)
+			return;
+		g_state->mic_muted = muted != 0;
+		chiaki_session_toggle_microphone(&g_state->session, g_state->mic_muted);
+		EmitEvent("micState", g_state->mic_muted ? "\"muted\":true" : "\"muted\":false");
+	});
 }
 
 // --- Native DualSense touchpad + motion (read from the TV's OS, bypassing

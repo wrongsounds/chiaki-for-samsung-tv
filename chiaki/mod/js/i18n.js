@@ -161,6 +161,18 @@
       'The Account ID is not valid. It is 11 or 12 characters with the account code, not the username.',
     'El código de vinculación tiene 8 cifras.':
       'The pairing code has 8 digits.',
+    'No se pudo conectar con la consola. Revisa la IP y que la consola y la tele estén en la misma red.':
+      'Could not reach the console. Check the IP and that the console and the TV are on the same network.',
+    'La consola no respondió a tiempo. Comprueba que esté encendida y vuelve a intentarlo.':
+      'The console did not answer in time. Check that it is turned on and try again.',
+    'La consola ha rechazado el código de vinculación. Genera uno nuevo e inténtalo otra vez.':
+      'The console rejected the pairing code. Generate a new one and try again.',
+    'El Account ID no es válido para vincular. Revisa que sea el de la cuenta de la consola.':
+      'The Account ID is not valid for pairing. Check that it belongs to the account on the console.',
+    'La consola ya está ocupada con otra sesión. Ciérrala o reinicia la consola.':
+      'The console is busy with another session. Close it or restart the console.',
+    'La versión de uso a distancia de la consola no es compatible. Actualiza el software de la consola.':
+      'The Remote Play version of the console is not compatible. Update the console software.',
     'No se pudo vincular. Revisa el código y que el uso a distancia esté activado.':
       'Could not pair. Check the code and that Remote Play is enabled.',
     'Pulsa otra vez para borrar consolas, vinculaciones, sesión de PSN y ajustes.':
