@@ -957,10 +957,9 @@ function onCoreReady() {
   state.moduleReady = true;
   state.moduleFailed = false;
   setModuleStatus('Chiaki core ready', false);
-  // Discovery is a UDP broadcast; global 255.255.255.255 is often dropped on
-  // TVs/APs, so prefer the TV's subnet-directed broadcast (x.y.z.255). Saved
-  // consoles are also pinged directly (unicast) so their status works even if
-  // broadcast is filtered.
+  // Discovery uses both the global broadcast (255.255.255.255), like chiaki-ng,
+  // and the TV's subnet-directed broadcast. Saved consoles are also pinged
+  // directly (unicast) so their status works even if broadcast is filtered.
   computeBroadcastAddr(function(bcast) {
     state.broadcastAddr = bcast;
     startDiscovery();
@@ -982,10 +981,18 @@ function startDiscovery() {
   if (!C) return;
   var bcast = state.broadcastAddr || '255.255.255.255';
   var hosts = savedHostsCsv();
+  var targets = hosts ? hosts.split(',') : [];
+  // The core sends to additional targets only when its primary destination is
+  // 255.255.255.255. The global broadcast also reaches consoles on subnets
+  // other than /24, regardless of the TV's subnet mask.
+  var globalBroadcast = '255.255.255.255';
+  if (bcast !== globalBroadcast && targets.indexOf(bcast) < 0)
+    targets.unshift(bcast);
   if (window.__ctReport)
-    window.__ctReport('discovery', 'broadcast ' + bcast + ' + ' +
+    window.__ctReport('discovery', 'broadcast ' + globalBroadcast +
+      (bcast !== globalBroadcast ? ' + ' + bcast : '') + ' + ' +
       (hosts ? hosts.split(',').length : 0) + ' unicast');
-  C.discoveryStart(bcast, hosts);
+  C.discoveryStart(globalBroadcast, targets.join(','));
 }
 // Re-run discovery after the saved list changes so new consoles get polled
 // (and removed ones stop). Stop then start are queued in order on the worker.
@@ -996,8 +1003,9 @@ function restartDiscovery() {
 }
 
 // Determine the subnet-directed broadcast from the TV's IPv4 (Wi-Fi or wired)
-// via tizen.systeminfo; fall back to the global broadcast. Assumes a /24, which
-// covers virtually all home networks. Async because systeminfo is callback-based.
+// via tizen.systeminfo; fall back to the global broadcast. This additional
+// directed broadcast assumes a /24 because Tizen does not report the subnet mask.
+// Async because systeminfo is callback-based.
 function computeBroadcastAddr(cb) {
   var fallback = '255.255.255.255';
   if (!(window.tizen && tizen.systeminfo && tizen.systeminfo.getPropertyValue)) {
