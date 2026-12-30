@@ -32,8 +32,8 @@ based on [chiaki-ng](https://github.com/streetpea/chiaki-ng) and [chiaki-tizen](
 - **Sign in to PSN from your phone** with a QR code, and your consoles appear by themselves.
 - **DualSense touchpad, gyroscope and battery, and TV Game Mode,** with an optional helper (newer TVs).
 
-## Latest version: 0.6.1 (beta)
-**New in 0.6.1 (beta):** the Russian translation has been reviewed by a native speaker. The latest stable version is 0.6.0.
+## Latest version: 0.6.2
+**New in 0.6.2:** the app now finds your console on home networks with an unusual address range (subnets other than /24) and asks your saved consoles directly (TVs from 2021 onwards). The Russian translation has also been reviewed by a native speaker.
 
 **What's new since 0.5.8**
 - **Frozen-picture fix built into the core**, and more accurate packet-loss figures.

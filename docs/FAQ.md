@@ -53,6 +53,7 @@ TV, uninstall it from the TV first, then install again.
 ## The console does not appear in the list
 - Remote Play must be enabled on the console: Settings → System → Remote Play.
 - The console must be on or in Rest Mode with "Stay connected to the internet" and "Enable turning on from network".
+- On TVs from 2021 onwards, update to 0.6.2 or later: earlier versions could miss the console on networks larger than usual (for example /22).
 - Add the console manually with the **+** button and its IP address if automatic discovery does not find it.
 
 ## How do I pair?
