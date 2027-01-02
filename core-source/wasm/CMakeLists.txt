@@ -164,6 +164,7 @@ add_executable(chiaki-tizen
 	# Over-the-internet transport (promoted from the verified wasm/spikes/):
 	# authenticated push WebSocket (mbedTLS + framing), STUN, UDP hole-punch.
 	src/net/ws_client.c
+	src/net/http_client.c
 	src/net/stun.c
 	src/net/punch.c)
 target_link_libraries(chiaki-tizen PRIVATE chiaki-core)
