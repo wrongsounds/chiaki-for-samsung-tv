@@ -195,6 +195,6 @@ The report may contain network addresses from your home: **review it before post
 AGPL-3.0 (see [LICENSE](LICENSE)). Attributions and trademark notices are in [NOTICE.md](NOTICE.md).
 
 ## Support
-If this project is useful to you, you can support it on Ko-fi. It's entirely optional.
+If this project is useful to you, you can support it on Ko-fi or GitHub Sponsors. It's entirely optional.
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/wrongsounds)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/wrongsounds) [![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/wrongsounds)
