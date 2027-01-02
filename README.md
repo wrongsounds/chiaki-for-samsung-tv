@@ -20,6 +20,7 @@
 - **Samsung TVs from 2016 onwards.** The app checks what your TV can do and picks the right engine. 2025 models have not been tried yet.
 - **Install without Tizen Studio**, from a computer or a phone, through Apps2Samsung.
 - **A PS5-style interface** for the remote or a gamepad, with a separate quality profile for each console.
+- **DualSense support.** Play with buttons, sticks, triggers and rumble (rumble on TVs from 2021). Touchpad, gyroscope, battery level and adaptive triggers too, with an [optional helper](dualsense-bridge/README.md) (requires root).
 - **Up to 1080p at 60 fps**, with H.265 and HDR on a PS5 and TVs from 2021 ([limits](docs/USER_GUIDE.md#picture-quality-what-to-expect)).
 - **Sign in to PSN from your phone** with a QR code, and your consoles appear by themselves.
 - **Six languages:** English, Spanish, French, German, Portuguese and Russian. French, German and Portuguese are machine-assisted: corrections are welcome.
@@ -53,7 +54,7 @@ The app now finds your console on home networks with an unusual address range (T
 | Gamepad | Buttons, sticks, triggers and rumble | No rumble |
 | PS4 | Supported (up to 720p on a standard or Slim) | Experimental |
 
-- **DualSense touchpad, gyroscope, battery level and adaptive triggers do not work out of the box.** They need an [optional helper](dualsense-bridge/README.md) that requires administrator (root) access on the TV. Samsung does not offer it, this project does not provide it, and the helper has only been tried on one TV.
+- **DualSense extras require root.** Samsung does not offer it, this project does not provide it, and the [helper](dualsense-bridge/README.md) has only been tried on one TV.
 - **Away from home is not reliable.** Remote Play over the Internet is experimental.
 - It is not an official product and is not endorsed by Sony or Samsung.
 
