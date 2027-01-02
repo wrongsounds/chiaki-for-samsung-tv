@@ -134,6 +134,20 @@ Known and under investigation. It is infrequent and mild; Bluetooth or Wi‑Fi i
 ## How do I know if there is a newer version?
 Open Settings → **About** (version 0.5.3 or newer). If a newer stable version exists, a note says so; if not, nothing is shown. The check happens only when you open that tab. The app cannot install updates by itself: update it with Apps2Samsung or install the new package as usual.
 
+## The DualSense touchpad and gyroscope stopped after reconnecting
+With a nearly empty battery, the TV can report the motion data as zero after the gamepad reconnects. Charge the gamepad and reconnect it. The optional helper detects this and reads the gamepad directly, and the app warns you if the gyroscope still looks dead.
+
+## What about other TVs and devices?
+This app is for Samsung TVs. These are separate community or official projects, not affiliated with this one and not tested here.
+
+| Device | Option |
+|---|---|
+| LG webOS TV | [chiaki-lg](https://github.com/TacticalBill/chiaki-lg) and forks (need the Homebrew Channel) |
+| Android TV, Google TV | Sony's official [PS Remote Play](https://www.playstation.com/en-us/support/games/remote-play-android-tv/) app (Android TV OS 12 or later) |
+| Fire TV | [akichi](https://vargasvini.github.io/akichi/) |
+| Apple TV | Third-party apps such as [Asobi](https://www.pocket-lint.com/ps5-game-streaming-apple-tv/) |
+| PC, Mac, Linux, Steam Deck, Switch, Android | [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) |
+
 ## Where can I ask a question or share an idea?
 In [Discussions](https://github.com/wrongsounds/chiaki-for-samsung-tv/discussions). Use issues for bugs and TV test reports.
 
